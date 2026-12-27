@@ -1,0 +1,914 @@
+export interface StudyCase {
+  id: string;
+  folderName: string;
+  title: string;
+  duration: string;
+  mode: string;
+  scenario: string;
+  tasks: string[];
+}
+
+export interface StudyLesson {
+  id: string;
+  label: string;
+  topic: string;
+  /** Bold stacked uppercase headline lines (like INSIDE / THE / STUDIO) */
+  posterHeadline: string[];
+  /** YouTube video ID (e.g. "kqtD5dpn9C8" -> https://www.youtube.com/embed/kqtD5dpn9C8) */
+  youtubeId: string;
+  /** Conversational editorial paragraphs for the left column */
+  description: string[];
+  cases: StudyCase[];
+}
+
+export interface StudyTrack {
+  id: 'python-coder' | 'python-gamedev' | 'js-dev';
+  slug: string;
+  title: string;
+  lessons: StudyLesson[];
+}
+
+export const STUDY_TRACKS: StudyTrack[] = [
+  {
+    id: 'python-coder',
+    slug: 'python-coder',
+    title: 'Python Coder',
+    lessons: [
+      {
+        id: 'py-l1',
+        label: 'Lesson 1',
+        topic: 'Variables & User Input',
+        posterHeadline: ['VARIABLES', '& USER', 'INPUT'],
+        youtubeId: 'kqtD5dpn9C8',
+        description: [
+          'Lesson 01.. Every useful Python script starts by taking raw data from the real world, naming it clearly, and turning messy user input into clean output. Remember that input() always hands back text, so converting numbers explicitly with int() or float() keeps math predictable.',
+          'Keep your variable names honest and readable—total_bill beats x every single time—and let f-strings handle clean receipt formatting without tangled string concatenation.',
+        ],
+        cases: [
+          {
+            id: 'py-l1-c1',
+            folderName: 'cafeteria-splitter',
+            title: 'Cafeteria Bill Splitter',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'A group of friends orders snacks at the campus canteen. Take food subtotal, service tax, and headcount, then print each person’s exact share.',
+            tasks: [
+              'Prompt for food subtotal, tax %, and number of people.',
+              'Compute grand total and per-person cost rounded to 2 decimals.',
+              'Print a clean formatted summary line using f-strings.',
+            ],
+          },
+          {
+            id: 'py-l1-c2',
+            folderName: 'badge-tag-formatter',
+            title: 'Student ID Badge Formatter',
+            duration: '15 mins',
+            mode: 'Solo',
+            scenario:
+              'New students enter their names and enrollment year with extra spaces and mixed casing. Clean them up and print an official badge code.',
+            tasks: [
+              'Read full name and year, trimming whitespace with .strip().',
+              'Format the student name cleanly in Title Case.',
+              'Generate an uppercase badge tag combining initials + last 2 digits of year.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'py-l2',
+        label: 'Lesson 2',
+        topic: 'Conditionals & Logic',
+        posterHeadline: ['DECISION', 'LOGIC &', 'RULES'],
+        youtubeId: 'DZwmZ8Usvnk',
+        description: [
+          'Lesson 02.. Conditionals let your code make real choices instead of running top-to-bottom blindly. The whole trick with if, elif, and else is ordering your checks from strictest threshold to widest fallback so upper branches never accidentally swallow lower ones.',
+          'Test exact edge numbers—like 100000 versus 99999—and keep boolean names clear enough to read aloud like plain English.',
+        ],
+        cases: [
+          {
+            id: 'py-l2-c1',
+            folderName: 'bookstore-discounts',
+            title: 'Bookstore Student Discount Tiers',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'The campus bookstore offers 15% off above 200k, 8% off above 100k, plus an extra 5% bonus when the student has a club card.',
+            tasks: [
+              'Evaluate cart subtotal across tiers using if / elif / else.',
+              'Stack the club-card bonus cleanly when eligible.',
+              'Output original total, discount saved, and final price.',
+            ],
+          },
+          {
+            id: 'py-l2-c2',
+            folderName: 'cinema-gatekeeper',
+            title: 'Cinema Rating & Ticket Gate',
+            duration: '15 mins',
+            mode: 'Solo',
+            scenario:
+              'Check age eligibility for movie ratings first, then apply weekday student discounts versus weekend pricing.',
+            tasks: [
+              'Block underage ticket purchases early with a polite reason.',
+              'Apply weekday student pricing vs weekend surcharge.',
+              'Print the approved ticket summary.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'py-l3',
+        label: 'Lesson 3',
+        topic: 'Loops & Iteration',
+        posterHeadline: ['LOOPS &', 'REPEAT', 'CYCLES'],
+        youtubeId: '6iF8Xb7Z3wQ',
+        description: [
+          'Lesson 03.. Whenever you catch yourself copying the same block three times, reach for a loop. Use a for loop when walking a known range or list, and save while loops for open-ended retries like guessing a PIN.',
+          'Always trace what changes inside a while loop so every path eventually reaches an exit.',
+        ],
+        cases: [
+          {
+            id: 'py-l3-c1',
+            folderName: 'locker-pin-guard',
+            title: 'Campus Locker 3-Try PIN Guard',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Give a student up to 3 attempts to enter the right locker PIN before locking the keypad.',
+            tasks: [
+              'Track remaining attempts inside a while loop.',
+              'Break immediately with an unlock confirmation on match.',
+              'Show remaining tries after misses and a lockout message at zero.',
+            ],
+          },
+          {
+            id: 'py-l3-c2',
+            folderName: 'savings-milestone',
+            title: '7-Day Savings Milestone Loop',
+            duration: '20 mins',
+            mode: 'Solo',
+            scenario:
+              'Collect 7 daily savings amounts and spot the exact day the running total crosses the target.',
+            tasks: [
+              'Loop across Days 1 to 7 accumulating a running total.',
+              'Record the first day number that reaches or exceeds the goal.',
+              'Print total saved, daily average, and milestone day.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'py-l4',
+        label: 'Lesson 4',
+        topic: 'Lists & Sorting',
+        posterHeadline: ['LISTS,', 'ORDER &', 'SLICING'],
+        youtubeId: 'W8KRzm-HUcc',
+        description: [
+          'Lesson 04.. Lists let one variable hold an entire playlist, queue, or scoreboard in order. Sorting, slicing, and iterating directly over items keeps collection code compact and readable.',
+          'Reach for enumerate() whenever you want numbered output without babysitting a manual counter variable.',
+        ],
+        cases: [
+          {
+            id: 'py-l4-c1',
+            folderName: 'playlist-packer',
+            title: '45-Minute Study Playlist Packer',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Pack a list of lo-fi tracks as close to a 45-minute study session as possible without cutting off mid-track.',
+            tasks: [
+              'Convert mm:ss track strings into seconds.',
+              'Sort and select tracks while total runtime stays <= 45 minutes.',
+              'Print the numbered playlist and formatted total time.',
+            ],
+          },
+          {
+            id: 'py-l4-c2',
+            folderName: 'express-queue',
+            title: 'Express vs Regular Queue Rotator',
+            duration: '20 mins',
+            mode: 'Pair',
+            scenario:
+              'Split coffee orders into Express (1–2 drinks) and Regular lists, then interleave them fairly.',
+            tasks: [
+              'Separate incoming orders into Express and Regular lists.',
+              'Serve 2 Express tickets for every 1 Regular ticket.',
+              'Output the final serving order cleanly.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'py-l5',
+        label: 'Lesson 5',
+        topic: 'Dictionaries & Data',
+        posterHeadline: ['FAST', 'KEY-VALUE', 'LOOKUPS'],
+        youtubeId: 'daefaLgNkw0',
+        description: [
+          'Lesson 05.. Dictionaries pair keys directly with values—student names to attendance streaks, tag codes to lost items—giving you instant lookup without scanning an entire list.',
+          'Pairing normalized keys (.strip().title()) with dict.get(key, 0) turns messy tallying problems into five clean lines.',
+        ],
+        cases: [
+          {
+            id: 'py-l5-c1',
+            folderName: 'attendance-tally',
+            title: 'Smart Attendance Streak Tally',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Clean a raw list of classroom check-ins and count total sessions per student in a dictionary.',
+            tasks: [
+              'Normalize spaces and casing before counting.',
+              'Tally check-ins safely with dict.get(name, 0) + 1.',
+              'Print top 3 attendees and flag anyone under 75%.',
+            ],
+          },
+          {
+            id: 'py-l5-c2',
+            folderName: 'lost-found-desk',
+            title: 'Campus Lost & Found Directory',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Map item tag IDs to item descriptions and pickup desks so staff can look up or mark items returned.',
+            tasks: [
+              'Store 5 tagged items with description and desk location.',
+              'Search by tag ID safely without crashing on unknown IDs.',
+              'Update an item’s status to RETURNED once claimed.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'py-l6',
+        label: 'Lesson 6',
+        topic: 'Functions & Modular Code',
+        posterHeadline: ['CLEAN', 'MODULAR', 'FUNCTIONS'],
+        youtubeId: '9Os0o3wzS_I',
+        description: [
+          'Lesson 06.. Once a script grows past thirty lines, functions keep everything sane. Give each function one clear job, pass inputs explicitly, and return values instead of tangling math with print statements.',
+          'Handle edge cases like empty lists right at the top of the function so callers never have to guess.',
+        ],
+        cases: [
+          {
+            id: 'py-l6-c1',
+            folderName: 'modular-gradebook',
+            title: 'Modular Gradebook Helpers',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Split messy score math into focused functions for averages, letter grades, and class report rows.',
+            tasks: [
+              'Write calc_average(scores) handling empty lists safely.',
+              'Write to_letter_grade(avg) returning A through F.',
+              'Print a formatted summary for 5 sample students.',
+            ],
+          },
+          {
+            id: 'py-l6-c2',
+            folderName: 'password-rules',
+            title: 'Composable Password Validator',
+            duration: '20 mins',
+            mode: 'Solo',
+            scenario:
+              'Write tiny single-rule helpers (length, digit, uppercase) and compose them into one friendly validator.',
+            tasks: [
+              'Create 3 small boolean helper functions.',
+              'Return a list of specific missing rules for weak passwords.',
+              'Verify against 4 sample test passwords.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'py-l7',
+        label: 'Lesson 7',
+        topic: 'Mini CLI Capstone',
+        posterHeadline: ['INSIDE', 'THE CLI', 'PROJECT'],
+        youtubeId: '8ext9G7xspg',
+        description: [
+          'Lesson 07.. Time to bring variables, conditionals, loops, dictionaries, and functions together into one small terminal app that feels solid in real hands.',
+          'Keep your data model clean at the top, isolate each menu action into its own function, and guard against typos so nothing crashes mid-demo.',
+        ],
+        cases: [
+          {
+            id: 'py-l7-c1',
+            folderName: 'canteen-pos-cli',
+            title: 'Campus Canteen CLI POS',
+            duration: '35 mins',
+            mode: 'Pair / Group',
+            scenario:
+              'Build an interactive terminal menu where students add snacks to a cart, edit items, and print a final receipt.',
+            tasks: [
+              'Render numbered menu items from a dictionary and add quantities.',
+              'Support viewing cart subtotal and removing items.',
+              'Apply student discount rules and print an itemized receipt.',
+            ],
+          },
+          {
+            id: 'py-l7-c2',
+            folderName: 'study-room-booker',
+            title: 'Library Study Room Booker',
+            duration: '35 mins',
+            mode: 'Pair / Group',
+            scenario:
+              'Manage 1-hour library room slots so student teams can check open hours, reserve a slot, or cancel cleanly.',
+            tasks: [
+              'List hourly slots showing OPEN vs reserved team names.',
+              'Prevent double-booking an occupied slot.',
+              'Allow canceling a reservation by team name.',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'python-gamedev',
+    slug: 'python-game-dev',
+    title: 'Python Game Dev',
+    lessons: [
+      {
+        id: 'pg-l1',
+        label: 'Lesson 1',
+        topic: 'Game Loop & 60 FPS Canvas',
+        posterHeadline: ['THE 60FPS', 'ARCADE', 'HEARTBEAT'],
+        youtubeId: 'AY9MnQ4x3zk',
+        description: [
+          'Lesson 01.. Games never freeze waiting on text prompts—they run a continuous 60-frames-per-second heartbeat: poll input events, update coordinates, clear the canvas, and draw fresh shapes.',
+          'Nail clean event handling and clock.tick(60) first, and every mechanic later builds on solid ground.',
+        ],
+        cases: [
+          {
+            id: 'pg-l1-c1',
+            folderName: 'arena-palette-flip',
+            title: '60 FPS Arena & Theme Switcher',
+            duration: '20 mins',
+            mode: 'Solo',
+            scenario:
+              'Open a rock-solid 60 FPS Pygame window with instant arena color-theme switching on keys 1, 2, and 3.',
+            tasks: [
+              'Initialize window, Clock(), and clean window-close handling.',
+              'Swap background and court line colors on keys 1, 2, and 3.',
+              'Draw a centered player block locked smoothly at 60 FPS.',
+            ],
+          },
+          {
+            id: 'pg-l1-c2',
+            folderName: 'corner-bounce-logo',
+            title: 'Bouncing Tile Corner Counter',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Bounce a retro tile diagonally around the screen, changing color on wall hits and celebrating exact corner hits.',
+            tasks: [
+              'Update (x, y) by velocity every frame and invert on wall bounce.',
+              'Cycle tile color on every bounce.',
+              'Count near-simultaneous X+Y corner bounces on screen.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'pg-l2',
+        label: 'Lesson 2',
+        topic: 'Player Movement & Feel',
+        posterHeadline: ['SNAPPY', 'PLAYER', 'MOTION'],
+        youtubeId: 'FfWpgLFMI7w',
+        description: [
+          'Lesson 02.. Arcade games live or die in the first three seconds of moving your character around. Held keys via get_pressed() paired with pygame.Rect clamping keep motion crisp and contained.',
+          'Experiment with either a short dash burst or gentle ice-rink momentum so movement feels playful even in an empty room.',
+        ],
+        cases: [
+          {
+            id: 'pg-l2-c1',
+            folderName: 'sprint-dash-arena',
+            title: '4-Way Movement + Cooldown Dash',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Build 4-direction WASD/Arrow movement clamped inside the screen plus a Shift-key dash burst with a 2-second recharge.',
+            tasks: [
+              'Move smoothly in 4 directions and clamp with clamp_ip().',
+              'Trigger a brief speed burst on Shift gated by a 2s cooldown.',
+              'Shift character tint while dash is recharging.',
+            ],
+          },
+          {
+            id: 'pg-l2-c2',
+            folderName: 'ice-drift-physics',
+            title: 'Momentum & Friction Glider',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Replace instant stops with smooth acceleration and damping friction so the player skids gently around corners.',
+            tasks: [
+              'Accelerate velocity (vx, vy) up to a clean max speed.',
+              'Multiply velocity by ~0.92 damping each frame.',
+              'Rebound softly off arena borders.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'pg-l3',
+        label: 'Lesson 3',
+        topic: 'Collisions & Pickups',
+        posterHeadline: ['HITBOXES,', 'LOOT &', 'TIMERS'],
+        youtubeId: 'y9VG3Pztok8',
+        description: [
+          'Lesson 03.. Collisions turn moving rectangles into an actual game with stakes. Rect.colliderect() checks overlaps in a single line, while non-blocking millisecond timers add urgency.',
+          'Keep spawned pickups padded away from walls and away from the player’s current hitbox so points always feel earned.',
+        ],
+        cases: [
+          {
+            id: 'pg-l3-c1',
+            folderName: 'vanishing-coins',
+            title: '4-Second Vanishing Coin Dash',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Golden coins pop up in random spots and disappear if you do not reach them within 4 seconds.',
+            tasks: [
+              'Detect colliderect hits and respawn coins safely.',
+              'Draw a shrinking countdown bar above the active coin.',
+              'Award bonus points for 5 consecutive grabs without a miss.',
+            ],
+          },
+          {
+            id: 'pg-l3-c2',
+            folderName: 'moving-hill-zone',
+            title: 'Shrinking Safe-Zone Capture',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'A glowing zone relocates every 5 seconds—your score ticks upward only while standing inside it.',
+            tasks: [
+              'Check continuous player-vs-zone overlap each frame.',
+              'Teleport and slightly shrink the zone on each shift.',
+              'Show a 30-second round clock and final score.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'pg-l4',
+        label: 'Lesson 4',
+        topic: 'Spawners & Obstacles',
+        posterHeadline: ['WAVES,', 'HAZARDS &', 'DODGING'],
+        youtubeId: 'Q-__8Xw9KTM',
+        description: [
+          'Lesson 04.. Spawners breathe life into an arena by managing a list of active obstacle Rects, adding new hazards on a beat, and pruning off-screen ones immediately.',
+          'Nudge speed upward every ten seconds so early moments teach the rhythm and late moments test reflexes.',
+        ],
+        cases: [
+          {
+            id: 'pg-l4-c1',
+            folderName: 'falling-syntax-bugs',
+            title: 'Dodge the Falling Syntax Bugs',
+            duration: '30 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Weave horizontally at the bottom of the screen while red bug blocks rain down faster every 10 seconds.',
+            tasks: [
+              'Spawn falling bug Rects at random X positions on a timer.',
+              'Remove off-screen blocks and ramp fall speed smoothly.',
+              'Show survival timer and instant R-key restart on hit.',
+            ],
+          },
+          {
+            id: 'pg-l4-c2',
+            folderName: 'four-lane-crosser',
+            title: '4-Lane Laser Traffic Crosser',
+            duration: '30 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Dash from bottom to top across 4 horizontal hazard lanes moving in alternating directions.',
+            tasks: [
+              'Move obstacles across 4 lanes with alternating speeds.',
+              'Score +1 and reset to bottom each time the top safe strip is reached.',
+              'Speed lanes up slightly after every crossing.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'pg-l5',
+        label: 'Lesson 5',
+        topic: 'Projectiles & Waves',
+        posterHeadline: ['LASERS,', 'AIMING &', 'WAVES'],
+        youtubeId: 'PVYKRMz999Y',
+        description: [
+          'Lesson 05.. Projectiles are simply fast lists moving in the opposite direction: spawn bolts from the ship, advance them each tick, and test bolt-vs-target collisions cleanly.',
+          'Always gate shots with a short fire-rate cooldown so every press feels intentional.',
+        ],
+        cases: [
+          {
+            id: 'pg-l5-c1',
+            folderName: 'one-button-defender',
+            title: 'One-Button Space Laser Ship',
+            duration: '30 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Your ship auto-glides horizontally; tapping Spacebar flips drift direction and fires a bolt upward.',
+            tasks: [
+              'Flip horizontal drift and spawn a cooldown-gated bolt on Space.',
+              'Remove hit targets and spawn a faster wave once cleared.',
+              'Trigger Game Over if an enemy reaches the bottom line.',
+            ],
+          },
+          {
+            id: 'pg-l5-c2',
+            folderName: 'mouse-turret-pop',
+            title: '360° Mouse Turret Defender',
+            duration: '30 mins',
+            mode: 'Pair',
+            scenario:
+              'Aim a center turret toward the mouse cursor and pop drifting orbs before they touch the core.',
+            tasks: [
+              'Normalize direction vector from center toward mouse position.',
+              'Fire pellets along that vector on click.',
+              'Track cleared orbs and shot accuracy.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'pg-l6',
+        label: 'Lesson 6',
+        topic: 'States, Score & Juice',
+        posterHeadline: ['STATES,', 'JUICE &', 'POWERUPS'],
+        youtubeId: 'LH8WgrUWG_I',
+        description: [
+          'Lesson 06.. Separating MENU, PLAY, and WIN states turns a prototype into a real game you can hand to a friend. Write one clean reset_match() function so rematches take a single keypress.',
+          'Add one wild mid-match twist—like a mystery court pickup—to make classmates cheer.',
+        ],
+        cases: [
+          {
+            id: 'pg-l6-c1',
+            folderName: 'pong-mystery-orb',
+            title: '2-Player Pong + Wild Power-Up',
+            duration: '30 mins',
+            mode: 'Pair',
+            scenario:
+              'Build 2-player Pong with Title/Winner screens and a mystery mid-court orb every 12 seconds.',
+            tasks: [
+              'Switch cleanly between MENU, PLAY, and first-to-5 WIN states.',
+              'Trigger giant paddle or turbo ball when the orb is hit.',
+              'Display live score and active effect timer.',
+            ],
+          },
+          {
+            id: 'pg-l6-c2',
+            folderName: 'combo-brick-breaker',
+            title: 'Multi-Hit Combo Breakout',
+            duration: '30 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Clear 3 rows of 1-HP and 2-HP bricks where consecutive hits before touching the paddle build a score multiplier.',
+            tasks: [
+              'Color bricks by remaining HP and bounce ball cleanly.',
+              'Increment combo multiplier on consecutive brick hits.',
+              'Show Victory or Retry screen cleanly.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'pg-l7',
+        label: 'Lesson 7',
+        topic: 'Arcade Showcase',
+        posterHeadline: ['INSIDE', 'THE GAME', 'SHOWCASE'],
+        youtubeId: 'i6xMBig-pP4',
+        description: [
+          'Lesson 07.. Scope small and polish high! A tight 60-second arcade game with snappy controls, clear visual feedback, and instant rematch beats a sprawling unfinished epic every time.',
+          'Pick a showcase brief, tune the feel early, and let a classmate playtest without explaining the keys verbally.',
+        ],
+        cases: [
+          {
+            id: 'pg-l7-c1',
+            folderName: 'boss-arena-60s',
+            title: '60-Second Boss Arena',
+            duration: '40 mins',
+            mode: 'Pair / Group',
+            scenario:
+              'Survive and defeat a central boss that alternates between two telegraphed hazard patterns.',
+            tasks: [
+              'Design 2 readable boss attack phases with warning cues.',
+              'Render player HP and boss health bar clearly.',
+              'Save best clear time across rematches.',
+            ],
+          },
+          {
+            id: 'pg-l7-c2',
+            folderName: 'coop-core-shield',
+            title: '2-Player Co-Op Core Defender',
+            duration: '40 mins',
+            mode: 'Pair / Group',
+            scenario:
+              'Two players team up to defend a central core for 60 seconds—one blocking meteors, one firing.',
+            tasks: [
+              'Wire WASD and Arrow controls for two distinct roles.',
+              'Escalate incoming waves over a 60s countdown.',
+              'Celebrate team survival or display wave reached.',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'js-dev',
+    slug: 'javascript-developer',
+    title: 'JavaScript Developer',
+    lessons: [
+      {
+        id: 'js-l1',
+        label: 'Lesson 1',
+        topic: 'DOM & Click State',
+        posterHeadline: ['LIVING', 'DOM &', 'EVENTS'],
+        youtubeId: 'y17RuWkWdn8',
+        description: [
+          'Lesson 01.. JavaScript turns quiet HTML into a living interface. Keep your real state in plain JS variables—never scrape numbers back out of innerText—and funnel updates through one tiny render() function.',
+          'That single pattern keeps text, colors, and disabled buttons 100% in sync.',
+        ],
+        cases: [
+          {
+            id: 'js-l1-c1',
+            folderName: 'workshop-seat-counter',
+            title: 'Live Workshop Seat Counter',
+            duration: '20 mins',
+            mode: 'Solo',
+            scenario:
+              'Track live event check-ins with color status shifts near capacity and an automatic lock once full.',
+            tasks: [
+              'Wire +1, -1, and Reset clamped between 0 and maxSeats.',
+              'Shift status from Open to Almost Full to Sold Out.',
+              'Disable +1 automatically at max capacity.',
+            ],
+          },
+          {
+            id: 'js-l1-c2',
+            folderName: 'id-card-customizer',
+            title: 'Live Student Badge Customizer',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Mirror typed name, color swatch clicks, and dark/light theme toggles onto a badge card in real time.',
+            tasks: [
+              'Update preview text live on input with a clean fallback.',
+              'Switch accent theme across 4 color swatches.',
+              'Toggle dark/light mode via classList.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'js-l2',
+        label: 'Lesson 2',
+        topic: 'Forms & Dynamic Lists',
+        posterHeadline: ['FORMS,', 'INPUTS &', 'LISTS'],
+        youtubeId: 'hdI2bqOjy3c',
+        description: [
+          'Lesson 02.. Wrapping inputs inside a real <form> gives users natural Enter-key submission for free—just call e.preventDefault() so the page stays put.',
+          'Trim inputs, block empty or duplicate entries politely, and render safely using textContent.',
+        ],
+        cases: [
+          {
+            id: 'js-l2-c1',
+            folderName: 'team-group-shuffler',
+            title: 'Classroom Team Randomizer',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Add student names, pick group size, and shuffle everyone into balanced random project teams.',
+            tasks: [
+              'Reject blank or duplicate names cleanly.',
+              'Shuffle array randomly and split into groups of size N.',
+              'Render numbered team lists into the page.',
+            ],
+          },
+          {
+            id: 'js-l2-c2',
+            folderName: 'lecture-qa-upvotes',
+            title: 'Live Q&A Upvote Queue',
+            duration: '25 mins',
+            mode: 'Pair',
+            scenario:
+              'Let classmates post lecture questions and upvote the ones they want answered first.',
+            tasks: [
+              'Append new questions starting at 1 vote.',
+              'Re-sort questions live from highest votes to lowest.',
+              'Support marking answered items resolved.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'js-l3',
+        label: 'Lesson 3',
+        topic: 'Timers & Intervals',
+        posterHeadline: ['CLOCKS,', 'STATE &', 'RHYTHM'],
+        youtubeId: 'MCi6AZMkxcU',
+        description: [
+          'Lesson 03.. Every developer hits the double-speed timer bug once—clicking Start twice without checking if an interval is already running. Guarding timerId !== null keeps clocks rock solid.',
+          'Use String(n).padStart(2, "0") for crisp digital clock strings and mirror active time into document.title.',
+        ],
+        cases: [
+          {
+            id: 'js-l3-c1',
+            folderName: 'pomodoro-vibe-clock',
+            title: 'Focus Pomodoro + Tab Title Sync',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Build a clean 25:00 Focus / 05:00 Break timer with safe interval guards and live browser-tab countdown.',
+            tasks: [
+              'Wire Start, Pause, and Reset without stacked intervals.',
+              'Switch between Focus and Break themes cleanly.',
+              'Sync mm:ss live into document.title.',
+            ],
+          },
+          {
+            id: 'js-l3-c2',
+            folderName: 'demo-pitch-timer',
+            title: '3-Minute Demo Pitch Stopwatch',
+            duration: '20 mins',
+            mode: 'Solo',
+            scenario:
+              'Keep student demos on schedule with a bold 3-minute countdown, 30-second warning tint, and Spacebar toggle.',
+            tasks: [
+              'Count down from 03:00 with a final-30s visual cue.',
+              'Log checkpoint splits on button press.',
+              'Toggle pause/resume via Spacebar.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'js-l4',
+        label: 'Lesson 4',
+        topic: 'Keyboard & Audio',
+        posterHeadline: ['KEYS,', 'SOUND &', 'MOTION'],
+        youtubeId: 'VuN8qwZoego',
+        description: [
+          'Lesson 04.. Keyboard listeners make web apps feel instant and tactile. Check if (e.repeat) return on keydown so holding a key does not machine-gun events, and clear active states cleanly on keyup.',
+          'Route both mouse clicks and keypresses through one shared trigger function.',
+        ],
+        cases: [
+          {
+            id: 'js-l4-c1',
+            folderName: 'lofi-beat-pad',
+            title: 'Keyboard Lo-Fi Beat Pad',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Map keys A-S-D-F-J-K to visual beat pads that play Web Audio synth tones and replay short loops.',
+            tasks: [
+              'Trigger pad highlight and tone via click or keydown.',
+              'Release active styles cleanly on keyup.',
+              'Record and replay the last 8 hits using timestamps.',
+            ],
+          },
+          {
+            id: 'js-l4-c2',
+            folderName: 'code-sprint-typer',
+            title: 'Code Snippet WPM Sprint',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Color characters of a short code line as the student types and report final WPM and accuracy.',
+            tasks: [
+              'Start timing automatically on the first keystroke.',
+              'Highlight matched vs mistyped characters live.',
+              'Compute WPM and accuracy at line completion.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'js-l5',
+        label: 'Lesson 5',
+        topic: 'Array Methods & Search',
+        posterHeadline: ['FILTER,', 'MAP &', 'REDUCE'],
+        youtubeId: 'R8rmfD9Y5-c',
+        description: [
+          'Lesson 05.. Declarative array methods—filter, map, and reduce—let you search catalogs, tally quiz streaks, and slice views without ever mutating your original source array.',
+          'Derive filtered lists fresh inside render() so clearing a search restores everything instantly.',
+        ],
+        cases: [
+          {
+            id: 'js-l5-c1',
+            folderName: 'classroom-quiz-card',
+            title: 'Interactive Quiz & Streak Card',
+            duration: '25 mins',
+            mode: 'Group / Pair',
+            scenario:
+              'Render quiz rounds from an object array with instant feedback, answer locking, and streak tracking.',
+            tasks: [
+              'Render question and choices dynamically from data.',
+              'Lock buttons after selection and update combo streak.',
+              'Display final score summary with a clean Play Again reset.',
+            ],
+          },
+          {
+            id: 'js-l5-c2',
+            folderName: 'resource-live-finder',
+            title: 'Instant Study Resource Finder',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Combine live keyword typing with topic chips to filter a list of 12 study resources.',
+            tasks: [
+              'Filter by both search query and active topic tag.',
+              'Show a live result count line.',
+              'Provide a one-click Clear Filters reset on zero matches.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'js-l6',
+        label: 'Lesson 6',
+        topic: 'LocalStorage Persistence',
+        posterHeadline: ['STATE', 'THAT', 'STAYS'],
+        youtubeId: 'GihQAC1I39Q',
+        description: [
+          'Lesson 06.. Refreshing the tab should never wipe a user’s work. JSON.stringify and JSON.parse paired with localStorage turn transient pages into dependable daily tools.',
+          'Wrap JSON.parse inside try / catch so malformed storage keys gracefully fall back to a clean array.',
+        ],
+        cases: [
+          {
+            id: 'js-l6-c1',
+            folderName: 'club-budget-sheet',
+            title: 'Persistent Club Expense Sheet',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            scenario:
+              'Log club expenses by category, compute live totals, and keep everything intact across reloads.',
+            tasks: [
+              'Add and remove items with live subtotal updates.',
+              'Filter visible items by category tag.',
+              'Save and hydrate automatically from localStorage.',
+            ],
+          },
+          {
+            id: 'js-l6-c2',
+            folderName: 'weekly-habit-grid',
+            title: '7-Day Study Habit Checksheet',
+            duration: '20 mins',
+            mode: 'Solo',
+            scenario:
+              'Check off Mon–Sun study habits with live weekly completion % persisted in the browser.',
+            tasks: [
+              'Toggle daily checks per habit and compute completion %.',
+              'Persist state cleanly across browser restarts.',
+              'Include a New Week reset that clears checks while keeping habits.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'js-l7',
+        label: 'Lesson 7',
+        topic: 'Async Fetch & Web App',
+        posterHeadline: ['INSIDE', 'THE WEB', 'STUDIO'],
+        youtubeId: 'cuEtnrL9-H0',
+        description: [
+          'Lesson 07.. Async fetch() connects your interface to live data across the web. Because campus Wi-Fi drops and endpoints fail, always pair requests with clear loading states, res.ok checks, and calm offline fallbacks.',
+          'Combine live data, localStorage, and clean typography into one personal web tool you would actually keep open.',
+        ],
+        cases: [
+          {
+            id: 'js-l7-c1',
+            folderName: 'study-desk-widget',
+            title: 'Personal Study Desk Page',
+            duration: '35 mins',
+            mode: 'Pair / Group',
+            scenario:
+              'Combine a live clock, persistent top-3 study priorities, and an async quote/weather fetch with graceful fallback.',
+            tasks: [
+              'Fetch JSON with loading cue, res.ok check, and offline fallback.',
+              'Persist daily top-3 tasks in localStorage.',
+              'Keep the interface calm, fast, and uncluttered.',
+            ],
+          },
+          {
+            id: 'js-l7-c2',
+            folderName: 'flashcard-mastery',
+            title: 'Keyboard Flashcard Deck',
+            duration: '35 mins',
+            mode: 'Pair / Group',
+            scenario:
+              'Load a JSON flashcard deck, flip cards with Spacebar, and save Got It vs Review progress locally.',
+            tasks: [
+              'Load deck data asynchronously with clean error handling.',
+              'Flip with Spacebar and rate mastery via keyboard or click.',
+              'Filter to Review-only cards and persist progress.',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
