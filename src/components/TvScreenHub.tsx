@@ -317,9 +317,7 @@ export function TvScreenHub({
               />
             )}
 
-            {authLoading ? (
-              <TvPaperCutoutLoader label="Loading..." exiting={false} />
-            ) : !user ? (
+            {authLoading ? null : !user ? (
               /* STATE 1: Y2K POP-OS RETRO LOGIN WINDOW */
               <TvY2kLogin onAuthenticate={handleLoginWithLoader} />
             ) : (

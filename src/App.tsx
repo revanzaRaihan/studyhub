@@ -29,12 +29,20 @@ import {
   type PaperAnimMode,
 } from './components/PaperUnscrambleTransition';
 import { RoamingGroundCharacter } from './components/RoamingGroundCharacter';
+import { TvPaperCutoutLoader } from './components/TvPaperCutoutLoader';
 
 export default function App() {
   const lenisRef = useLenis();
 
   const [isPoweredOn, setIsPoweredOn] = useState(true);
   const [penguinNote, setPenguinNote] = useState<'book' | 'laptop' | null>(null);
+
+  // Initial full-screen paper cutout page loader (runs once on first load)
+  const [pageLoaderVisible, setPageLoaderVisible] = useState(true);
+  const [pageLoaderExiting, setPageLoaderExiting] = useState(false);
+  const pageLoadStartRef = useRef<number>(
+    typeof performance !== 'undefined' ? performance.now() : 0
+  );
 
   // Supabase Auth, Course Enrollment, Admin Flag, Personal Character & Global Classmate Crowd
   const [authLoading, setAuthLoading] = useState(true);
@@ -233,6 +241,68 @@ export default function App() {
     };
   }, [hydrateAuthenticatedUser]);
 
+  // Lock page scroll while the initial full-screen loading screen covers the viewport
+  useEffect(() => {
+    if (pageLoaderVisible && !pageLoaderExiting) {
+      document.body.style.overflow = 'hidden';
+      lenisRef.current?.stop();
+      return () => {
+        document.body.style.overflow = '';
+        lenisRef.current?.start();
+      };
+    }
+    document.body.style.overflow = '';
+    lenisRef.current?.start();
+  }, [pageLoaderVisible, pageLoaderExiting, lenisRef]);
+
+  // Dismiss initial full-screen paper cutout loader once auth + core scene assets are ready
+  useEffect(() => {
+    if (authLoading || !pageLoaderVisible) return;
+
+    let cancelled = false;
+    let exitTimer: number | undefined;
+    let hideTimer: number | undefined;
+
+    const preloadCoreImages = Promise.all(
+      ['/assets/bg-sky.webp', '/assets/tv-frame.webp', '/assets/fg-grass.webp'].map(
+        (src) =>
+          new Promise<void>((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve();
+            img.onerror = () => resolve();
+            img.src = src;
+          })
+      )
+    );
+
+    // Cap image wait so a slow connection never stalls the intro curtain
+    const imageGate = Promise.race([
+      preloadCoreImages,
+      new Promise<void>((resolve) => window.setTimeout(resolve, 650)),
+    ]);
+
+    void imageGate.then(() => {
+      if (cancelled) return;
+      const elapsed = performance.now() - pageLoadStartRef.current;
+      const minIntroMs = 950;
+      const waitMs = Math.max(0, minIntroMs - elapsed);
+
+      exitTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        setPageLoaderExiting(true);
+        hideTimer = window.setTimeout(() => {
+          if (!cancelled) setPageLoaderVisible(false);
+        }, 450);
+      }, waitMs);
+    });
+
+    return () => {
+      cancelled = true;
+      if (exitTimer !== undefined) window.clearTimeout(exitTimer);
+      if (hideTimer !== undefined) window.clearTimeout(hideTimer);
+    };
+  }, [authLoading, pageLoaderVisible]);
+
   // Live Realtime updates on student_progress (coins from submit + XP level when Admin accepts!)
   useEffect(() => {
     if (!user) return;
@@ -409,6 +479,14 @@ export default function App() {
 
   return (
     <>
+      {pageLoaderVisible && (
+        <TvPaperCutoutLoader
+          label="Loading..."
+          exiting={pageLoaderExiting}
+          fullScreen
+        />
+      )}
+
       <PaperUnscrambleTransition
         mode={paperMode}
         onSheetFlattened={handleSheetFlattened}
