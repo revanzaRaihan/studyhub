@@ -30,10 +30,19 @@ const PAPER_SPRING = {
   mass: 0.78,
 };
 
-const PAPER_EXIT = {
-  duration: 0.26,
-  ease: [0.4, 0, 0.9, 0.15] as const,
-};
+const CONTENT_EXIT_EASE = [0.36, 0, 0.82, 0.18] as const;
+const BACKDROP_EXIT_EASE = [0.32, 0, 0.2, 1] as const;
+
+// Staged part-by-part closing choreography: content peels away first, background curtains part last
+export const PASS_CLOSE_TIMING = {
+  menuButton: { duration: 0.3, delay: 0, ease: CONTENT_EXIT_EASE },
+  ticketLeft: { duration: 0.34, delay: 0.06, ease: CONTENT_EXIT_EASE },
+  ticketRight: { duration: 0.34, delay: 0.11, ease: CONTENT_EXIT_EASE },
+  rewardTrack: { duration: 0.42, delay: 0.16, ease: CONTENT_EXIT_EASE },
+  topBanner: { duration: 0.4, delay: 0.32, ease: CONTENT_EXIT_EASE },
+  backdropCurtains: { duration: 0.48, delay: 0.56, ease: BACKDROP_EXIT_EASE },
+  totalDurationMs: 1060,
+} as const;
 
 function CutoutSparkle({ className }: { className?: string }) {
   return (
@@ -142,6 +151,20 @@ export function TvAchievementPass({
   const [equippingHat, setEquippingHat] = useState<PassHatKind | null>(null);
   const [previewHat, setPreviewHat] = useState<HatKind>(character.hat);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [isClosing, setIsClosing] = useState(false);
+
+  const handleClose = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+  };
+
+  useEffect(() => {
+    if (!isClosing) return;
+    const timer = window.setTimeout(() => {
+      onClose();
+    }, PASS_CLOSE_TIMING.totalDurationMs);
+    return () => window.clearTimeout(timer);
+  }, [isClosing, onClose]);
 
   useEffect(() => {
     setPreviewHat(character.hat);
@@ -149,11 +172,11 @@ export function TvAchievementPass({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') setIsClosing(true);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -346,13 +369,22 @@ export function TvAchievementPass({
   const finaleClaimed = claimedSet.has(25) || progress.present_claimed;
 
   return (
-    <div className="absolute inset-0 z-25 overflow-hidden select-none flex flex-col">
-      {/* PAPER-CUTOUT SPLIT CROSS-GRID BACKDROP (Enters from TOP & BOTTOM, Exits UP & DOWN!) */}
+    <motion.div
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 1 }}
+      className={`absolute inset-0 z-25 overflow-hidden select-none flex flex-col ${
+        isClosing ? 'pointer-events-none' : ''
+      }`}
+    >
+      {/* PAPER-CUTOUT SPLIT CROSS-GRID BACKDROP (Enters first, Exits LAST after content clears!) */}
       <motion.div
         initial={{ y: '-104%' }}
-        animate={{ y: '0%' }}
-        exit={{ y: '-105%', transition: PAPER_EXIT }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        animate={{ y: isClosing ? '-105%' : '0%' }}
+        transition={
+          isClosing
+            ? PASS_CLOSE_TIMING.backdropCurtains
+            : { duration: 0.26, ease: [0.22, 1, 0.36, 1] }
+        }
         style={{
           backgroundImage:
             'linear-gradient(45deg, rgba(255,255,255,0.09) 1px, transparent 1px), linear-gradient(-45deg, rgba(255,255,255,0.09) 1px, transparent 1px)',
@@ -362,9 +394,12 @@ export function TvAchievementPass({
       />
       <motion.div
         initial={{ y: '104%' }}
-        animate={{ y: '0%' }}
-        exit={{ y: '105%', transition: PAPER_EXIT }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        animate={{ y: isClosing ? '105%' : '0%' }}
+        transition={
+          isClosing
+            ? PASS_CLOSE_TIMING.backdropCurtains
+            : { duration: 0.26, ease: [0.22, 1, 0.36, 1] }
+        }
         style={{
           backgroundImage:
             'linear-gradient(45deg, rgba(255,255,255,0.09) 1px, transparent 1px), linear-gradient(-45deg, rgba(255,255,255,0.09) 1px, transparent 1px)',
@@ -373,12 +408,19 @@ export function TvAchievementPass({
         className="absolute inset-x-0 bottom-0 h-[51%] bg-[#4A3DF2] pointer-events-none gpu-layer"
       />
 
-      {/* TOP PAPER-CUTOUT SEASON BANNER & XP LEVEL BAR (Enters from TOP, Exits UP!) */}
+      {/* TOP PAPER-CUTOUT SEASON BANNER & XP LEVEL BAR (Exits UP after the reward track clears!) */}
       <motion.div
-        initial={{ y: -220, rotate: -1.5 }}
-        animate={{ y: 0, rotate: 0 }}
-        exit={{ y: -240, rotate: 2, transition: PAPER_EXIT }}
-        transition={{ ...PAPER_SPRING, delay: 0.03 }}
+        initial={{ y: -220, rotate: -1.5, opacity: 1 }}
+        animate={
+          isClosing
+            ? { y: -260, rotate: 2.5, opacity: 0 }
+            : { y: 0, rotate: 0, opacity: 1 }
+        }
+        transition={
+          isClosing
+            ? PASS_CLOSE_TIMING.topBanner
+            : { ...PAPER_SPRING, delay: 0.06 }
+        }
         className="relative z-20 mx-2.5 sm:mx-4 mt-2 sm:mt-3 shrink-0 gpu-layer"
       >
         <CutoutSparkle className="hidden sm:block absolute -top-2 right-20 w-5 h-5 z-30 pointer-events-none" />
@@ -416,7 +458,7 @@ export function TvAchievementPass({
 
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 aria-label="Close Achievement Pass"
                 className="w-6 h-6 rounded-[5px] bg-[#FCEEE2] hover:bg-[#FFCA1A] border-[1.8px] border-[#111115] flex items-center justify-center font-sans text-xs font-black text-[#111115] cursor-pointer"
               >
@@ -484,36 +526,84 @@ export function TvAchievementPass({
 
       {/* Toast Feedback Banner */}
       {toastMsg && (
-        <div className="relative z-30 self-center mt-1.5 px-3 py-1 rounded-full bg-[#FFCA1A] border-[2px] border-[#111115] font-retro text-[10px] sm:text-[11px] font-bold text-[#111115] shadow-[3px_3px_0_#0D0D12]">
+        <motion.div
+          initial={{ opacity: 0, y: -8, scale: 0.94 }}
+          animate={
+            isClosing
+              ? { opacity: 0, scale: 0.88 }
+              : { opacity: 1, y: 0, scale: 1 }
+          }
+          transition={isClosing ? { duration: 0.16 } : undefined}
+          className="relative z-30 self-center mt-1.5 px-3 py-1 rounded-full bg-[#FFCA1A] border-[2px] border-[#111115] font-retro text-[10px] sm:text-[11px] font-bold text-[#111115] shadow-[3px_3px_0_#0D0D12]"
+        >
           {toastMsg}
-        </div>
+        </motion.div>
       )}
 
-      {/* VERTICAL SEASON PASS TRACK (Enters from BOTTOM, Exits DOWN!) */}
-      <motion.div
+      {/* VERTICAL SEASON PASS TRACK (Inner parts peel away first before banner & background!) */}
+      <div
         data-lenis-prevent
-        initial={{ y: 280, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 310, opacity: 0, transition: PAPER_EXIT }}
-        transition={{ ...PAPER_SPRING, delay: 0.07 }}
-        className="relative z-10 flex-1 min-h-0 overflow-y-auto px-2.5 sm:px-5 pt-3 pb-14 gpu-layer"
+        className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2.5 sm:px-5 pt-3 pb-14"
       >
         <div className="max-w-[540px] mx-auto">
-          {/* Two Notched Ticket Column Headers (matching reference screenshot!) */}
+          {/* Two Notched Ticket Column Headers (peel outward left & right on close!) */}
           <div className="grid grid-cols-[1fr_38px_1fr] sm:grid-cols-[1fr_48px_1fr] items-center gap-2 mb-4">
-            <CutoutTicketHeader
-              title="Special Prizes"
-              subtitle="8 Idle Hats & Gold"
-              bg="#FFCA1A"
-            />
+            <motion.div
+              initial={{ x: -70, opacity: 0, rotate: -3 }}
+              animate={
+                isClosing
+                  ? { x: -150, y: 26, rotate: -7, opacity: 0 }
+                  : { x: 0, y: 0, rotate: 0, opacity: 1 }
+              }
+              transition={
+                isClosing
+                  ? PASS_CLOSE_TIMING.ticketLeft
+                  : { ...PAPER_SPRING, delay: 0.1 }
+              }
+              className="gpu-layer"
+            >
+              <CutoutTicketHeader
+                title="Special Prizes"
+                subtitle="8 Idle Hats & Gold"
+                bg="#FFCA1A"
+              />
+            </motion.div>
             <div />
-            <CutoutTicketHeader
-              title="Coin Drops"
-              subtitle="250 -> 1,000 Coins"
-              bg="#38BDF8"
-            />
+            <motion.div
+              initial={{ x: 70, opacity: 0, rotate: 3 }}
+              animate={
+                isClosing
+                  ? { x: 150, y: 26, rotate: 7, opacity: 0 }
+                  : { x: 0, y: 0, rotate: 0, opacity: 1 }
+              }
+              transition={
+                isClosing
+                  ? PASS_CLOSE_TIMING.ticketRight
+                  : { ...PAPER_SPRING, delay: 0.12 }
+              }
+              className="gpu-layer"
+            >
+              <CutoutTicketHeader
+                title="Coin Drops"
+                subtitle="250 -> 1,000 Coins"
+                bg="#38BDF8"
+              />
+            </motion.div>
           </div>
 
+          {/* TIERS 1 .. 25 CONTENT SPINE (Glides down smoothly after ticket headers kick off) */}
+          <motion.div
+            initial={{ y: 260, opacity: 0 }}
+            animate={
+              isClosing ? { y: 360, opacity: 0 } : { y: 0, opacity: 1 }
+            }
+            transition={
+              isClosing
+                ? PASS_CLOSE_TIMING.rewardTrack
+                : { ...PAPER_SPRING, delay: 0.14 }
+            }
+            className="gpu-layer"
+          >
           {/* TIERS 1 .. 24 ALONG CENTER NUMBERED SPINE */}
           <div className="relative">
             {/* Central Dark Cutout Spine Rail */}
@@ -658,17 +748,25 @@ export function TvAchievementPass({
               </div>
             </div>
           </div>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* BOTTOM-LEFT CHUNKY CUTOUT BACK BUTTON (Matching reference screenshot!) */}
+      {/* BOTTOM-LEFT CHUNKY CUTOUT BACK BUTTON (Exits FIRST on click!) */}
       <motion.button
         type="button"
-        onClick={onClose}
+        onClick={handleClose}
         initial={{ y: 90, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 90, opacity: 0, transition: PAPER_EXIT }}
-        transition={{ ...PAPER_SPRING, delay: 0.1 }}
+        animate={
+          isClosing
+            ? { y: 96, rotate: -6, opacity: 0 }
+            : { y: 0, rotate: 0, opacity: 1 }
+        }
+        transition={
+          isClosing
+            ? PASS_CLOSE_TIMING.menuButton
+            : { ...PAPER_SPRING, delay: 0.18 }
+        }
         style={{ boxShadow: '4px 5px 0px #0D0D12' }}
         aria-label="Back to CRT menu"
         className="absolute left-3 bottom-2.5 z-30 px-3 py-1.5 rounded-[8px] bg-[#38BDF8] hover:bg-[#7DD3FC] active:translate-y-[1px] border-[2.2px] border-[#111115] flex items-center gap-1.5 font-poster font-black text-xs uppercase text-[#111115] cursor-pointer"
@@ -676,6 +774,6 @@ export function TvAchievementPass({
         <span>◀</span>
         <span>Menu</span>
       </motion.button>
-    </div>
+    </motion.div>
   );
 }
