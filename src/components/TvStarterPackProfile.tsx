@@ -326,7 +326,7 @@ export function TvStarterPackProfile({
 
                 <div
                   data-lenis-prevent
-                  className="grid grid-cols-5 gap-1 max-h-[88px] sm:max-h-[104px] overflow-y-auto pr-0.5 relative z-10"
+                  className="grid grid-cols-5 gap-1 max-h-[88px] sm:max-h-[104px] overflow-y-auto relative z-10"
                 >
                   {HAT_CATALOG.map((h) => {
                     const isUnlocked =
