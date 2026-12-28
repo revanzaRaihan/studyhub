@@ -931,17 +931,12 @@ export const STUDY_TRACKS: StudyTrack[] = [
       {
         id: 'js-l12',
         label: 'Lesson 12',
-        topic: 'JavaScript Function — Parameter & Argument',
-        posterHeadline: ['FUNCTION', 'PARAMETER', '& ARGUMENT'],
+        topic: 'JavaScript Function: Parameter & Argument',
+        posterHeadline: ['FUNCTION:', 'PARAMETER', '& ARGUMENT'],
         description: [
-          'Setelah menyelesaikan materi ini, kamu akan mampu membuat function yang dinamis menggunakan parameter dan argument, menggabungkannya dengan variable dan conditional, serta menyelesaikan studi kasus dunia nyata.',
+          'Pelajari cara merancang function yang dinamis menggunakan parameter dan argument, prinsip DRY, serta kombinasinya dengan variable dan conditional.',
         ],
         articleBlocks: [
-          {
-            type: 'callout',
-            title: 'Tujuan Pembelajaran',
-            text: 'Setelah menyelesaikan materi ini, kamu akan mampu membuat *function* yang dinamis menggunakan *parameter* dan *argument*, menggabungkannya dengan *variable* dan *conditional*, serta menyelesaikan studi kasus dunia nyata.',
-          },
           {
             type: 'heading',
             number: '01',
@@ -949,25 +944,19 @@ export const STUDY_TRACKS: StudyTrack[] = [
           },
           {
             type: 'paragraph',
-            text: 'Bayangkan sebuah **blender**:',
-          },
-          {
-            type: 'list',
-            items: [
-              '**Parameter** adalah **wadah kosongnya** — tempat yang disiapkan untuk menerima bahan.',
-              '**Argument** adalah **buah asli** yang kamu masukkan saat blender dinyalakan (mangga, stroberi, alpukat).',
-            ],
+            text: 'Bayangkan sebuah **blender**.',
           },
           {
             type: 'paragraph',
-            text: 'Dalam JavaScript:',
+            text: '**Parameter** adalah wadah kosongnya, yaitu tempat yang sudah kamu siapkan saat merancang *function*.',
           },
           {
-            type: 'list',
-            items: [
-              '**Parameter:** Variabel *placeholder* yang ditulis di dalam `()` saat **membuat** function.',
-              '**Argument:** Nilai asli yang dikirim di dalam `()` saat **memanggil** function.',
-            ],
+            type: 'paragraph',
+            text: 'Sedangkan **Argument** adalah buah asli yang kamu masukkan saat *function* itu dipanggil, seperti mangga, stroberi, atau alpukat.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Secara teknis, parameter ditulis di dalam tanda kurung `()` saat **membuat** *function*. Sementara itu, argument dikirim di dalam `()` saat **memanggil** *function*.',
           },
           {
             type: 'code',
@@ -977,9 +966,9 @@ function sapa(nama) {
   console.log("Halo, " + nama + "! Selamat datang.");
 }
 
-// "Alex" adalah ARGUMENT (nilai asli yang dimasukkan)
-sapa("Alex"); // Output: Halo, Alex! Selamat datang.
-sapa("Rina"); // Output: Halo, Rina! Selamat datang.`,
+// "Alex" dan "Rina" adalah ARGUMENT (nilai asli)
+sapa("Alex");
+sapa("Rina");`,
           },
           {
             type: 'heading',
@@ -987,13 +976,16 @@ sapa("Rina"); // Output: Halo, Rina! Selamat datang.`,
             text: 'Kenapa Ini Penting di Dunia Coding?',
           },
           {
-            type: 'list',
-            ordered: true,
-            items: [
-              "**DRY (Don't Repeat Yourself):** Cukup tulis 1 *function*, lalu pakai berkali-kali untuk data yang berbeda.",
-              '**Dinamis:** Aplikasi nyata (seperti hitung ongkir, *damage* game, atau sistem login) selalu memproses data yang berubah-ubah.',
-              '**Mudah Diperbaiki:** Jika ada perubahan rumus atau logika, kamu hanya perlu mengubah kode di 1 tempat.',
-            ],
+            type: 'paragraph',
+            text: 'Di dunia nyata, data selalu berubah. Mulai dari total belanja, *damage* di dalam game, sampai nama pengguna yang sedang login. Tanpa parameter, kamu terpaksa membuat banyak *function* yang isinya hampir sama persis.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan parameter, kamu menerapkan prinsip **DRY (Don\'t Repeat Yourself)**. Cukup tulis satu *function* yang rapi, lalu pakai berkali-kali untuk data apa pun.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jika suatu hari rumusnya berubah, kamu hanya perlu memperbaikinya di satu tempat saja.',
           },
           {
             type: 'heading',
@@ -1001,38 +993,25 @@ sapa("Rina"); // Output: Halo, Rina! Selamat datang.`,
             text: 'Normal Function vs. Parameterized Function',
           },
           {
-            type: 'table',
-            headers: [
-              'Perbandingan',
-              'Normal Function (Tanpa Parameter)',
-              'Parameterized Function',
-            ],
-            rows: [
-              [
-                'Sifat Data',
-                'Statis (nilai terkunci di dalam kode)',
-                'Dinamis (nilai bisa diganti saat dipanggil)',
-              ],
-              [
-                'Efisiensi',
-                'Harus buat banyak function untuk tiap data',
-                'Cukup 1 function untuk semua data',
-              ],
-              [
-                'Penggunaan',
-                'Aksi tetap (misal: cetak garis pembatas)',
-                'Olah data (hitung harga, cek nilai, sapa user)',
-              ],
-            ],
+            type: 'paragraph',
+            text: '*Normal function* bersifat statis karena datanya terkunci di dalam kode. Bentuk ini hanya cocok untuk aksi tetap, seperti mencetak garis pembatas atau pesan pembuka yang tidak pernah berubah.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Sebaliknya, *parameterized function* jauh lebih efisien untuk mengolah data yang dinamis.',
           },
           {
             type: 'code',
             language: 'javascript',
-            code: `// ❌ Normal Function (Tidak efisien)
-function sapaBudi() { console.log("Halo Budi"); }
-function sapaSiti() { console.log("Halo Siti"); }
+            code: `// Normal Function: harus bikin baru tiap ada user baru
+function sapaBudi() {
+  console.log("Halo Budi");
+}
+function sapaSiti() {
+  console.log("Halo Siti");
+}
 
-// ✅ Parameterized Function (Efisien & rapi)
+// Parameterized Function: cukup 1 function untuk semua
 function sapaUser(nama) {
   console.log("Halo " + nama);
 }
@@ -1047,11 +1026,11 @@ sapaUser("Siti");`,
           },
           {
             type: 'subheading',
-            text: 'A. Mengirim Variable sebagai Argument',
+            text: 'Mengirim Variable sebagai Argument',
           },
           {
             type: 'paragraph',
-            text: 'Kamu bisa menyimpan data di dalam `variable` terlebih dahulu, lalu mengirimkannya ke dalam *function*.',
+            text: 'Kamu tidak harus selalu mengetik nilai secara langsung saat memanggil *function*. Data bisa disimpan di dalam `variable` terlebih dahulu, lalu dikirim sebagai *argument*.',
           },
           {
             type: 'code',
@@ -1067,11 +1046,11 @@ tampilkanSkor(playerName, playerScore);`,
           },
           {
             type: 'subheading',
-            text: 'B. Menggunakan Parameter di dalam Conditional (`if / else`)',
+            text: 'Menggunakan Parameter di dalam Conditional',
           },
           {
             type: 'paragraph',
-            text: 'Parameter bisa langsung dipakai untuk mengambil keputusan di dalam *function*.',
+            text: 'Parameter juga bisa langsung dipakai untuk mengambil keputusan menggunakan `if / else` di dalam *function*.',
           },
           {
             type: 'code',
@@ -1092,67 +1071,50 @@ cekKelulusan("Rina", nilaiSiswa);`,
           {
             id: 'js-l12-c1',
             folderName: 'make-your-own-program',
-            title: 'Misi 1: Make Your Own Program',
+            title: 'Study Case 1: Make Your Own Program',
             duration: '30 mins',
             mode: 'Solo',
             scenario:
-              'Buat program bebas sesuai minatmu (contoh: *Mini RPG Battle*, kalkulator tabungan, kuis interaktif, atau sistem antrean).',
+              'Bangun sebuah program dengan tema bebas sesuai minatmu. Kamu bisa membuat *Mini RPG Battle*, kalkulator tabungan, kuis interaktif, atau sistem antrean.',
             tasks: [
-              'Menggunakan minimal **1 `while` loop** agar program bisa berjalan berulang.',
-              'Menggunakan minimal **2 `variable`** untuk menyimpan data yang berubah.',
-              'Membuat minimal **1 `function`** dengan minimal **2 `parameter`**.',
-              'Menggunakan **conditional (`if / else if / else`)** di dalam *function* tersebut untuk memproses parameter.',
+              'Pastikan programmu memiliki minimal satu `while` loop agar bisa berjalan berulang, serta dua `variable` untuk menyimpan data yang berubah.',
+              'Selain itu, buat minimal satu `function` dengan dua `parameter` yang diproses menggunakan `if / else` di dalamnya.',
             ],
           },
           {
             id: 'js-l12-c2',
             folderName: 'kasir-toko-buku',
-            title: 'Misi 2: Client Brief — Kasir Toko Buku',
+            title: 'Study Case 2: Kasir Toko Buku',
             duration: '25 mins',
             mode: 'Solo / Pair',
             quote: {
               label: 'Permintaan Klien',
-              text: '*"Saya pemilik toko buku. Saya butuh program kasir sederhana. Setiap pelanggan beli dengan harga dan jumlah berbeda. Kalau dia **member**, kasih diskon **10%**. Kalau total belanjanya di atas **Rp100.000**, tampilkan pesan bahwa dia dapat bonus pembatas buku."*',
+              text: '*"Saya pemilik toko buku dan butuh program kasir sederhana. Setiap pelanggan beli dengan harga dan jumlah berbeda. Kalau dia **member**, kasih diskon **10%**. Kalau total belanjanya di atas **Rp100.000**, tampilkan pesan bahwa dia dapat bonus pembatas buku."*',
             },
             scenario:
-              'Bangun program kasir toko buku sederhana menggunakan function berparameter yang menghitung diskon member serta mengecek bonus pembatas buku secara otomatis.',
-            notes: {
-              title: 'Cara Menerjemahkan ke Kode',
-              items: [
-                'Harga, jumlah, dan status member selalu berubah → Jadikan **parameter** `(harga, jumlah, isMember)`.',
-                'Data pelanggan disimpan sebelum dihitung → Simpan di **`variable`**, lalu kirim sebagai **argument**.',
-                'Aturan diskon & bonus → Gunakan **`if / else`** di dalam *function*.',
-              ],
-            },
+              'Karena harga, jumlah, dan status member selalu berubah, jadikan ketiganya sebagai parameter dalam *function* `hitungBelanja(harga, jumlah, isMember)`.',
             tasks: [
-              'Buat *function* `hitungBelanja(harga, jumlah, isMember)` dengan logika diskon member 10% dan bonus pembatas buku di atas Rp100.000.',
-              'Simpan data pelanggan ke dalam `variable` lalu kirimkan sebagai **argument**.',
-              'Panggil `hitungBelanja` minimal **3 kali** dengan skenario pelanggan yang berbeda.',
+              'Buat *function* `hitungBelanja(harga, jumlah, isMember)` dengan harga, jumlah, dan status member sebagai parameter.',
+              'Simpan data pelanggan ke dalam `variable`, lalu gunakan `if / else` di dalam *function* untuk mengatur diskon dan bonusnya.',
+              'Panggil *function* tersebut minimal **3 kali** dengan skenario pelanggan yang berbeda.',
             ],
           },
           {
             id: 'js-l12-c3',
-            folderName: 'upgrade-sistem-kasir',
-            title: 'Misi 3: Self-Learning Challenge — Upgrade Sistem Kasir',
+            folderName: 'sistem-pengiriman-paket',
+            title: 'Study Case 3: Sistem Pengiriman Paket',
             duration: '25 mins',
             mode: 'Solo',
             quote: {
-              label: 'Masalah Baru dari Klien',
-              text: '*"Kadang kasir lupa memasukkan nilai diskon saat memanggil program, akhirnya hasilnya jadi `NaN` (error). Saya mau kalau diskon tidak diisi, otomatis dianggap `0%`. Selain itu, gimana caranya kalau suatu hari saya mau memasukkan daftar nama barang yang jumlahnya bisa 1, 3, atau 10 sekaligus?"*',
+              label: 'Permintaan Klien',
+              text: '*"Saya mengelola jasa ekspedisi. Kadang admin lupa memasukkan biaya asuransi saat menghitung ongkir, akhirnya hasil perhitungan jadi `NaN`. Saya mau kalau biaya asuransi tidak diisi, otomatis dianggap `0`. Selain itu, gimana caranya kalau saya mau memasukkan daftar isi paket yang jumlah barangnya bisa 1, 3, atau 10 sekaligus?"*',
             },
             scenario:
-              'Riset mandiri dokumentasi JavaScript (MDN / W3Schools / Google) untuk meningkatkan ketahanan sistem kasir dari Misi 2 agar aman saat argument kosong.',
-            notes: {
-              title: 'Clue Riset Mandiri',
-              items: [
-                '**Default Parameter** *(Wajib)*',
-                '**Rest Parameter (`...`)** *(Bonus Challenge)*',
-              ],
-            },
+              'Cari tahu secara mandiri cara kerja **Default Parameter** melalui dokumentasi JavaScript seperti MDN atau W3Schools. Kamu juga bisa mengeksplorasi **Rest Parameter** sebagai tantangan tambahan.',
             tasks: [
-              'Modifikasi *function* dari Misi 2 menggunakan **Default Parameter** agar program tidak error saat argument diskon dikosongkan.',
-              'Tulis penjelasan singkat (maksimal 2 kalimat) di kolom komentar kode tentang cara kerja **Default Parameter** dengan bahasamu sendiri.',
-              '*(Bonus Challenge)* Eksplorasi **Rest Parameter (`...`)** untuk menerima jumlah daftar nama barang yang fleksibel.',
+              'Eksplorasi cara kerja **Default Parameter** (dan **Rest Parameter** sebagai tantangan tambahan) melalui dokumentasi JavaScript seperti MDN atau W3Schools.',
+              'Buat sebuah *function* hitung ongkir menggunakan **Default Parameter** agar tidak error saat biaya asuransi dikosongkan.',
+              'Di akhir kode, tulis penjelasan singkat maksimal 2 kalimat di dalam komentar tentang cara kerja **Default Parameter** dengan bahasamu sendiri.',
             ],
           },
         ],

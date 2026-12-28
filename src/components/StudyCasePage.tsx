@@ -863,22 +863,22 @@ export function StudyCasePage({
 
   return (
     <div className="min-h-screen w-full bg-[#EDE4D3] text-[#2E231E] paper-grain selection:bg-[#F2A4B2]/45">
-      <div className="max-w-[1040px] mx-auto px-5 sm:px-8 pb-16 sm:pb-24">
+      <div className="max-w-[1040px] mx-auto px-6 sm:px-10 pb-20 sm:pb-28">
         {/* Top Editorial Navigation Strip */}
-        <header className="flex items-center justify-between gap-4 pt-5 pb-4 border-b border-[#2E231E]/18 font-retro text-[11px] uppercase tracking-[0.07em] text-[#2E231E]/75">
+        <header className="flex items-center justify-between gap-4 pt-7 pb-5 border-b border-[#2E231E]/14 font-retro text-[11.5px] tracking-[0.04em] text-[#2E231E]/65">
           <button
             type="button"
             onClick={onBackToLesson}
-            className="hover:text-[#2E231E] cursor-pointer transition-colors whitespace-nowrap shrink-0"
+            className="hover:text-[#1E1612] cursor-pointer transition-colors whitespace-nowrap shrink-0"
           >
             ← Back to {lesson.label}
           </button>
 
           <nav
             aria-label="Study cases in this lesson"
-            className="flex items-center gap-3 sm:gap-4 overflow-x-auto"
+            className="flex items-center gap-4 sm:gap-5 overflow-x-auto"
           >
-            <span className="hidden md:inline text-[#2E231E]/55 whitespace-nowrap shrink-0">
+            <span className="hidden md:inline text-[#2E231E]/48 whitespace-nowrap shrink-0">
               {track.title} · {lesson.label}
             </span>
             {lesson.cases.map((c, idx) => {
@@ -890,8 +890,8 @@ export function StudyCasePage({
                   onClick={() => onSelectCase(idx)}
                   className={`cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'text-[#2E231E] font-semibold underline decoration-2 underline-offset-4'
-                      : 'text-[#2E231E]/60 hover:text-[#2E231E]'
+                      ? 'text-[#1E1612] font-semibold underline decoration-2 underline-offset-4'
+                      : 'text-[#2E231E]/55 hover:text-[#1E1612]'
                   }`}
                 >
                   Case 0{idx + 1}
@@ -901,13 +901,13 @@ export function StudyCasePage({
           </nav>
         </header>
 
-        <main className="pt-7 sm:pt-9">
+        <main className="pt-10 sm:pt-12">
           {/* 1. TOP SECTION: STUDY CASE BRIEF */}
           <section
             aria-labelledby="study-case-title"
-            className="pb-7 border-b border-[#2E231E]/20"
+            className="pb-10 sm:pb-12 border-b border-[#2E231E]/16"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 font-retro text-xs text-[#2E231E]/65 mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 font-retro text-[12px] text-[#2E231E]/55 mb-3.5">
               <span className="tabular-nums">
                 Study Case 0{caseIndex + 1} of 0{totalCases} · {studyCase.mode}{' '}
                 · {studyCase.duration}
@@ -915,7 +915,7 @@ export function StudyCasePage({
               <button
                 type="button"
                 onClick={handleCopyBrief}
-                className="underline underline-offset-4 hover:text-[#2E231E] cursor-pointer whitespace-nowrap shrink-0"
+                className="underline underline-offset-4 hover:text-[#1E1612] cursor-pointer whitespace-nowrap shrink-0"
               >
                 {copiedBrief ? 'Copied brief' : 'Copy brief'}
               </button>
@@ -923,37 +923,39 @@ export function StudyCasePage({
 
             <h1
               id="study-case-title"
-              className="font-poster font-black text-[34px] sm:text-[48px] leading-[0.96] tracking-[-0.025em] text-[#2E231E] text-balance"
+              className="font-poster font-black text-[34px] sm:text-[48px] leading-[1.02] tracking-[-0.025em] text-[#1E1612] text-balance max-w-[24ch]"
             >
               {studyCase.title}
             </h1>
 
-            <div className="mt-5 grid grid-cols-1 lg:grid-cols-[1.08fr_1fr] gap-6 lg:gap-10 font-retro text-[13.5px] leading-[1.68] text-[#2E231E]">
-              <div className="space-y-4">
+            <div className="mt-8 sm:mt-9 grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] gap-8 lg:gap-14 font-reading text-[15.5px] sm:text-[16px] leading-[1.82] text-[#2E231E]/88">
+              <div className="space-y-6">
                 {studyCase.quote && (
-                  <div className="rounded-[8px] border border-[#2E231E]/22 bg-[#F5EFE2]/85 p-4">
-                    <div className="text-[11px] uppercase tracking-[0.08em] text-[#2E231E]/55 mb-1.5">
+                  <div className="rounded-[10px] border border-[#2E231E]/16 bg-[#F6F1E6]/90 px-5 py-5 sm:px-6 sm:py-5">
+                    <div className="font-retro text-[11px] tracking-[0.06em] text-[#2E231E]/50 mb-2">
                       {studyCase.quote.label}
                     </div>
-                    <p className="text-[#2E231E]/95">
+                    <p className="text-[15px] sm:text-[15.5px] leading-[1.8] text-[#1E1612]/92">
                       <RichEditorialText text={studyCase.quote.text} />
                     </p>
                   </div>
                 )}
 
-                <p className="text-[#2E231E]/90">
+                <p className="max-w-[58ch] text-[#2E231E]/88">
                   <RichEditorialText text={studyCase.scenario} />
                 </p>
 
                 {studyCase.notes && (
-                  <div className="pt-1">
-                    <div className="text-[11px] uppercase tracking-[0.08em] text-[#2E231E]/60 font-semibold mb-2">
+                  <div className="pt-2">
+                    <div className="font-retro text-[11px] tracking-[0.06em] text-[#2E231E]/52 font-medium mb-3">
                       {studyCase.notes.title}
                     </div>
-                    <ul className="space-y-1.5 list-none p-0 m-0 text-[13px] text-[#2E231E]/90">
+                    <ul className="space-y-2.5 list-none p-0 m-0 text-[15px] leading-[1.72] text-[#2E231E]/88">
                       {studyCase.notes.items.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5">
-                          <span className="text-[#2E231E]/50 shrink-0">—</span>
+                        <li key={idx} className="flex items-start gap-3">
+                          <span className="font-retro text-[#2E231E]/45 shrink-0 mt-[2px]">
+                            —
+                          </span>
                           <span>
                             <RichEditorialText text={item} />
                           </span>
@@ -964,23 +966,28 @@ export function StudyCasePage({
                 )}
               </div>
 
-              <ol className="space-y-2.5 list-none p-0 m-0">
-                {studyCase.tasks.map((task, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <span className="text-[#2E231E]/55 font-semibold tabular-nums shrink-0">
-                      0{idx + 1}.
-                    </span>
-                    <span>
-                      <RichEditorialText text={task} />
-                    </span>
-                  </li>
-                ))}
-              </ol>
+              <div className="lg:pt-1">
+                <div className="font-retro text-[11px] tracking-[0.06em] text-[#2E231E]/50 mb-3.5">
+                  Requirements
+                </div>
+                <ol className="space-y-4 list-none p-0 m-0">
+                  {studyCase.tasks.map((task, idx) => (
+                    <li key={idx} className="flex items-start gap-3.5">
+                      <span className="font-retro text-[12px] text-[#2E231E]/48 font-medium tabular-nums shrink-0 mt-[5px]">
+                        0{idx + 1}.
+                      </span>
+                      <span>
+                        <RichEditorialText text={task} />
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
           </section>
 
           {/* 2. MIDDLE SECTION: CODE EDITOR (TERMINAL) */}
-          <section aria-label="Code editor" className="mt-7">
+          <section aria-label="Code editor" className="mt-9 sm:mt-10">
             <div className="rounded-[8px] border border-[#2E231E]/35 bg-[#151820] text-[#E8ECF2] shadow-[0_14px_34px_rgba(46,35,30,0.14)]">
               {/* Editor Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-[#1C202B] border-b border-white/10 rounded-t-[7px]">
@@ -1109,7 +1116,7 @@ export function StudyCasePage({
           </section>
 
           {/* 3. BELOW THE EDITOR: OUTPUT TERMINAL */}
-          <section aria-label="Program output" className="mt-4">
+          <section aria-label="Program output" className="mt-5 sm:mt-6">
             <div className="rounded-[8px] border border-[#2E231E]/35 bg-[#11131A] text-[#E6E9EF] overflow-hidden">
               {/* Output Header Bar */}
               <div className="flex items-center justify-between gap-3 px-4 py-2 bg-[#1A1E28] border-b border-white/10 font-retro text-xs">
@@ -1249,7 +1256,7 @@ export function StudyCasePage({
           </section>
 
           {/* 4. BOTTOM RIGHT BELOW THE OUTPUT: SUBMIT BUTTON & FEEDBACK */}
-          <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="min-h-[24px] font-retro text-xs sm:text-[13px]">
               {submitError && (
                 <p role="alert" className="text-[#991B1B] font-medium">

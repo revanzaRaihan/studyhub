@@ -5,6 +5,7 @@
     --font-serif: 'Instrument Serif', Georgia, serif;
     --font-mono: 'IBM Plex Mono', monospace;
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-reading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-poster: 'League Spartan', system-ui, sans-serif;
     --font-hand: 'Caveat', cursive;
     --crt-w: min(88vw, 930px);
@@ -59,6 +60,10 @@
 
 .font-poster {
   font-family: var(--font-poster);
+}
+
+.font-reading {
+  font-family: var(--font-reading);
 }
 
 .font-signature {
