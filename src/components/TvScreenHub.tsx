@@ -26,15 +26,9 @@ import {
 import { TvStarterPackProfile } from './TvStarterPackProfile';
 import { TvY2kLogin } from './TvY2kLogin';
 import { TvPaperCutoutLoader } from './TvPaperCutoutLoader';
+import type { HubSubMenu } from '../utils/pageTitle';
 
-type ActiveSubMenu =
-  | 'none'
-  | 'profile'
-  | 'submission'
-  | 'achievement'
-  | 'admin-users'
-  | 'admin-submissions'
-  | 'admin-courses';
+type ActiveSubMenu = HubSubMenu;
 
 interface TvScreenHubProps {
   isPoweredOn: boolean;
@@ -55,6 +49,7 @@ interface TvScreenHubProps {
   isExplorerOpen: boolean;
   onExplorerOpenChange: (open: boolean) => void;
   onEnterLesson: (track: StudyTrack, lesson: StudyLesson) => void;
+  onSubMenuChange?: (subMenu: HubSubMenu) => void;
 }
 
 function MediumLessonFolderIcon() {
@@ -129,8 +124,13 @@ export function TvScreenHub({
   isExplorerOpen,
   onExplorerOpenChange,
   onEnterLesson,
+  onSubMenuChange,
 }: TvScreenHubProps) {
   const [subMenu, setSubMenu] = useState<ActiveSubMenu>('none');
+
+  useEffect(() => {
+    onSubMenuChange?.(subMenu);
+  }, [subMenu, onSubMenuChange]);
 
   // Preloaded Admin datasets fetched behind the Cutout-Paper Loading Screen
   const [preloadedUsers, setPreloadedUsers] =

@@ -32,6 +32,7 @@ import {
 } from './components/PaperUnscrambleTransition';
 import { RoamingGroundCharacter } from './components/RoamingGroundCharacter';
 import { TvPaperCutoutLoader } from './components/TvPaperCutoutLoader';
+import { resolvePageTitle, type HubSubMenu } from './utils/pageTitle';
 
 export default function App() {
   const lenisRef = useLenis();
@@ -62,6 +63,7 @@ export default function App() {
     StudyTrack['id'] | null
   >(null);
   const [isExplorerOpen, setIsExplorerOpen] = useState(false);
+  const [activeHubSubMenu, setActiveHubSubMenu] = useState<HubSubMenu>('none');
   const [activeRoute, setActiveRoute] = useState<{
     trackId: StudyTrack['id'];
     lessonIdx: number;
@@ -354,6 +356,36 @@ export default function App() {
     typeof activeRoute.caseIdx === 'number'
       ? (activeLesson.cases[activeRoute.caseIdx] ?? null)
       : null;
+
+  const selectedTrackTitle =
+    selectedTrackId
+      ? (STUDY_TRACKS.find((t) => t.id === selectedTrackId)?.title ?? null)
+      : null;
+
+  useEffect(() => {
+    document.title = resolvePageTitle({
+      authLoading,
+      isAuthenticated: Boolean(user),
+      isAdmin,
+      hasCharacter: Boolean(character),
+      subMenu: activeHubSubMenu,
+      isExplorerOpen,
+      selectedTrackTitle,
+      activeLessonLabel: activeLesson?.label ?? null,
+      activeLessonTopic: activeLesson?.topic ?? null,
+      activeCaseTitle: activeStudyCase?.title ?? null,
+    });
+  }, [
+    authLoading,
+    user,
+    isAdmin,
+    character,
+    activeHubSubMenu,
+    isExplorerOpen,
+    selectedTrackTitle,
+    activeLesson,
+    activeStudyCase,
+  ]);
 
   const resetScrollTopImmediate = useCallback(() => {
     if (lenisRef.current) {
@@ -684,6 +716,7 @@ export default function App() {
                 isExplorerOpen={isExplorerOpen}
                 onExplorerOpenChange={setIsExplorerOpen}
                 onEnterLesson={handleEnterLesson}
+                onSubMenuChange={setActiveHubSubMenu}
               />
 
               <img
