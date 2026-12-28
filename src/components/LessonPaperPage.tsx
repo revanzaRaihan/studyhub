@@ -1,4 +1,5 @@
 import type { StudyLesson, StudyTrack } from '../data/studyCases';
+import { LessonArticleBlocks, RichEditorialText } from './RichEditorialText';
 
 interface LessonPaperPageProps {
   track: StudyTrack;
@@ -36,6 +37,8 @@ export function LessonPaperPage({
   onSelectSiblingLesson,
   onOpenStudyCase,
 }: LessonPaperPageProps) {
+  const hasVideo = Boolean(lesson.youtubeId);
+
   return (
     <div className="min-h-screen w-full bg-[#EDE4D3] text-[#2E231E] paper-grain selection:bg-[#F2A4B2]/45">
       <div className="max-w-[920px] mx-auto pb-16 sm:pb-24">
@@ -75,54 +78,74 @@ export function LessonPaperPage({
           </div>
         </header>
 
-        {/* TOP FULL-BLEED YOUTUBE VIDEO + OVERLAPPING PAPER STARBURST */}
-        <div className="relative w-full">
-          <div className="w-full aspect-video bg-[#1E1815] overflow-hidden">
-            <iframe
-              key={lesson.youtubeId}
-              src={`https://www.youtube.com/embed/${lesson.youtubeId}?rel=0&modestbranding=1`}
-              title={`${lesson.label} — ${lesson.topic}`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="w-full h-full border-0 block"
-            />
-          </div>
+        {/* TOP FULL-BLEED YOUTUBE VIDEO + OVERLAPPING PAPER STARBURST (when video is provided) */}
+        {hasVideo && (
+          <div className="relative w-full">
+            <div className="w-full aspect-video bg-[#1E1815] overflow-hidden">
+              <iframe
+                key={lesson.youtubeId}
+                src={`https://www.youtube.com/embed/${lesson.youtubeId}?rel=0&modestbranding=1`}
+                title={`${lesson.label} — ${lesson.topic}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full border-0 block"
+              />
+            </div>
 
-          <PinkStarburst className="pointer-events-none select-none absolute -bottom-11 sm:-bottom-16 right-5 sm:right-10 w-24 h-24 sm:w-36 sm:h-36 z-10" />
-        </div>
+            <PinkStarburst className="pointer-events-none select-none absolute -bottom-11 sm:-bottom-16 right-5 sm:right-10 w-24 h-24 sm:w-36 sm:h-36 z-10" />
+          </div>
+        )}
 
         {/* LESSON EXPLANATION BODY — Dedicated solely to understanding the lesson */}
-        <main className="px-6 sm:px-4 pt-10 sm:pt-14">
-          <p className="font-retro text-xs tracking-[0.06em] text-[#2E231E]/65 mb-3">
-            {track.title} · {lesson.label} · {lesson.topic}
-          </p>
+        <main className={`px-6 sm:px-4 ${hasVideo ? 'pt-10 sm:pt-14' : 'pt-8 sm:pt-12 border-t border-[#2E231E]/18'}`}>
+          <div className="relative">
+            <p
+              className={`font-retro text-xs tracking-[0.06em] text-[#2E231E]/65 mb-3 ${
+                !hasVideo ? 'pr-24 sm:pr-36' : ''
+              }`}
+            >
+              {track.title} · {lesson.label} · {lesson.topic}
+            </p>
 
-          <h1 className="font-poster font-black uppercase text-[#2E231E] text-[48px] sm:text-[78px] md:text-[94px] leading-[0.87] tracking-[-0.03em] mb-10 sm:mb-12 text-balance select-none">
-            {lesson.posterHeadline.map((line, idx) => (
-              <span key={idx} className="block">
-                {line}
-              </span>
-            ))}
-          </h1>
+            <h1 className="font-poster font-black uppercase text-[#2E231E] text-[44px] sm:text-[74px] md:text-[88px] leading-[0.87] tracking-[-0.03em] mb-10 sm:mb-12 text-balance select-none pr-12 sm:pr-28">
+              {lesson.posterHeadline.map((line, idx) => (
+                <span key={idx} className="block">
+                  {line}
+                </span>
+              ))}
+            </h1>
+
+            {!hasVideo && (
+              <PinkStarburst className="pointer-events-none select-none absolute top-2 right-0 sm:right-2 w-20 h-20 sm:w-32 sm:h-32 z-10" />
+            )}
+          </div>
 
           {/* Spacious Editorial Lesson Explanation */}
           <section
             aria-label="Lesson Explanation"
-            className="grid grid-cols-1 md:grid-cols-[1fr_230px] gap-10 md:gap-14 items-start"
+            className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_220px] gap-10 md:gap-12 items-start"
           >
-            <div className="space-y-6 font-retro text-[14px] sm:text-[15px] leading-[1.78] text-[#2E231E] max-w-[65ch]">
-              {lesson.description.map((paragraph, idx) => (
-                <p
-                  key={idx}
-                  className={idx === 0 ? 'text-[15px] sm:text-[16.5px] font-medium' : ''}
-                >
-                  {paragraph}
-                </p>
-              ))}
+            <div className="min-w-0">
+              {lesson.articleBlocks && lesson.articleBlocks.length > 0 ? (
+                <LessonArticleBlocks blocks={lesson.articleBlocks} />
+              ) : (
+                <div className="space-y-6 font-retro text-[14px] sm:text-[15px] leading-[1.78] text-[#2E231E] max-w-[65ch]">
+                  {lesson.description.map((paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className={
+                        idx === 0 ? 'text-[15px] sm:text-[16.5px] font-medium' : ''
+                      }
+                    >
+                      <RichEditorialText text={paragraph} />
+                    </p>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Quiet Marginalia & Teacher Signature */}
-            <aside className="md:border-l md:border-[#2E231E]/18 md:pl-7 space-y-5 font-retro text-xs text-[#2E231E]/75">
+            <aside className="md:border-l md:border-[#2E231E]/18 md:pl-7 md:sticky md:top-8 space-y-5 font-retro text-xs text-[#2E231E]/75">
               <div>
                 <div className="text-[11px] text-[#2E231E]/55 mb-1">Topic</div>
                 <div className="text-[#2E231E] font-medium leading-snug">
@@ -135,7 +158,7 @@ export function LessonPaperPage({
                   Track Progress
                 </div>
                 <div className="text-[#2E231E] tabular-nums">
-                  Lesson {lessonIndex + 1} of {totalLessons}
+                  {lesson.label} · {lessonIndex + 1}/{totalLessons}
                 </div>
               </div>
 
@@ -176,7 +199,11 @@ export function LessonPaperPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            <div
+              className={`grid grid-cols-1 gap-4 sm:gap-5 ${
+                lesson.cases.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'
+              }`}
+            >
               {lesson.cases.map((studyCase, idx) => (
                 <button
                   key={studyCase.id}
@@ -188,11 +215,11 @@ export function LessonPaperPage({
                     <div className="font-retro text-[11px] text-[#2E231E]/60 tabular-nums mb-2">
                       Case 0{idx + 1} · {studyCase.mode} · {studyCase.duration}
                     </div>
-                    <h3 className="font-poster font-black text-xl sm:text-[22px] leading-tight text-[#2E231E] group-hover:underline decoration-2 underline-offset-4">
+                    <h3 className="font-poster font-black text-xl sm:text-[21px] leading-tight text-[#2E231E] group-hover:underline decoration-2 underline-offset-4">
                       {studyCase.title}
                     </h3>
                     <p className="font-retro text-[12.5px] leading-[1.6] text-[#2E231E]/80 mt-2.5 line-clamp-3">
-                      {studyCase.scenario}
+                      <RichEditorialText text={studyCase.scenario} />
                     </p>
                   </div>
 
@@ -201,7 +228,7 @@ export function LessonPaperPage({
                       {studyCase.folderName}
                     </span>
                     <span className="font-semibold whitespace-nowrap shrink-0 group-hover:translate-x-0.5 transition-transform">
-                      Open Study Case →
+                      Open Case →
                     </span>
                   </div>
                 </button>

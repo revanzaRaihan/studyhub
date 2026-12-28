@@ -28,6 +28,7 @@ import {
 } from '../utils/editorHistory';
 import { buildJsSandboxDoc } from '../utils/jsSandbox';
 import { EditorSuggestPopup } from './EditorSuggestPopup';
+import { RichEditorialText } from './RichEditorialText';
 
 interface StudyCasePageProps {
   track: StudyTrack;
@@ -782,14 +783,24 @@ export function StudyCasePage({
   };
 
   const handleCopyBrief = async () => {
-    const text = [
+    const sections = [
       `${track.title} — ${lesson.label}: ${lesson.topic}`,
       `Study Case: ${studyCase.title} (${studyCase.mode}, ${studyCase.duration})`,
       '',
-      studyCase.scenario,
-      '',
-      ...studyCase.tasks.map((t, i) => `${i + 1}. ${t}`),
-    ].join('\n');
+    ];
+    if (studyCase.quote) {
+      sections.push(`${studyCase.quote.label}:`, studyCase.quote.text, '');
+    }
+    sections.push(studyCase.scenario, '');
+    if (studyCase.notes) {
+      sections.push(
+        `${studyCase.notes.title}:`,
+        ...studyCase.notes.items.map((item) => `- ${item}`),
+        ''
+      );
+    }
+    sections.push(...studyCase.tasks.map((t, i) => `${i + 1}. ${t}`));
+    const text = sections.join('\n');
 
     try {
       await navigator.clipboard.writeText(text);
@@ -917,16 +928,51 @@ export function StudyCasePage({
               {studyCase.title}
             </h1>
 
-            <div className="mt-5 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-6 lg:gap-10 font-retro text-[13.5px] leading-[1.68] text-[#2E231E]">
-              <p className="text-[#2E231E]/90">{studyCase.scenario}</p>
+            <div className="mt-5 grid grid-cols-1 lg:grid-cols-[1.08fr_1fr] gap-6 lg:gap-10 font-retro text-[13.5px] leading-[1.68] text-[#2E231E]">
+              <div className="space-y-4">
+                {studyCase.quote && (
+                  <div className="rounded-[8px] border border-[#2E231E]/22 bg-[#F5EFE2]/85 p-4">
+                    <div className="text-[11px] uppercase tracking-[0.08em] text-[#2E231E]/55 mb-1.5">
+                      {studyCase.quote.label}
+                    </div>
+                    <p className="text-[#2E231E]/95">
+                      <RichEditorialText text={studyCase.quote.text} />
+                    </p>
+                  </div>
+                )}
 
-              <ol className="space-y-2 list-none p-0 m-0">
+                <p className="text-[#2E231E]/90">
+                  <RichEditorialText text={studyCase.scenario} />
+                </p>
+
+                {studyCase.notes && (
+                  <div className="pt-1">
+                    <div className="text-[11px] uppercase tracking-[0.08em] text-[#2E231E]/60 font-semibold mb-2">
+                      {studyCase.notes.title}
+                    </div>
+                    <ul className="space-y-1.5 list-none p-0 m-0 text-[13px] text-[#2E231E]/90">
+                      {studyCase.notes.items.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <span className="text-[#2E231E]/50 shrink-0">—</span>
+                          <span>
+                            <RichEditorialText text={item} />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <ol className="space-y-2.5 list-none p-0 m-0">
                 {studyCase.tasks.map((task, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span className="text-[#2E231E]/55 font-semibold tabular-nums shrink-0">
                       0{idx + 1}.
                     </span>
-                    <span>{task}</span>
+                    <span>
+                      <RichEditorialText text={task} />
+                    </span>
                   </li>
                 ))}
               </ol>

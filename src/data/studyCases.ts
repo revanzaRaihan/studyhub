@@ -1,3 +1,12 @@
+export type LessonContentBlock =
+  | { type: 'callout'; title: string; text: string }
+  | { type: 'heading'; number?: string; text: string }
+  | { type: 'subheading'; text: string }
+  | { type: 'paragraph'; text: string }
+  | { type: 'list'; ordered?: boolean; items: string[] }
+  | { type: 'table'; headers: string[]; rows: string[][] }
+  | { type: 'code'; language: 'javascript' | 'python'; code: string };
+
 export interface StudyCase {
   id: string;
   folderName: string;
@@ -5,6 +14,14 @@ export interface StudyCase {
   duration: string;
   mode: string;
   scenario: string;
+  quote?: {
+    label: string;
+    text: string;
+  };
+  notes?: {
+    title: string;
+    items: string[];
+  };
   tasks: string[];
 }
 
@@ -14,10 +31,12 @@ export interface StudyLesson {
   topic: string;
   /** Bold stacked uppercase headline lines (like INSIDE / THE / STUDIO) */
   posterHeadline: string[];
-  /** YouTube video ID (e.g. "kqtD5dpn9C8" -> https://www.youtube.com/embed/kqtD5dpn9C8) */
-  youtubeId: string;
+  /** Optional YouTube video ID (e.g. "kqtD5dpn9C8" -> https://www.youtube.com/embed/kqtD5dpn9C8) */
+  youtubeId?: string;
   /** Conversational editorial paragraphs for the left column */
   description: string[];
+  /** Optional rich structured article blocks (headings, tables, code blocks, callouts) */
+  articleBlocks?: LessonContentBlock[];
   cases: StudyCase[];
 }
 
@@ -905,6 +924,235 @@ export const STUDY_TRACKS: StudyTrack[] = [
               'Load deck data asynchronously with clean error handling.',
               'Flip with Spacebar and rate mastery via keyboard or click.',
               'Filter to Review-only cards and persist progress.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'js-l12',
+        label: 'Lesson 12',
+        topic: 'JavaScript Function — Parameter & Argument',
+        posterHeadline: ['FUNCTION', 'PARAMETER', '& ARGUMENT'],
+        description: [
+          'Setelah menyelesaikan materi ini, kamu akan mampu membuat function yang dinamis menggunakan parameter dan argument, menggabungkannya dengan variable dan conditional, serta menyelesaikan studi kasus dunia nyata.',
+        ],
+        articleBlocks: [
+          {
+            type: 'callout',
+            title: 'Tujuan Pembelajaran',
+            text: 'Setelah menyelesaikan materi ini, kamu akan mampu membuat *function* yang dinamis menggunakan *parameter* dan *argument*, menggabungkannya dengan *variable* dan *conditional*, serta menyelesaikan studi kasus dunia nyata.',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Apa itu Parameter & Argument?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan sebuah **blender**:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Parameter** adalah **wadah kosongnya** — tempat yang disiapkan untuk menerima bahan.',
+              '**Argument** adalah **buah asli** yang kamu masukkan saat blender dinyalakan (mangga, stroberi, alpukat).',
+            ],
+          },
+          {
+            type: 'paragraph',
+            text: 'Dalam JavaScript:',
+          },
+          {
+            type: 'list',
+            items: [
+              '**Parameter:** Variabel *placeholder* yang ditulis di dalam `()` saat **membuat** function.',
+              '**Argument:** Nilai asli yang dikirim di dalam `()` saat **memanggil** function.',
+            ],
+          },
+          {
+            type: 'code',
+            language: 'javascript',
+            code: `// 'nama' adalah PARAMETER (wadah kosong)
+function sapa(nama) {
+  console.log("Halo, " + nama + "! Selamat datang.");
+}
+
+// "Alex" adalah ARGUMENT (nilai asli yang dimasukkan)
+sapa("Alex"); // Output: Halo, Alex! Selamat datang.
+sapa("Rina"); // Output: Halo, Rina! Selamat datang.`,
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Kenapa Ini Penting di Dunia Coding?',
+          },
+          {
+            type: 'list',
+            ordered: true,
+            items: [
+              "**DRY (Don't Repeat Yourself):** Cukup tulis 1 *function*, lalu pakai berkali-kali untuk data yang berbeda.",
+              '**Dinamis:** Aplikasi nyata (seperti hitung ongkir, *damage* game, atau sistem login) selalu memproses data yang berubah-ubah.',
+              '**Mudah Diperbaiki:** Jika ada perubahan rumus atau logika, kamu hanya perlu mengubah kode di 1 tempat.',
+            ],
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Normal Function vs. Parameterized Function',
+          },
+          {
+            type: 'table',
+            headers: [
+              'Perbandingan',
+              'Normal Function (Tanpa Parameter)',
+              'Parameterized Function',
+            ],
+            rows: [
+              [
+                'Sifat Data',
+                'Statis (nilai terkunci di dalam kode)',
+                'Dinamis (nilai bisa diganti saat dipanggil)',
+              ],
+              [
+                'Efisiensi',
+                'Harus buat banyak function untuk tiap data',
+                'Cukup 1 function untuk semua data',
+              ],
+              [
+                'Penggunaan',
+                'Aksi tetap (misal: cetak garis pembatas)',
+                'Olah data (hitung harga, cek nilai, sapa user)',
+              ],
+            ],
+          },
+          {
+            type: 'code',
+            language: 'javascript',
+            code: `// ❌ Normal Function (Tidak efisien)
+function sapaBudi() { console.log("Halo Budi"); }
+function sapaSiti() { console.log("Halo Siti"); }
+
+// ✅ Parameterized Function (Efisien & rapi)
+function sapaUser(nama) {
+  console.log("Halo " + nama);
+}
+
+sapaUser("Budi");
+sapaUser("Siti");`,
+          },
+          {
+            type: 'heading',
+            number: '04',
+            text: 'Kombinasi dengan Variable & Conditional',
+          },
+          {
+            type: 'subheading',
+            text: 'A. Mengirim Variable sebagai Argument',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa menyimpan data di dalam `variable` terlebih dahulu, lalu mengirimkannya ke dalam *function*.',
+          },
+          {
+            type: 'code',
+            language: 'javascript',
+            code: `let playerName = "Alex";
+let playerScore = 85;
+
+function tampilkanSkor(nama, skor) {
+  console.log(nama + " mendapatkan skor: " + skor);
+}
+
+tampilkanSkor(playerName, playerScore);`,
+          },
+          {
+            type: 'subheading',
+            text: 'B. Menggunakan Parameter di dalam Conditional (`if / else`)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Parameter bisa langsung dipakai untuk mengambil keputusan di dalam *function*.',
+          },
+          {
+            type: 'code',
+            language: 'javascript',
+            code: `function cekKelulusan(nama, nilai) {
+  if (nilai >= 75) {
+    console.log(nama + " dinyatakan LULUS.");
+  } else {
+    console.log(nama + " perlu mengikuti remedial.");
+  }
+}
+
+let nilaiSiswa = 60;
+cekKelulusan("Rina", nilaiSiswa);`,
+          },
+        ],
+        cases: [
+          {
+            id: 'js-l12-c1',
+            folderName: 'make-your-own-program',
+            title: 'Misi 1: Make Your Own Program',
+            duration: '30 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat program bebas sesuai minatmu (contoh: *Mini RPG Battle*, kalkulator tabungan, kuis interaktif, atau sistem antrean).',
+            tasks: [
+              'Menggunakan minimal **1 `while` loop** agar program bisa berjalan berulang.',
+              'Menggunakan minimal **2 `variable`** untuk menyimpan data yang berubah.',
+              'Membuat minimal **1 `function`** dengan minimal **2 `parameter`**.',
+              'Menggunakan **conditional (`if / else if / else`)** di dalam *function* tersebut untuk memproses parameter.',
+            ],
+          },
+          {
+            id: 'js-l12-c2',
+            folderName: 'kasir-toko-buku',
+            title: 'Misi 2: Client Brief — Kasir Toko Buku',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya pemilik toko buku. Saya butuh program kasir sederhana. Setiap pelanggan beli dengan harga dan jumlah berbeda. Kalau dia **member**, kasih diskon **10%**. Kalau total belanjanya di atas **Rp100.000**, tampilkan pesan bahwa dia dapat bonus pembatas buku."*',
+            },
+            scenario:
+              'Bangun program kasir toko buku sederhana menggunakan function berparameter yang menghitung diskon member serta mengecek bonus pembatas buku secara otomatis.',
+            notes: {
+              title: 'Cara Menerjemahkan ke Kode',
+              items: [
+                'Harga, jumlah, dan status member selalu berubah → Jadikan **parameter** `(harga, jumlah, isMember)`.',
+                'Data pelanggan disimpan sebelum dihitung → Simpan di **`variable`**, lalu kirim sebagai **argument**.',
+                'Aturan diskon & bonus → Gunakan **`if / else`** di dalam *function*.',
+              ],
+            },
+            tasks: [
+              'Buat *function* `hitungBelanja(harga, jumlah, isMember)` dengan logika diskon member 10% dan bonus pembatas buku di atas Rp100.000.',
+              'Simpan data pelanggan ke dalam `variable` lalu kirimkan sebagai **argument**.',
+              'Panggil `hitungBelanja` minimal **3 kali** dengan skenario pelanggan yang berbeda.',
+            ],
+          },
+          {
+            id: 'js-l12-c3',
+            folderName: 'upgrade-sistem-kasir',
+            title: 'Misi 3: Self-Learning Challenge — Upgrade Sistem Kasir',
+            duration: '25 mins',
+            mode: 'Solo',
+            quote: {
+              label: 'Masalah Baru dari Klien',
+              text: '*"Kadang kasir lupa memasukkan nilai diskon saat memanggil program, akhirnya hasilnya jadi `NaN` (error). Saya mau kalau diskon tidak diisi, otomatis dianggap `0%`. Selain itu, gimana caranya kalau suatu hari saya mau memasukkan daftar nama barang yang jumlahnya bisa 1, 3, atau 10 sekaligus?"*',
+            },
+            scenario:
+              'Riset mandiri dokumentasi JavaScript (MDN / W3Schools / Google) untuk meningkatkan ketahanan sistem kasir dari Misi 2 agar aman saat argument kosong.',
+            notes: {
+              title: 'Clue Riset Mandiri',
+              items: [
+                '**Default Parameter** *(Wajib)*',
+                '**Rest Parameter (`...`)** *(Bonus Challenge)*',
+              ],
+            },
+            tasks: [
+              'Modifikasi *function* dari Misi 2 menggunakan **Default Parameter** agar program tidak error saat argument diskon dikosongkan.',
+              'Tulis penjelasan singkat (maksimal 2 kalimat) di kolom komentar kode tentang cara kerja **Default Parameter** dengan bahasamu sendiri.',
+              '*(Bonus Challenge)* Eksplorasi **Rest Parameter (`...`)** untuk menerima jumlah daftar nama barang yang fleksibel.',
             ],
           },
         ],
