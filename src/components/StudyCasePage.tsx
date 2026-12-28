@@ -8,7 +8,10 @@ import {
 } from 'react';
 import type { StudyCase, StudyLesson, StudyTrack } from '../data/studyCases';
 import { supabase } from '../lib/supabase';
-import { applyCodeEditorKeyDown } from '../utils/codeEditorHelpers';
+import {
+  applyCodeEditorKeyDown,
+  applyCodeEditorShortcut,
+} from '../utils/codeEditorHelpers';
 import {
   applyCodeSuggestion,
   getCodeSuggestions,
@@ -16,6 +19,13 @@ import {
   type EditorLanguage,
   type SuggestionQueryResult,
 } from '../utils/codeSuggestions';
+import {
+  createEditorHistory,
+  pushEditorHistory,
+  redoEditorHistory,
+  undoEditorHistory,
+  type EditorHistoryState,
+} from '../utils/editorHistory';
 import { buildJsSandboxDoc } from '../utils/jsSandbox';
 import { EditorSuggestPopup } from './EditorSuggestPopup';
 
@@ -115,6 +125,9 @@ export function StudyCasePage({
   const pendingSelectionRef = useRef<{ start: number; end: number } | null>(
     null
   );
+  const historyRef = useRef<EditorHistoryState>(
+    createEditorHistory(readSavedDraft(studyCase.id))
+  );
   const gutterRef = useRef<HTMLDivElement | null>(null);
   const outputEndRef = useRef<HTMLDivElement | null>(null);
   const promptInputRef = useRef<HTMLInputElement | null>(null);
@@ -134,7 +147,9 @@ export function StudyCasePage({
       workerRef.current.terminate();
       workerRef.current = null;
     }
-    setCode(readSavedDraft(studyCase.id));
+    const nextDraft = readSavedDraft(studyCase.id);
+    setCode(nextDraft);
+    historyRef.current = createEditorHistory(nextDraft);
     setLogs([]);
     setStatusText('Ready');
     setIsRunning(false);
@@ -556,6 +571,37 @@ export function StudyCasePage({
     [computeSuggestPosition, editorLanguage]
   );
 
+  const applyProgrammaticEdit = useCallback(
+    (
+      el: HTMLTextAreaElement,
+      next: { value: string; selectionStart: number; selectionEnd: number },
+      recordHistory = true
+    ) => {
+      if (next.value === el.value) {
+        pendingSelectionRef.current = null;
+        el.setSelectionRange(next.selectionStart, next.selectionEnd);
+        return;
+      }
+
+      if (recordHistory) {
+        historyRef.current = pushEditorHistory(historyRef.current, next, {
+          coalesce: false,
+        });
+      }
+
+      pendingSelectionRef.current = {
+        start: next.selectionStart,
+        end: next.selectionEnd,
+      };
+      el.value = next.value;
+      el.setSelectionRange(next.selectionStart, next.selectionEnd);
+      setCode(next.value);
+      if (submitError) setSubmitError(null);
+      if (submitSuccess) setSubmitSuccess(null);
+    },
+    [submitError, submitSuccess]
+  );
+
   const acceptSuggestion = useCallback(
     (chosen: CodeSuggestion) => {
       const el = textareaRef.current;
@@ -566,34 +612,75 @@ export function StudyCasePage({
         suggestState.query,
         chosen
       );
-      pendingSelectionRef.current = {
-        start: applied.selectionStart,
-        end: applied.selectionEnd,
-      };
-      el.value = applied.value;
-      el.setSelectionRange(applied.selectionStart, applied.selectionEnd);
-      setCode(applied.value);
+      applyProgrammaticEdit(el, applied, true);
       setSuggestState(null);
-      if (submitError) setSubmitError(null);
-      if (submitSuccess) setSubmitSuccess(null);
       el.focus();
     },
-    [suggestState, submitError, submitSuccess]
+    [applyProgrammaticEdit, suggestState]
   );
 
   const handleEditorKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    const el = e.currentTarget;
+    const mod = e.ctrlKey || e.metaKey;
+    const lowerKey = e.key.toLowerCase();
+
+    if (mod && e.key === 'Enter') {
       e.preventDefault();
       setSuggestState(null);
       handleRun();
       return;
     }
 
+    // Undo: Ctrl+Z / Cmd+Z
+    if (mod && !e.shiftKey && !e.altKey && lowerKey === 'z') {
+      e.preventDefault();
+      setSuggestState(null);
+      const undone = undoEditorHistory(historyRef.current);
+      if (undone) {
+        historyRef.current = undone.state;
+        applyProgrammaticEdit(el, undone.snapshot, false);
+      }
+      return;
+    }
+
+    // Redo: Ctrl+Y / Cmd+Y / Ctrl+Shift+Z / Cmd+Shift+Z
+    if (
+      (mod && !e.shiftKey && !e.altKey && lowerKey === 'y') ||
+      (mod && e.shiftKey && !e.altKey && lowerKey === 'z')
+    ) {
+      e.preventDefault();
+      setSuggestState(null);
+      const redone = redoEditorHistory(historyRef.current);
+      if (redone) {
+        historyRef.current = redone.state;
+        applyProgrammaticEdit(el, redone.snapshot, false);
+      }
+      return;
+    }
+
     // VS Code shortcut: Ctrl+Space manually triggers IntelliSense
     if (e.ctrlKey && !e.metaKey && !e.altKey && (e.key === ' ' || e.code === 'Space')) {
       e.preventDefault();
-      const el = e.currentTarget;
       refreshSuggestions(el.value, el.selectionStart, true);
+      return;
+    }
+
+    // VS Code editing shortcuts: Ctrl+/, Alt+Up/Down, Shift+Alt+Up/Down, Ctrl+Shift+D, Ctrl+Shift+K, Ctrl+L, Ctrl+D
+    const shortcutEdit = applyCodeEditorShortcut({
+      key: e.key,
+      shiftKey: e.shiftKey,
+      ctrlKey: e.ctrlKey,
+      metaKey: e.metaKey,
+      altKey: e.altKey,
+      value: el.value,
+      selectionStart: el.selectionStart,
+      selectionEnd: el.selectionEnd,
+      commentPrefix: isJsTrack ? '//' : '#',
+    });
+    if (shortcutEdit) {
+      e.preventDefault();
+      setSuggestState(null);
+      applyProgrammaticEdit(el, shortcutEdit, shortcutEdit.value !== el.value);
       return;
     }
 
@@ -639,7 +726,6 @@ export function StudyCasePage({
       }
     }
 
-    const el = e.currentTarget;
     const edit = applyCodeEditorKeyDown({
       key: e.key,
       shiftKey: e.shiftKey,
@@ -654,26 +740,12 @@ export function StudyCasePage({
 
     if (edit) {
       e.preventDefault();
-      if (edit.value === el.value) {
-        pendingSelectionRef.current = null;
-        el.setSelectionRange(edit.selectionStart, edit.selectionEnd);
-        setSuggestState(null);
+      const changed = edit.value !== el.value;
+      applyProgrammaticEdit(el, edit, changed);
+      if (changed && e.key === 'Backspace') {
+        refreshSuggestions(edit.value, edit.selectionStart, false);
       } else {
-        pendingSelectionRef.current = {
-          start: edit.selectionStart,
-          end: edit.selectionEnd,
-        };
-        el.value = edit.value;
-        el.setSelectionRange(edit.selectionStart, edit.selectionEnd);
-        setCode(edit.value);
-        if (submitError) setSubmitError(null);
-        if (submitSuccess) setSubmitSuccess(null);
-
-        if (e.key === 'Backspace') {
-          refreshSuggestions(edit.value, edit.selectionStart, false);
-        } else {
-          setSuggestState(null);
-        }
+        setSuggestState(null);
       }
     }
   };
@@ -879,6 +951,13 @@ export function StudyCasePage({
                   <button
                     type="button"
                     onClick={() => {
+                      if (code.length > 0) {
+                        historyRef.current = pushEditorHistory(
+                          historyRef.current,
+                          { value: '', selectionStart: 0, selectionEnd: 0 },
+                          { coalesce: false }
+                        );
+                      }
                       setCode('');
                       setSuggestState(null);
                       setSubmitError(null);
@@ -931,6 +1010,15 @@ export function StudyCasePage({
                   onChange={(e) => {
                     pendingSelectionRef.current = null;
                     const nextVal = e.target.value;
+                    historyRef.current = pushEditorHistory(
+                      historyRef.current,
+                      {
+                        value: nextVal,
+                        selectionStart: e.target.selectionStart,
+                        selectionEnd: e.target.selectionEnd,
+                      },
+                      { coalesce: true }
+                    );
                     setCode(nextVal);
                     if (submitError) setSubmitError(null);
                     if (submitSuccess) setSubmitSuccess(null);

@@ -273,3 +273,254 @@ export function applyCodeEditorKeyDown(
 
   return null;
 }
+
+export interface EditorShortcutInput {
+  key: string;
+  shiftKey?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  value: string;
+  selectionStart: number;
+  selectionEnd: number;
+  commentPrefix: string; // '#' for Python, '//' for JavaScript
+}
+
+function getSelectedLineRange(
+  value: string,
+  selectionStart: number,
+  selectionEnd: number
+): { lineStart: number; lineEnd: number; block: string } {
+  const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1;
+  const effectiveEnd =
+    selectionEnd > selectionStart && value[selectionEnd - 1] === '\n'
+      ? selectionEnd - 1
+      : selectionEnd;
+  const nextNl = value.indexOf('\n', effectiveEnd);
+  const lineEnd = nextNl === -1 ? value.length : nextNl;
+  return {
+    lineStart,
+    lineEnd,
+    block: value.slice(lineStart, lineEnd),
+  };
+}
+
+/**
+ * Pure VS Code editing shortcut transformer:
+ * - Ctrl+/ (Cmd+/): Toggle line comment (`# ` or `// `)
+ * - Alt+ArrowUp / Alt+ArrowDown: Move current line or selected lines up/down
+ * - Shift+Alt+ArrowUp / Shift+Alt+ArrowDown / Ctrl+Shift+D: Duplicate line(s)
+ * - Ctrl+Shift+K: Delete current line or selected lines
+ * - Ctrl+L: Select current line (extends by one line on repeated presses)
+ * - Ctrl+D: Select word under cursor
+ */
+export function applyCodeEditorShortcut(
+  input: EditorShortcutInput
+): EditorEditResult | null {
+  const {
+    key,
+    shiftKey = false,
+    ctrlKey = false,
+    metaKey = false,
+    altKey = false,
+    value,
+    selectionStart,
+    selectionEnd,
+    commentPrefix,
+  } = input;
+
+  const mod = ctrlKey || metaKey;
+  const lowerKey = key.toLowerCase();
+
+  // 1. Ctrl+/ or Cmd+/: Toggle line comment
+  if (mod && !altKey && !shiftKey && key === '/') {
+    const { lineStart, lineEnd, block } = getSelectedLineRange(
+      value,
+      selectionStart,
+      selectionEnd
+    );
+    const lines = block.split('\n');
+    const nonEmptyLines = lines.filter((l) => l.trim().length > 0);
+    const allCommented =
+      nonEmptyLines.length > 0 &&
+      nonEmptyLines.every((l) => l.trimStart().startsWith(commentPrefix));
+
+    let firstLineDelta = 0;
+    let totalDelta = 0;
+
+    const updated = lines.map((line, idx) => {
+      if (line.trim().length === 0) return line;
+      const indentMatch = line.match(/^[ \t]*/);
+      const indent = indentMatch ? indentMatch[0] : '';
+      const rest = line.slice(indent.length);
+
+      if (allCommented) {
+        const afterPrefix = rest.slice(commentPrefix.length);
+        const removeSpace = afterPrefix.startsWith(' ') ? 1 : 0;
+        const delta = -(commentPrefix.length + removeSpace);
+        if (idx === 0) firstLineDelta = delta;
+        totalDelta += delta;
+        return indent + afterPrefix.slice(removeSpace);
+      }
+
+      const delta = commentPrefix.length + 1;
+      if (idx === 0) firstLineDelta = delta;
+      totalDelta += delta;
+      return `${indent}${commentPrefix} ${rest}`;
+    });
+
+    const nextValue =
+      value.slice(0, lineStart) + updated.join('\n') + value.slice(lineEnd);
+    const nextStart = Math.max(lineStart, selectionStart + firstLineDelta);
+    const nextEnd =
+      selectionStart === selectionEnd
+        ? nextStart
+        : Math.max(nextStart, selectionEnd + totalDelta);
+
+    return {
+      value: nextValue,
+      selectionStart: nextStart,
+      selectionEnd: nextEnd,
+    };
+  }
+
+  // 2. Shift+Alt+ArrowUp / Shift+Alt+ArrowDown (or Ctrl+Shift+D): Duplicate line(s)
+  if (
+    (altKey && shiftKey && !mod && (key === 'ArrowDown' || key === 'ArrowUp')) ||
+    (mod && shiftKey && !altKey && lowerKey === 'd')
+  ) {
+    const { lineEnd, block } = getSelectedLineRange(
+      value,
+      selectionStart,
+      selectionEnd
+    );
+    const nextValue =
+      value.slice(0, lineEnd) + '\n' + block + value.slice(lineEnd);
+
+    if (key === 'ArrowUp') {
+      return {
+        value: nextValue,
+        selectionStart,
+        selectionEnd,
+      };
+    }
+
+    const offset = block.length + 1;
+    return {
+      value: nextValue,
+      selectionStart: selectionStart + offset,
+      selectionEnd: selectionEnd + offset,
+    };
+  }
+
+  // 3. Alt+ArrowUp / Alt+ArrowDown: Move line(s) up or down
+  if (altKey && !shiftKey && !mod && (key === 'ArrowUp' || key === 'ArrowDown')) {
+    const { lineStart, lineEnd, block } = getSelectedLineRange(
+      value,
+      selectionStart,
+      selectionEnd
+    );
+
+    if (key === 'ArrowUp') {
+      if (lineStart === 0) return null;
+      const prevLineEnd = lineStart - 1;
+      const prevLineStart = value.lastIndexOf('\n', prevLineEnd - 1) + 1;
+      const prevLine = value.slice(prevLineStart, prevLineEnd);
+      const nextValue =
+        value.slice(0, prevLineStart) +
+        block +
+        '\n' +
+        prevLine +
+        value.slice(lineEnd);
+      const delta = -(prevLine.length + 1);
+      return {
+        value: nextValue,
+        selectionStart: selectionStart + delta,
+        selectionEnd: selectionEnd + delta,
+      };
+    }
+
+    // ArrowDown
+    if (lineEnd >= value.length) return null;
+    const nextLineStart = lineEnd + 1;
+    const afterNextNl = value.indexOf('\n', nextLineStart);
+    const nextLineEnd = afterNextNl === -1 ? value.length : afterNextNl;
+    const nextLine = value.slice(nextLineStart, nextLineEnd);
+    const nextValue =
+      value.slice(0, lineStart) +
+      nextLine +
+      '\n' +
+      block +
+      value.slice(nextLineEnd);
+    const delta = nextLine.length + 1;
+    return {
+      value: nextValue,
+      selectionStart: selectionStart + delta,
+      selectionEnd: selectionEnd + delta,
+    };
+  }
+
+  // 4. Ctrl+Shift+K (Cmd+Shift+K): Delete current line(s)
+  if (mod && shiftKey && !altKey && lowerKey === 'k') {
+    const { lineStart, lineEnd } = getSelectedLineRange(
+      value,
+      selectionStart,
+      selectionEnd
+    );
+    let nextValue: string;
+    let nextCaret: number;
+
+    if (lineEnd < value.length) {
+      // Remove line plus trailing newline
+      nextValue = value.slice(0, lineStart) + value.slice(lineEnd + 1);
+      nextCaret = lineStart;
+    } else if (lineStart > 0) {
+      // Last line: remove preceding newline as well
+      nextValue = value.slice(0, lineStart - 1);
+      nextCaret = value.lastIndexOf('\n', lineStart - 2) + 1;
+    } else {
+      nextValue = '';
+      nextCaret = 0;
+    }
+
+    return {
+      value: nextValue,
+      selectionStart: nextCaret,
+      selectionEnd: nextCaret,
+    };
+  }
+
+  // 5. Ctrl+L (Cmd+L): Select entire current line (and extend down on repeat)
+  if (mod && !shiftKey && !altKey && lowerKey === 'l') {
+    const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1;
+    const searchFrom =
+      selectionEnd > selectionStart && value[selectionEnd - 1] === '\n'
+        ? selectionEnd
+        : selectionEnd;
+    const nextNl = value.indexOf('\n', searchFrom);
+    const nextEnd = nextNl === -1 ? value.length : nextNl + 1;
+    return {
+      value,
+      selectionStart: lineStart,
+      selectionEnd: nextEnd,
+    };
+  }
+
+  // 6. Ctrl+D (Cmd+D): Select word under cursor (when nothing selected)
+  if (mod && !shiftKey && !altKey && lowerKey === 'd') {
+    if (selectionEnd > selectionStart) return null;
+    let start = selectionStart;
+    let end = selectionEnd;
+    while (start > 0 && isWordChar(value[start - 1])) start--;
+    while (end < value.length && isWordChar(value[end])) end++;
+    if (start === end) return null;
+    return {
+      value,
+      selectionStart: start,
+      selectionEnd: end,
+    };
+  }
+
+  return null;
+}
+

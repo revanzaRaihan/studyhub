@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyCodeEditorKeyDown } from './codeEditorHelpers';
+import {
+  applyCodeEditorKeyDown,
+  applyCodeEditorShortcut,
+} from './codeEditorHelpers';
 
 test('auto-closes opening brackets and places caret inside', () => {
   const paren = applyCodeEditorKeyDown({
@@ -186,3 +189,106 @@ test('tab and shift+tab indent and dedent lines cleanly', () => {
     selectionEnd: 11,
   });
 });
+
+test('Ctrl+/ toggles Python and JS line comments while preserving indent', () => {
+  const commentedPy = applyCodeEditorShortcut({
+    key: '/',
+    ctrlKey: true,
+    value: '    x = 1\n    y = 2',
+    selectionStart: 4,
+    selectionEnd: 19,
+    commentPrefix: '#',
+  });
+  assert.equal(commentedPy?.value, '    # x = 1\n    # y = 2');
+
+  const uncommentedPy = applyCodeEditorShortcut({
+    key: '/',
+    ctrlKey: true,
+    value: '    # x = 1\n    # y = 2',
+    selectionStart: 6,
+    selectionEnd: 23,
+    commentPrefix: '#',
+  });
+  assert.equal(uncommentedPy?.value, '    x = 1\n    y = 2');
+
+  const commentedJs = applyCodeEditorShortcut({
+    key: '/',
+    ctrlKey: true,
+    value: 'const a = 1;',
+    selectionStart: 3,
+    selectionEnd: 3,
+    commentPrefix: '//',
+  });
+  assert.equal(commentedJs?.value, '// const a = 1;');
+});
+
+test('Alt+ArrowUp and Alt+ArrowDown swap lines cleanly', () => {
+  const up = applyCodeEditorShortcut({
+    key: 'ArrowUp',
+    altKey: true,
+    value: 'first\nsecond\nthird',
+    selectionStart: 8,
+    selectionEnd: 8,
+    commentPrefix: '#',
+  });
+  assert.equal(up?.value, 'second\nfirst\nthird');
+
+  const down = applyCodeEditorShortcut({
+    key: 'ArrowDown',
+    altKey: true,
+    value: 'first\nsecond\nthird',
+    selectionStart: 2,
+    selectionEnd: 2,
+    commentPrefix: '#',
+  });
+  assert.equal(down?.value, 'second\nfirst\nthird');
+});
+
+test('Shift+Alt+ArrowDown duplicates line and Ctrl+Shift+K deletes line', () => {
+  const dup = applyCodeEditorShortcut({
+    key: 'ArrowDown',
+    altKey: true,
+    shiftKey: true,
+    value: 'a = 1\nb = 2',
+    selectionStart: 2,
+    selectionEnd: 2,
+    commentPrefix: '#',
+  });
+  assert.equal(dup?.value, 'a = 1\na = 1\nb = 2');
+
+  const del = applyCodeEditorShortcut({
+    key: 'k',
+    ctrlKey: true,
+    shiftKey: true,
+    value: 'a = 1\nb = 2\nc = 3',
+    selectionStart: 7,
+    selectionEnd: 7,
+    commentPrefix: '#',
+  });
+  assert.equal(del?.value, 'a = 1\nc = 3');
+});
+
+test('Ctrl+L selects line and Ctrl+D selects word under cursor', () => {
+  const selLine = applyCodeEditorShortcut({
+    key: 'l',
+    ctrlKey: true,
+    value: 'alpha\nbeta',
+    selectionStart: 2,
+    selectionEnd: 2,
+    commentPrefix: '#',
+  });
+  assert.equal(selLine?.selectionStart, 0);
+  assert.equal(selLine?.selectionEnd, 6);
+
+  const selWord = applyCodeEditorShortcut({
+    key: 'd',
+    ctrlKey: true,
+    value: 'total_bill = 50',
+    selectionStart: 3,
+    selectionEnd: 3,
+    commentPrefix: '#',
+  });
+  assert.equal(selWord?.selectionStart, 0);
+  assert.equal(selWord?.selectionEnd, 10);
+});
+
