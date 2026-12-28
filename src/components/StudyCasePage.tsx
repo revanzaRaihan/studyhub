@@ -9,7 +9,15 @@ import {
 import type { StudyCase, StudyLesson, StudyTrack } from '../data/studyCases';
 import { supabase } from '../lib/supabase';
 import { applyCodeEditorKeyDown } from '../utils/codeEditorHelpers';
+import {
+  applyCodeSuggestion,
+  getCodeSuggestions,
+  type CodeSuggestion,
+  type EditorLanguage,
+  type SuggestionQueryResult,
+} from '../utils/codeSuggestions';
 import { buildJsSandboxDoc } from '../utils/jsSandbox';
+import { EditorSuggestPopup } from './EditorSuggestPopup';
 
 interface StudyCasePageProps {
   track: StudyTrack;
@@ -91,7 +99,18 @@ export function StudyCasePage({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
 
+  const editorLanguage: EditorLanguage = isJsTrack ? 'javascript' : 'python';
+
+  // VS Code-style method/identifier IntelliSense popup state
+  const [suggestState, setSuggestState] = useState<{
+    query: SuggestionQueryResult;
+    activeIdx: number;
+    top: number;
+    left: number;
+  } | null>(null);
+
   const workerRef = useRef<Worker | null>(null);
+  const editorBodyRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const pendingSelectionRef = useRef<{ start: number; end: number } | null>(
     null
@@ -99,6 +118,7 @@ export function StudyCasePage({
   const gutterRef = useRef<HTMLDivElement | null>(null);
   const outputEndRef = useRef<HTMLDivElement | null>(null);
   const promptInputRef = useRef<HTMLInputElement | null>(null);
+  const charWidthRef = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     const pending = pendingSelectionRef.current;
@@ -126,6 +146,7 @@ export function StudyCasePage({
     setSubmitError(null);
     setSubmitSuccess(null);
     setCopiedBrief(false);
+    setSuggestState(null);
   }, [studyCase.id]);
 
   // Persist draft code locally per study case
@@ -457,11 +478,165 @@ export function StudyCasePage({
     });
   };
 
+  const computeSuggestPosition = useCallback(
+    (el: HTMLTextAreaElement, value: string, cursorPos: number) => {
+      const style = window.getComputedStyle(el);
+      const lineHeight = parseFloat(style.lineHeight) || 21.45;
+      const paddingTop = parseFloat(style.paddingTop) || 14;
+      const paddingLeft = parseFloat(style.paddingLeft) || 16;
+
+      if (charWidthRef.current === null) {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          charWidthRef.current = ctx.measureText('M').width || 7.8;
+        } else {
+          charWidthRef.current = 7.8;
+        }
+      }
+
+      const textBefore = value.slice(0, cursorPos);
+      const lines = textBefore.split('\n');
+      const row = lines.length - 1;
+      const currentLine = lines[row] ?? '';
+      const expandedCol = currentLine.replace(/\t/g, '    ').length;
+
+      const gutterWidth = gutterRef.current?.offsetWidth ?? 48;
+      const containerWidth = editorBodyRef.current?.clientWidth ?? 640;
+      const containerHeight = editorBodyRef.current?.clientHeight ?? 320;
+      const popupWidth = Math.min(340, containerWidth - 24);
+      const estimatedPopupHeight = 232;
+
+      const rawLeft =
+        gutterWidth + paddingLeft + expandedCol * charWidthRef.current - el.scrollLeft;
+      const left = Math.max(
+        gutterWidth + 6,
+        Math.min(rawLeft, containerWidth - popupWidth - 10)
+      );
+
+      const belowTop = paddingTop + (row + 1) * lineHeight - el.scrollTop + 2;
+      const aboveTop =
+        paddingTop + row * lineHeight - el.scrollTop - estimatedPopupHeight - 4;
+      const top =
+        belowTop + estimatedPopupHeight > containerHeight + 90 && aboveTop > 6
+          ? aboveTop
+          : Math.max(6, belowTop);
+
+      return { top, left };
+    },
+    []
+  );
+
+  const refreshSuggestions = useCallback(
+    (value: string, cursorPos: number, manualTrigger = false) => {
+      const el = textareaRef.current;
+      if (!el) {
+        setSuggestState(null);
+        return;
+      }
+      const query = getCodeSuggestions(
+        value,
+        cursorPos,
+        editorLanguage,
+        manualTrigger
+      );
+      if (!query) {
+        setSuggestState(null);
+        return;
+      }
+      const pos = computeSuggestPosition(el, value, cursorPos);
+      setSuggestState({
+        query,
+        activeIdx: 0,
+        top: pos.top,
+        left: pos.left,
+      });
+    },
+    [computeSuggestPosition, editorLanguage]
+  );
+
+  const acceptSuggestion = useCallback(
+    (chosen: CodeSuggestion) => {
+      const el = textareaRef.current;
+      if (!el || !suggestState) return;
+
+      const applied = applyCodeSuggestion(
+        el.value,
+        suggestState.query,
+        chosen
+      );
+      pendingSelectionRef.current = {
+        start: applied.selectionStart,
+        end: applied.selectionEnd,
+      };
+      el.value = applied.value;
+      el.setSelectionRange(applied.selectionStart, applied.selectionEnd);
+      setCode(applied.value);
+      setSuggestState(null);
+      if (submitError) setSubmitError(null);
+      if (submitSuccess) setSubmitSuccess(null);
+      el.focus();
+    },
+    [suggestState, submitError, submitSuccess]
+  );
+
   const handleEditorKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
+      setSuggestState(null);
       handleRun();
       return;
+    }
+
+    // VS Code shortcut: Ctrl+Space manually triggers IntelliSense
+    if (e.ctrlKey && !e.metaKey && !e.altKey && (e.key === ' ' || e.code === 'Space')) {
+      e.preventDefault();
+      const el = e.currentTarget;
+      refreshSuggestions(el.value, el.selectionStart, true);
+      return;
+    }
+
+    // Intercept navigation & acceptance keys while IntelliSense popup is open
+    if (suggestState && suggestState.query.items.length > 0) {
+      const count = suggestState.query.items.length;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSuggestState((prev) =>
+          prev ? { ...prev, activeIdx: (prev.activeIdx + 1) % count } : null
+        );
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSuggestState((prev) =>
+          prev
+            ? { ...prev, activeIdx: (prev.activeIdx - 1 + count) % count }
+            : null
+        );
+        return;
+      }
+      if (e.key === 'Tab' || e.key === 'Enter') {
+        e.preventDefault();
+        const chosen =
+          suggestState.query.items[suggestState.activeIdx] ??
+          suggestState.query.items[0];
+        if (chosen) acceptSuggestion(chosen);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setSuggestState(null);
+        return;
+      }
+      if (
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight' ||
+        e.key === 'Home' ||
+        e.key === 'End'
+      ) {
+        setSuggestState(null);
+      }
     }
 
     const el = e.currentTarget;
@@ -482,6 +657,7 @@ export function StudyCasePage({
       if (edit.value === el.value) {
         pendingSelectionRef.current = null;
         el.setSelectionRange(edit.selectionStart, edit.selectionEnd);
+        setSuggestState(null);
       } else {
         pendingSelectionRef.current = {
           start: edit.selectionStart,
@@ -492,6 +668,12 @@ export function StudyCasePage({
         setCode(edit.value);
         if (submitError) setSubmitError(null);
         if (submitSuccess) setSubmitSuccess(null);
+
+        if (e.key === 'Backspace') {
+          refreshSuggestions(edit.value, edit.selectionStart, false);
+        } else {
+          setSuggestState(null);
+        }
       }
     }
   };
@@ -499,6 +681,9 @@ export function StudyCasePage({
   const handleEditorScroll = () => {
     if (textareaRef.current && gutterRef.current) {
       gutterRef.current.scrollTop = textareaRef.current.scrollTop;
+    }
+    if (suggestState) {
+      setSuggestState(null);
     }
   };
 
@@ -678,15 +863,15 @@ export function StudyCasePage({
 
           {/* 2. MIDDLE SECTION: CODE EDITOR (TERMINAL) */}
           <section aria-label="Code editor" className="mt-7">
-            <div className="rounded-[8px] border border-[#2E231E]/35 bg-[#151820] text-[#E8ECF2] overflow-hidden shadow-[0_14px_34px_rgba(46,35,30,0.14)]">
+            <div className="rounded-[8px] border border-[#2E231E]/35 bg-[#151820] text-[#E8ECF2] shadow-[0_14px_34px_rgba(46,35,30,0.14)]">
               {/* Editor Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-[#1C202B] border-b border-white/10">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-[#1C202B] border-b border-white/10 rounded-t-[7px]">
                 <div className="flex items-center gap-3 min-w-0 font-retro text-xs">
                   <span className="text-white font-semibold truncate">
                     {studyCase.folderName}.{fileExt}
                   </span>
                   <span className="hidden sm:inline text-white/40 whitespace-nowrap">
-                    Auto-close pairs · Ctrl+Enter to run
+                    Auto-close · Ctrl+Space suggest · Ctrl+Enter run
                   </span>
                 </div>
 
@@ -695,6 +880,7 @@ export function StudyCasePage({
                     type="button"
                     onClick={() => {
                       setCode('');
+                      setSuggestState(null);
                       setSubmitError(null);
                       setSubmitSuccess(null);
                       textareaRef.current?.focus();
@@ -724,12 +910,15 @@ export function StudyCasePage({
                 </div>
               </div>
 
-              {/* Line-Numbered Monospace Code Input (Auto-close pairs ON, Auto-suggestions OFF) */}
-              <div className="relative flex h-[290px] sm:h-[340px]">
+              {/* Line-Numbered Monospace Code Input with VS Code-style Method Suggestions */}
+              <div
+                ref={editorBodyRef}
+                className="relative flex h-[290px] sm:h-[340px] rounded-b-[7px]"
+              >
                 <div
                   ref={gutterRef}
                   aria-hidden="true"
-                  className="w-11 sm:w-12 shrink-0 py-3.5 pr-2.5 text-right font-retro text-[12.5px] leading-[1.65] text-white/30 bg-[#12151C] border-r border-white/[0.07] select-none overflow-hidden tabular-nums"
+                  className="w-11 sm:w-12 shrink-0 py-3.5 pr-2.5 text-right font-retro text-[12.5px] leading-[1.65] text-white/30 bg-[#12151C] border-r border-white/[0.07] rounded-bl-[7px] select-none overflow-hidden tabular-nums"
                 >
                   {Array.from({ length: lineCount }, (_, idx) => (
                     <div key={idx}>{idx + 1}</div>
@@ -741,12 +930,16 @@ export function StudyCasePage({
                   value={code}
                   onChange={(e) => {
                     pendingSelectionRef.current = null;
-                    setCode(e.target.value);
+                    const nextVal = e.target.value;
+                    setCode(nextVal);
                     if (submitError) setSubmitError(null);
                     if (submitSuccess) setSubmitSuccess(null);
+                    refreshSuggestions(nextVal, e.target.selectionStart, false);
                   }}
                   onKeyDown={handleEditorKeyDown}
                   onScroll={handleEditorScroll}
+                  onClick={() => setSuggestState(null)}
+                  onBlur={() => setSuggestState(null)}
                   autoComplete="off"
                   autoCorrect="off"
                   autoCapitalize="off"
@@ -760,8 +953,23 @@ export function StudyCasePage({
                       ? `// Write your JavaScript solution for ${studyCase.title}...\nconsole.log("Hello, Study Hub!");`
                       : `# Write your Python solution for ${studyCase.title}...\nprint("Hello, Study Hub!")`
                   }
-                  className="flex-1 w-full h-full resize-none bg-transparent text-[#F1F5F9] placeholder:text-white/25 font-retro text-[13px] leading-[1.65] px-4 py-3.5 focus:outline-none overflow-y-auto whitespace-pre"
+                  className="flex-1 w-full h-full resize-none bg-transparent text-[#F1F5F9] placeholder:text-white/25 font-retro text-[13px] leading-[1.65] px-4 py-3.5 rounded-br-[7px] focus:outline-none overflow-y-auto whitespace-pre"
                 />
+
+                {suggestState && (
+                  <EditorSuggestPopup
+                    items={suggestState.query.items}
+                    activeIndex={suggestState.activeIdx}
+                    top={suggestState.top}
+                    left={suggestState.left}
+                    onSelect={acceptSuggestion}
+                    onHoverIndex={(idx) =>
+                      setSuggestState((prev) =>
+                        prev ? { ...prev, activeIdx: idx } : null
+                      )
+                    }
+                  />
+                )}
               </div>
             </div>
           </section>
