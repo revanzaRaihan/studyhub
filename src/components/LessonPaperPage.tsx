@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import type { StudyCase, StudyLesson, StudyTrack } from '../data/studyCases';
+import type { StudyLesson, StudyTrack } from '../data/studyCases';
 
 interface LessonPaperPageProps {
   track: StudyTrack;
@@ -8,6 +7,7 @@ interface LessonPaperPageProps {
   totalLessons: number;
   onBackToFolders: () => void;
   onSelectSiblingLesson: (nextIdx: number) => void;
+  onOpenStudyCase: (caseIdx: number) => void;
 }
 
 /** Flat 9-point asymmetrical paper starburst accent matching reference poster */
@@ -34,55 +34,26 @@ export function LessonPaperPage({
   totalLessons,
   onBackToFolders,
   onSelectSiblingLesson,
+  onOpenStudyCase,
 }: LessonPaperPageProps) {
-  const [selectedCaseIdx, setSelectedCaseIdx] = useState(0);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    setSelectedCaseIdx(0);
-    setCopied(false);
-  }, [lesson.id]);
-
-  const activeCase: StudyCase =
-    lesson.cases[selectedCaseIdx] ?? lesson.cases[0];
-
-  const handleCopy = async () => {
-    if (!activeCase) return;
-    const text = [
-      `${track.title} — ${lesson.label}: ${lesson.topic}`,
-      `Study Case: ${activeCase.title} (${activeCase.mode}, ${activeCase.duration})`,
-      '',
-      activeCase.scenario,
-      '',
-      ...activeCase.tasks.map((t, i) => `${i + 1}. ${t}`),
-    ].join('\n');
-
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore clipboard errors cleanly
-    }
-  };
-
   return (
     <div className="min-h-screen w-full bg-[#EDE4D3] text-[#2E231E] paper-grain selection:bg-[#F2A4B2]/45">
-      <div className="max-w-[860px] mx-auto pb-16 sm:pb-20">
-        {/* Quiet Print-Margin Top Line (zero box, zero border) */}
-        <div className="flex items-center justify-between px-5 sm:px-0 pt-5 pb-3 font-retro text-[11px] uppercase tracking-[0.08em] text-[#2E231E]/70">
+      <div className="max-w-[920px] mx-auto pb-16 sm:pb-24">
+        {/* Quiet Print-Margin Top Line */}
+        <header className="flex items-center justify-between gap-6 px-5 sm:px-4 pt-5 pb-3 font-retro text-[11px] uppercase tracking-[0.08em] text-[#2E231E]/75">
           <button
             type="button"
             onClick={onBackToFolders}
-            className="hover:text-[#2E231E] cursor-pointer transition-colors"
+            className="hover:text-[#2E231E] cursor-pointer transition-colors whitespace-nowrap shrink-0"
           >
             ← Back to folders
           </button>
 
-          <div className="flex items-center gap-3">
-            <span>
+          <div className="flex items-center gap-4 whitespace-nowrap shrink-0">
+            <span className="hidden sm:inline">
               {track.title} · {lesson.label}
             </span>
+            <span className="sm:hidden">{lesson.label}</span>
             {lessonIndex > 0 && (
               <button
                 type="button"
@@ -102,7 +73,7 @@ export function LessonPaperPage({
               </button>
             )}
           </div>
-        </div>
+        </header>
 
         {/* TOP FULL-BLEED YOUTUBE VIDEO + OVERLAPPING PAPER STARBURST */}
         <div className="relative w-full">
@@ -117,14 +88,16 @@ export function LessonPaperPage({
             />
           </div>
 
-          {/* Flat Dusty-Pink Starburst Bridging the Video-to-Paper Seam */}
           <PinkStarburst className="pointer-events-none select-none absolute -bottom-11 sm:-bottom-16 right-5 sm:right-10 w-24 h-24 sm:w-36 sm:h-36 z-10" />
         </div>
 
-        {/* EDITORIAL ZINE SHEET BODY (Zero boxes, zero section cards — pure ink on warm paper) */}
-        <div className="px-6 sm:px-4 pt-10 sm:pt-14">
-          {/* Massive Stacked Geometric Uppercase Headline */}
-          <h1 className="font-poster font-black uppercase text-[#2E231E] text-[52px] sm:text-[82px] md:text-[98px] leading-[0.86] tracking-[-0.03em] mb-9 sm:mb-12 select-none">
+        {/* LESSON EXPLANATION BODY — Dedicated solely to understanding the lesson */}
+        <main className="px-6 sm:px-4 pt-10 sm:pt-14">
+          <p className="font-retro text-xs tracking-[0.06em] text-[#2E231E]/65 mb-3">
+            {track.title} · {lesson.label} · {lesson.topic}
+          </p>
+
+          <h1 className="font-poster font-black uppercase text-[#2E231E] text-[48px] sm:text-[78px] md:text-[94px] leading-[0.87] tracking-[-0.03em] mb-10 sm:mb-12 text-balance select-none">
             {lesson.posterHeadline.map((line, idx) => (
               <span key={idx} className="block">
                 {line}
@@ -132,84 +105,116 @@ export function LessonPaperPage({
             ))}
           </h1>
 
-          {/* Pure 2-Column Typewriter Prose Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-9 md:gap-14 font-retro text-[13px] sm:text-[14px] leading-[1.6] text-[#2E231E]">
-            {/* Left Column: Conversational Lesson Note */}
-            <div className="space-y-6">
+          {/* Spacious Editorial Lesson Explanation */}
+          <section
+            aria-label="Lesson Explanation"
+            className="grid grid-cols-1 md:grid-cols-[1fr_230px] gap-10 md:gap-14 items-start"
+          >
+            <div className="space-y-6 font-retro text-[14px] sm:text-[15px] leading-[1.78] text-[#2E231E] max-w-[65ch]">
               {lesson.description.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
+                <p
+                  key={idx}
+                  className={idx === 0 ? 'text-[15px] sm:text-[16.5px] font-medium' : ''}
+                >
+                  {paragraph}
+                </p>
               ))}
             </div>
 
-            {/* Right Column: Inline Study Case Picker & Prompt + Handwritten Signature */}
-            <div className="space-y-5">
-              {/* Understated Raw-Ink Case Selector */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs uppercase tracking-[0.06em] text-[#2E231E]/60">
-                <span>Study Case:</span>
-                {lesson.cases.map((c, idx) => {
-                  const isActive = idx === selectedCaseIdx;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedCaseIdx(idx);
-                        setCopied(false);
-                      }}
-                      className={`cursor-pointer transition-colors ${
-                        isActive
-                          ? 'text-[#2E231E] font-semibold underline decoration-2 underline-offset-4'
-                          : 'hover:text-[#2E231E]'
-                      }`}
-                    >
-                      0{idx + 1} · {c.folderName}
-                    </button>
-                  );
-                })}
+            {/* Quiet Marginalia & Teacher Signature */}
+            <aside className="md:border-l md:border-[#2E231E]/18 md:pl-7 space-y-5 font-retro text-xs text-[#2E231E]/75">
+              <div>
+                <div className="text-[11px] text-[#2E231E]/55 mb-1">Topic</div>
+                <div className="text-[#2E231E] font-medium leading-snug">
+                  {lesson.topic}
+                </div>
               </div>
 
-              {activeCase && (
-                <>
-                  <p>
-                    <strong className="font-semibold">
-                      {activeCase.title}
-                    </strong>{' '}
-                    ({activeCase.mode}, {activeCase.duration}) —{' '}
-                    {activeCase.scenario}
-                  </p>
+              <div>
+                <div className="text-[11px] text-[#2E231E]/55 mb-1">
+                  Track Progress
+                </div>
+                <div className="text-[#2E231E] tabular-nums">
+                  Lesson {lessonIndex + 1} of {totalLessons}
+                </div>
+              </div>
 
-                  <p className="space-y-1.5 block">
-                    {activeCase.tasks.map((task, idx) => (
-                      <span key={idx} className="block">
-                        0{idx + 1}. {task}
-                      </span>
-                    ))}
-                  </p>
+              <div>
+                <div className="text-[11px] text-[#2E231E]/55 mb-1">
+                  Practice Briefs
+                </div>
+                <div className="text-[#2E231E] tabular-nums">
+                  {lesson.cases.length} Study Cases
+                </div>
+              </div>
 
-                  <div className="pt-1 flex items-center justify-between">
-                    <span className="font-signature text-[30px] sm:text-[34px] leading-none text-[#2E231E] -rotate-2 select-none">
-                      Mr. Revan
-                    </span>
+              <div className="pt-2">
+                <span className="font-signature text-[32px] leading-none text-[#2E231E] -rotate-2 inline-block select-none">
+                  Mr. Revan
+                </span>
+              </div>
+            </aside>
+          </section>
 
-                    <button
-                      type="button"
-                      onClick={handleCopy}
-                      className="text-xs uppercase tracking-[0.08em] text-[#2E231E]/65 hover:text-[#2E231E] underline underline-offset-4 cursor-pointer"
-                    >
-                      {copied ? 'Copied to clipboard' : 'Copy study case'}
-                    </button>
-                  </div>
-                </>
-              )}
+          {/* SEPARATE STUDY CASES DIRECTORY — Each opens its own dedicated workspace page */}
+          <section
+            aria-labelledby="study-cases-heading"
+            className="mt-14 sm:mt-18 pt-10 border-t border-[#2E231E]/20"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+              <div>
+                <h2
+                  id="study-cases-heading"
+                  className="font-poster font-black text-2xl sm:text-3xl tracking-[-0.02em] text-[#2E231E]"
+                >
+                  Study Cases
+                </h2>
+                <p className="font-retro text-xs sm:text-[13px] text-[#2E231E]/70 mt-1">
+                  Open a study case to write, run, and submit your code on its
+                  own workspace page.
+                </p>
+              </div>
             </div>
-          </div>
 
-          {/* Minimal Bottom-Left Print Colophon */}
-          <div className="mt-16 sm:mt-24 flex items-center justify-between font-sans text-[10px] uppercase tracking-[0.12em] text-[#2E231E]/65">
-            <span>MR.REVANSTUDYHUB</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              {lesson.cases.map((studyCase, idx) => (
+                <button
+                  key={studyCase.id}
+                  type="button"
+                  onClick={() => onOpenStudyCase(idx)}
+                  className="group text-left p-5 sm:p-6 rounded-[8px] border border-[#2E231E]/24 bg-[#F5EFE2]/70 hover:bg-[#F9F4E9] hover:border-[#2E231E]/55 transition-colors cursor-pointer flex flex-col justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E231E]"
+                >
+                  <div>
+                    <div className="font-retro text-[11px] text-[#2E231E]/60 tabular-nums mb-2">
+                      Case 0{idx + 1} · {studyCase.mode} · {studyCase.duration}
+                    </div>
+                    <h3 className="font-poster font-black text-xl sm:text-[22px] leading-tight text-[#2E231E] group-hover:underline decoration-2 underline-offset-4">
+                      {studyCase.title}
+                    </h3>
+                    <p className="font-retro text-[12.5px] leading-[1.6] text-[#2E231E]/80 mt-2.5 line-clamp-3">
+                      {studyCase.scenario}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-3 border-t border-[#2E231E]/12 font-retro text-xs text-[#2E231E]">
+                    <span className="text-[#2E231E]/60 truncate pr-3">
+                      {studyCase.folderName}
+                    </span>
+                    <span className="font-semibold whitespace-nowrap shrink-0 group-hover:translate-x-0.5 transition-transform">
+                      Open Study Case →
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Minimal Bottom Print Colophon */}
+          <footer className="mt-16 sm:mt-20 flex items-center justify-between font-sans text-[11px] tracking-[0.08em] text-[#2E231E]/60">
+            <span>Mr. Revan Study Hub</span>
             <span>{lesson.topic}</span>
-          </div>
-        </div>
+          </footer>
+        </main>
       </div>
     </div>
   );

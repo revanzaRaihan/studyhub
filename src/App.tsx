@@ -11,6 +11,7 @@ import type { User } from '@supabase/supabase-js';
 import { useLenis } from './hooks/useLenis';
 import {
   STUDY_TRACKS,
+  type StudyCase,
   type StudyLesson,
   type StudyTrack,
 } from './data/studyCases';
@@ -24,6 +25,7 @@ import {
 } from './lib/supabase';
 import { TvScreenHub } from './components/TvScreenHub';
 import { LessonPaperPage } from './components/LessonPaperPage';
+import { StudyCasePage } from './components/StudyCasePage';
 import {
   PaperUnscrambleTransition,
   type PaperAnimMode,
@@ -63,6 +65,7 @@ export default function App() {
   const [activeRoute, setActiveRoute] = useState<{
     trackId: StudyTrack['id'];
     lessonIdx: number;
+    caseIdx?: number | null;
   } | null>(null);
 
   // Crumpled paper unscramble / fold transition state
@@ -70,6 +73,7 @@ export default function App() {
   const pendingRouteRef = useRef<{
     trackId: StudyTrack['id'];
     lessonIdx: number;
+    caseIdx?: number | null;
   } | null>(null);
 
   // Guard ref so explicit login awaits roster + character BEFORE setting user (eliminates Customizer flash!)
@@ -344,6 +348,13 @@ export default function App() {
       ? (activeTrack.lessons[activeRoute.lessonIdx] ?? null)
       : null;
 
+  const activeStudyCase: StudyCase | null =
+    activeLesson &&
+    activeRoute &&
+    typeof activeRoute.caseIdx === 'number'
+      ? (activeLesson.cases[activeRoute.caseIdx] ?? null)
+      : null;
+
   const resetScrollTopImmediate = useCallback(() => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
@@ -359,10 +370,58 @@ export default function App() {
     const idx = track.lessons.findIndex((l) => l.id === lesson.id);
     if (idx < 0) return;
 
-    window.history.pushState({ lessonId: lesson.id }, '');
-    pendingRouteRef.current = { trackId: track.id, lessonIdx: idx };
+    window.history.pushState(
+      { trackId: track.id, lessonIdx: idx, caseIdx: null },
+      ''
+    );
+    pendingRouteRef.current = {
+      trackId: track.id,
+      lessonIdx: idx,
+      caseIdx: null,
+    };
     setPaperMode('unscrambling');
   };
+
+  const handleOpenStudyCase = useCallback(
+    (caseIdx: number) => {
+      if (!activeTrack || !activeLesson || !activeRoute) return;
+      if (caseIdx < 0 || caseIdx >= activeLesson.cases.length) return;
+      const nextRoute = {
+        trackId: activeTrack.id,
+        lessonIdx: activeRoute.lessonIdx,
+        caseIdx,
+      };
+      window.history.pushState(nextRoute, '');
+      setActiveRoute(nextRoute);
+      resetScrollTopImmediate();
+    },
+    [activeTrack, activeLesson, activeRoute, resetScrollTopImmediate]
+  );
+
+  const handleSelectStudyCase = useCallback(
+    (nextCaseIdx: number) => {
+      if (!activeTrack || !activeLesson || !activeRoute) return;
+      if (nextCaseIdx < 0 || nextCaseIdx >= activeLesson.cases.length) return;
+      const nextRoute = {
+        trackId: activeTrack.id,
+        lessonIdx: activeRoute.lessonIdx,
+        caseIdx: nextCaseIdx,
+      };
+      window.history.replaceState(nextRoute, '');
+      setActiveRoute(nextRoute);
+      resetScrollTopImmediate();
+    },
+    [activeTrack, activeLesson, activeRoute, resetScrollTopImmediate]
+  );
+
+  const handleBackToLesson = useCallback(() => {
+    setActiveRoute((prev) =>
+      prev
+        ? { trackId: prev.trackId, lessonIdx: prev.lessonIdx, caseIdx: null }
+        : null
+    );
+    resetScrollTopImmediate();
+  }, [resetScrollTopImmediate]);
 
   const handleSheetFlattened = useCallback(() => {
     setActiveRoute(pendingRouteRef.current);
@@ -384,7 +443,24 @@ export default function App() {
   }, [paperMode, resetScrollTopImmediate]);
 
   useEffect(() => {
-    const onPopState = () => {
+    const onPopState = (e: PopStateEvent) => {
+      const state = e.state as {
+        trackId?: StudyTrack['id'];
+        lessonIdx?: number;
+        caseIdx?: number | null;
+      } | null;
+
+      if (state?.trackId && typeof state.lessonIdx === 'number') {
+        setActiveRoute({
+          trackId: state.trackId,
+          lessonIdx: state.lessonIdx,
+          caseIdx:
+            typeof state.caseIdx === 'number' ? state.caseIdx : null,
+        });
+        resetScrollTopImmediate();
+        return;
+      }
+
       setActiveRoute(null);
       resetScrollTopImmediate();
       setPaperMode('folding');
@@ -396,7 +472,13 @@ export default function App() {
   const handleSelectSiblingLesson = (nextIdx: number) => {
     if (!activeTrack || !activeRoute) return;
     if (nextIdx < 0 || nextIdx >= activeTrack.lessons.length) return;
-    setActiveRoute({ trackId: activeTrack.id, lessonIdx: nextIdx });
+    const nextRoute = {
+      trackId: activeTrack.id,
+      lessonIdx: nextIdx,
+      caseIdx: null,
+    };
+    window.history.replaceState(nextRoute, '');
+    setActiveRoute(nextRoute);
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { duration: 0.5 });
       requestAnimationFrame(() => lenisRef.current?.resize());
@@ -493,7 +575,27 @@ export default function App() {
         onFinished={handlePaperFinished}
       />
 
-      {activeTrack && activeLesson && activeRoute ? (
+      {activeTrack &&
+      activeLesson &&
+      activeRoute &&
+      activeStudyCase &&
+      typeof activeRoute.caseIdx === 'number' ? (
+        <StudyCasePage
+          track={activeTrack}
+          lesson={activeLesson}
+          studyCase={activeStudyCase}
+          caseIndex={activeRoute.caseIdx}
+          totalCases={activeLesson.cases.length}
+          userId={user?.id ?? ''}
+          timedoorUsn={timedoorUsn}
+          studentName={character?.display_usn || timedoorUsn || 'student'}
+          onBackToLesson={handleBackToLesson}
+          onSelectCase={handleSelectStudyCase}
+          onSubmitted={() => {
+            if (user) void refreshStudentProgress(user.id);
+          }}
+        />
+      ) : activeTrack && activeLesson && activeRoute ? (
         <LessonPaperPage
           track={activeTrack}
           lesson={activeLesson}
@@ -501,6 +603,7 @@ export default function App() {
           totalLessons={activeTrack.lessons.length}
           onBackToFolders={handleBackToFolders}
           onSelectSiblingLesson={handleSelectSiblingLesson}
+          onOpenStudyCase={handleOpenStudyCase}
         />
       ) : (
         <div className="relative min-h-[126vh] w-full overflow-hidden bg-[#a7d7ff] flex flex-col">
