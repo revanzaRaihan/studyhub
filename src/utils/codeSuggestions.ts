@@ -1,4 +1,28 @@
 import {
+  JS_ARRAY_METHODS,
+  JS_BUILTINS_ALL,
+  JS_CANVAS2D_METHODS,
+  JS_CANVAS_ELEMENT_METHODS,
+  JS_CLASSLIST_METHODS,
+  JS_CONSTRUCTORS,
+  JS_DATE_METHODS,
+  JS_ELEMENT_METHODS,
+  JS_ERROR_METHODS,
+  JS_ERRORS,
+  JS_EVENT_METHODS,
+  JS_MAP_METHODS,
+  JS_MODULES,
+  JS_NUMBER_METHODS,
+  JS_PROMISE_METHODS,
+  JS_REGEXP_METHODS,
+  JS_RESPONSE_METHODS,
+  JS_SET_METHODS,
+  JS_STRING_METHODS,
+  JS_STYLE_PROPS,
+  JS_URLSEARCHPARAMS_METHODS,
+  JS_URL_METHODS,
+} from './jsCatalog';
+import {
   PY_BUILTINS_ALL,
   PY_CLOCK_METHODS,
   PY_COUNTER_METHODS,
@@ -81,168 +105,7 @@ function toSuggestion(entry: RawSuggestionEntry): CodeSuggestion {
   };
 }
 
-// ============================================================================
-// JAVASCRIPT & DOM CATALOGS
-// ============================================================================
-
-const JS_STRING_METHODS: RawSuggestionEntry[] = [
-  { label: 'length', kind: 'property', detail: 'Number of characters in string' },
-  { label: 'trim', kind: 'method', zeroArgsCall: true, signature: 'trim()', detail: 'Remove leading & trailing whitespace' },
-  { label: 'split', kind: 'method', hasArgs: true, signature: 'split(separator)', detail: 'Split string into an array' },
-  { label: 'toLowerCase', kind: 'method', zeroArgsCall: true, signature: 'toLowerCase()', detail: 'Convert string to lowercase' },
-  { label: 'toUpperCase', kind: 'method', zeroArgsCall: true, signature: 'toUpperCase()', detail: 'Convert string to uppercase' },
-  { label: 'includes', kind: 'method', hasArgs: true, signature: 'includes(search)', detail: 'Check if substring is present' },
-  { label: 'replace', kind: 'method', hasArgs: true, signature: 'replace(search, value)', detail: 'Replace first matching substring' },
-  { label: 'replaceAll', kind: 'method', hasArgs: true, signature: 'replaceAll(search, value)', detail: 'Replace all matching substrings' },
-  { label: 'slice', kind: 'method', hasArgs: true, signature: 'slice(start, end)', detail: 'Extract section of string' },
-  { label: 'startsWith', kind: 'method', hasArgs: true, signature: 'startsWith(prefix)', detail: 'Check if string starts with prefix' },
-  { label: 'endsWith', kind: 'method', hasArgs: true, signature: 'endsWith(suffix)', detail: 'Check if string ends with suffix' },
-  { label: 'indexOf', kind: 'method', hasArgs: true, signature: 'indexOf(search)', detail: 'Return first index of match, or -1' },
-  { label: 'padStart', kind: 'method', hasArgs: true, signature: 'padStart(len, pad)', detail: 'Pad start of string to target length' },
-];
-
-const JS_ARRAY_METHODS: RawSuggestionEntry[] = [
-  { label: 'length', kind: 'property', detail: 'Number of elements in array' },
-  { label: 'push', kind: 'method', hasArgs: true, signature: 'push(item)', detail: 'Append element(s) to end of array' },
-  { label: 'pop', kind: 'method', zeroArgsCall: true, signature: 'pop()', detail: 'Remove and return last element' },
-  { label: 'shift', kind: 'method', zeroArgsCall: true, signature: 'shift()', detail: 'Remove and return first element' },
-  { label: 'unshift', kind: 'method', hasArgs: true, signature: 'unshift(item)', detail: 'Insert element(s) at start of array' },
-  { label: 'map', kind: 'method', hasArgs: true, signature: 'map(fn)', detail: 'Create new array by transforming items' },
-  { label: 'filter', kind: 'method', hasArgs: true, signature: 'filter(fn)', detail: 'Create new array of matching items' },
-  { label: 'reduce', kind: 'method', hasArgs: true, signature: 'reduce(fn, init)', detail: 'Reduce array into a single value' },
-  { label: 'forEach', kind: 'method', hasArgs: true, signature: 'forEach(fn)', detail: 'Run callback once per array element' },
-  { label: 'find', kind: 'method', hasArgs: true, signature: 'find(fn)', detail: 'Return first item matching predicate' },
-  { label: 'includes', kind: 'method', hasArgs: true, signature: 'includes(item)', detail: 'Check whether array contains item' },
-  { label: 'indexOf', kind: 'method', hasArgs: true, signature: 'indexOf(item)', detail: 'First index of item, or -1' },
-  { label: 'join', kind: 'method', hasArgs: true, signature: 'join(separator)', detail: 'Join all items into a string' },
-  { label: 'slice', kind: 'method', hasArgs: true, signature: 'slice(start, end)', detail: 'Return shallow copy of subarray' },
-  { label: 'splice', kind: 'method', hasArgs: true, signature: 'splice(start, count)', detail: 'Add or remove elements in place' },
-  { label: 'sort', kind: 'method', hasArgs: true, signature: 'sort(compareFn)', detail: 'Sort array elements in place' },
-  { label: 'some', kind: 'method', hasArgs: true, signature: 'some(fn)', detail: 'True if at least one item passes test' },
-  { label: 'every', kind: 'method', hasArgs: true, signature: 'every(fn)', detail: 'True if all items pass test' },
-];
-
-const JS_ELEMENT_METHODS: RawSuggestionEntry[] = [
-  { label: 'addEventListener', kind: 'method', hasArgs: true, signature: 'addEventListener(type, fn)', detail: 'Attach an event handler to element' },
-  { label: 'textContent', kind: 'property', detail: 'Get or set plain text inside element' },
-  { label: 'innerHTML', kind: 'property', detail: 'Get or set HTML markup inside element' },
-  { label: 'value', kind: 'property', detail: 'Current value of input or select element' },
-  { label: 'classList', kind: 'property', detail: 'Manipulate CSS classes (add/remove/toggle)' },
-  { label: 'style', kind: 'property', detail: 'Inline CSS style properties' },
-  { label: 'appendChild', kind: 'method', hasArgs: true, signature: 'appendChild(node)', detail: 'Append a child node to element' },
-  { label: 'remove', kind: 'method', zeroArgsCall: true, signature: 'remove()', detail: 'Remove this element from the DOM' },
-  { label: 'setAttribute', kind: 'method', hasArgs: true, signature: 'setAttribute(name, val)', detail: 'Set an HTML attribute value' },
-  { label: 'getAttribute', kind: 'method', hasArgs: true, signature: 'getAttribute(name)', detail: 'Read an HTML attribute value' },
-  { label: 'querySelector', kind: 'method', hasArgs: true, signature: 'querySelector(selector)', detail: 'Find first descendant matching selector' },
-  { label: 'disabled', kind: 'property', detail: 'Disable or enable button/input control' },
-];
-
-const JS_MODULES: Record<string, RawSuggestionEntry[]> = {
-  console: [
-    { label: 'log', kind: 'method', hasArgs: true, signature: 'log(...data)', detail: 'Print message or value to output console' },
-    { label: 'warn', kind: 'method', hasArgs: true, signature: 'warn(...data)', detail: 'Print a warning message to console' },
-    { label: 'error', kind: 'method', hasArgs: true, signature: 'error(...data)', detail: 'Print an error message to console' },
-    { label: 'table', kind: 'method', hasArgs: true, signature: 'table(data)', detail: 'Display tabular data in console' },
-    { label: 'clear', kind: 'method', zeroArgsCall: true, signature: 'clear()', detail: 'Clear console output' },
-  ],
-  Math: [
-    { label: 'floor', kind: 'method', hasArgs: true, signature: 'floor(x)', detail: 'Round down to largest integer <= x' },
-    { label: 'ceil', kind: 'method', hasArgs: true, signature: 'ceil(x)', detail: 'Round up to smallest integer >= x' },
-    { label: 'round', kind: 'method', hasArgs: true, signature: 'round(x)', detail: 'Round to nearest integer' },
-    { label: 'random', kind: 'method', zeroArgsCall: true, signature: 'random()', detail: 'Random float in [0, 1)' },
-    { label: 'max', kind: 'method', hasArgs: true, signature: 'max(...nums)', detail: 'Largest of zero or more numbers' },
-    { label: 'min', kind: 'method', hasArgs: true, signature: 'min(...nums)', detail: 'Smallest of zero or more numbers' },
-    { label: 'abs', kind: 'method', hasArgs: true, signature: 'abs(x)', detail: 'Absolute value of x' },
-    { label: 'sqrt', kind: 'method', hasArgs: true, signature: 'sqrt(x)', detail: 'Square root of x' },
-    { label: 'pow', kind: 'method', hasArgs: true, signature: 'pow(base, exp)', detail: 'Raise base to exponent' },
-    { label: 'PI', kind: 'constant', detail: 'Mathematical constant π (3.14159...)' },
-  ],
-  document: [
-    { label: 'querySelector', kind: 'method', hasArgs: true, signature: 'querySelector(selector)', detail: 'Select first element matching CSS selector' },
-    { label: 'querySelectorAll', kind: 'method', hasArgs: true, signature: 'querySelectorAll(selector)', detail: 'Select all elements matching CSS selector' },
-    { label: 'getElementById', kind: 'method', hasArgs: true, signature: 'getElementById(id)', detail: 'Select element by its id attribute' },
-    { label: 'createElement', kind: 'method', hasArgs: true, signature: 'createElement(tag)', detail: 'Create a new HTML element node' },
-    { label: 'body', kind: 'property', detail: 'The document <body> element' },
-    { label: 'addEventListener', kind: 'method', hasArgs: true, signature: 'addEventListener(type, fn)', detail: 'Listen to events on the document' },
-  ],
-  Array: [
-    { label: 'isArray', kind: 'method', hasArgs: true, signature: 'isArray(value)', detail: 'Check if value is an Array' },
-    { label: 'from', kind: 'method', hasArgs: true, signature: 'from(iterable)', detail: 'Create a new Array from an iterable' },
-  ],
-  Object: [
-    { label: 'keys', kind: 'method', hasArgs: true, signature: 'keys(obj)', detail: 'Return array of object property names' },
-    { label: 'values', kind: 'method', hasArgs: true, signature: 'values(obj)', detail: 'Return array of object values' },
-    { label: 'entries', kind: 'method', hasArgs: true, signature: 'entries(obj)', detail: 'Return array of [key, value] pairs' },
-    { label: 'assign', kind: 'method', hasArgs: true, signature: 'assign(target, src)', detail: 'Copy properties from source to target' },
-  ],
-  JSON: [
-    { label: 'stringify', kind: 'method', hasArgs: true, signature: 'stringify(value)', detail: 'Convert JS value to JSON string' },
-    { label: 'parse', kind: 'method', hasArgs: true, signature: 'parse(text)', detail: 'Parse JSON string into JS value' },
-  ],
-  Number: [
-    { label: 'isNaN', kind: 'method', hasArgs: true, signature: 'isNaN(val)', detail: 'Check if value is NaN' },
-    { label: 'isInteger', kind: 'method', hasArgs: true, signature: 'isInteger(val)', detail: 'Check if value is an integer' },
-    { label: 'parseFloat', kind: 'method', hasArgs: true, signature: 'parseFloat(str)', detail: 'Parse decimal number from string' },
-    { label: 'parseInt', kind: 'method', hasArgs: true, signature: 'parseInt(str, radix)', detail: 'Parse integer from string' },
-  ],
-  localStorage: [
-    { label: 'getItem', kind: 'method', hasArgs: true, signature: 'getItem(key)', detail: 'Read saved value for key' },
-    { label: 'setItem', kind: 'method', hasArgs: true, signature: 'setItem(key, value)', detail: 'Save string value under key' },
-    { label: 'removeItem', kind: 'method', hasArgs: true, signature: 'removeItem(key)', detail: 'Delete key from storage' },
-    { label: 'clear', kind: 'method', zeroArgsCall: true, signature: 'clear()', detail: 'Clear all saved storage keys' },
-  ],
-};
-
-const JS_CLASSLIST_METHODS: RawSuggestionEntry[] = [
-  { label: 'add', kind: 'method', hasArgs: true, signature: 'add(className)', detail: 'Add a CSS class' },
-  { label: 'remove', kind: 'method', hasArgs: true, signature: 'remove(className)', detail: 'Remove a CSS class' },
-  { label: 'toggle', kind: 'method', hasArgs: true, signature: 'toggle(className)', detail: 'Toggle a CSS class on/off' },
-  { label: 'contains', kind: 'method', hasArgs: true, signature: 'contains(className)', detail: 'Check if element has class' },
-];
-
-const JS_STYLE_PROPS: RawSuggestionEntry[] = [
-  { label: 'color', kind: 'property', detail: 'CSS text color' },
-  { label: 'backgroundColor', kind: 'property', detail: 'CSS background color' },
-  { label: 'display', kind: 'property', detail: 'CSS display mode (flex, block, none)' },
-  { label: 'fontSize', kind: 'property', detail: 'CSS font size' },
-  { label: 'padding', kind: 'property', detail: 'CSS inner spacing' },
-  { label: 'margin', kind: 'property', detail: 'CSS outer spacing' },
-  { label: 'border', kind: 'property', detail: 'CSS border shorthand' },
-  { label: 'borderRadius', kind: 'property', detail: 'CSS corner rounding' },
-  { label: 'opacity', kind: 'property', detail: 'CSS transparency (0 to 1)' },
-  { label: 'transform', kind: 'property', detail: 'CSS 2D/3D transform' },
-];
-
-const JS_BUILTINS: RawSuggestionEntry[] = [
-  { label: 'console', kind: 'module', detail: 'Console logging object' },
-  { label: 'document', kind: 'module', detail: 'DOM document root' },
-  { label: 'Math', kind: 'module', detail: 'Math functions and constants' },
-  { label: 'Array', kind: 'module', detail: 'Array constructor & utilities' },
-  { label: 'Object', kind: 'module', detail: 'Object static helpers' },
-  { label: 'JSON', kind: 'module', detail: 'JSON parse & stringify' },
-  { label: 'Number', kind: 'module', detail: 'Number parsing & checks' },
-  { label: 'localStorage', kind: 'module', detail: 'Browser key-value storage' },
-  { label: 'parseInt', kind: 'function', hasArgs: true, signature: 'parseInt(str, 10)', detail: 'Parse integer from string' },
-  { label: 'parseFloat', kind: 'function', hasArgs: true, signature: 'parseFloat(str)', detail: 'Parse decimal number from string' },
-  { label: 'setTimeout', kind: 'function', hasArgs: true, signature: 'setTimeout(fn, ms)', detail: 'Run function after delay in ms' },
-  { label: 'setInterval', kind: 'function', hasArgs: true, signature: 'setInterval(fn, ms)', detail: 'Run function repeatedly every ms' },
-  { label: 'clearInterval', kind: 'function', hasArgs: true, signature: 'clearInterval(id)', detail: 'Stop a running interval timer' },
-  { label: 'const', kind: 'keyword', detail: 'Declare a constant binding' },
-  { label: 'let', kind: 'keyword', detail: 'Declare a reassignable variable' },
-  { label: 'function', kind: 'keyword', detail: 'Declare a function' },
-  { label: 'return', kind: 'keyword', detail: 'Return a value from function' },
-  { label: 'if', kind: 'keyword', detail: 'Conditional branch' },
-  { label: 'else', kind: 'keyword', detail: 'Fallback branch' },
-  { label: 'for', kind: 'keyword', detail: 'For loop' },
-  { label: 'while', kind: 'keyword', detail: 'While loop' },
-  { label: 'switch', kind: 'keyword', detail: 'Multi-branch switch statement' },
-  { label: 'true', kind: 'keyword', detail: 'Boolean true' },
-  { label: 'false', kind: 'keyword', detail: 'Boolean false' },
-  { label: 'null', kind: 'keyword', detail: 'Intentional empty value' },
-  { label: 'undefined', kind: 'keyword', detail: 'Unassigned value' },
-  { label: 'async', kind: 'keyword', detail: 'Mark function as asynchronous' },
-  { label: 'await', kind: 'keyword', detail: 'Wait for a Promise to settle' },
-];
+// (JavaScript & DOM catalogs live in ./jsCatalog.ts; Python & Pygame catalogs live in ./pythonCatalog.ts)
 
 // ============================================================================
 // PYTHON STATIC ANALYSIS: IMPORTS, CLASSES, TYPES, LOCALS (NO AI)
@@ -727,37 +590,397 @@ function inferPythonVarTypes(
   return map;
 }
 
-type InferredJsType = 'string' | 'array' | 'element';
+// ============================================================================
+// JAVASCRIPT STATIC ANALYSIS: CLASSES, OBJECTS, TYPES, LOCALS (NO AI)
+// ============================================================================
 
-function inferJsVarTypes(code: string): Map<string, InferredJsType> {
-  const map = new Map<string, InferredJsType>();
+interface ParsedJsClass {
+  name: string;
+  startLine: number;
+  endLine: number;
+  ctorParams: string;
+  members: RawSuggestionEntry[];
+}
+
+function parseJsClasses(code: string): ParsedJsClass[] {
   const lines = code.split('\n');
-  for (const line of lines) {
+  const classes: ParsedJsClass[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const classMatch = lines[i].match(
+      /^\s*(?:export\s+(?:default\s+)?)?class\s+([A-Za-z_$][\w$]*)\s*(?:extends\s+[A-Za-z_$][\w$.]*)?\s*\{/
+    );
+    if (!classMatch) continue;
+
+    const className = classMatch[1];
+    const seen = new Set<string>();
+    const members: RawSuggestionEntry[] = [];
+    let ctorParams = '';
+    let braceDepth = 0;
+    let endLine = lines.length - 1;
+
+    for (let j = i; j < lines.length; j++) {
+      const clean = lines[j].replace(/\/\/.*$/, '');
+      const depthBeforeLine = braceDepth;
+
+      for (const ch of clean) {
+        if (ch === '{') braceDepth++;
+        else if (ch === '}') braceDepth--;
+      }
+
+      if (j > i) {
+        // Class method at depth 1 inside the class body
+        if (depthBeforeLine === 1) {
+          const methodMatch = clean.match(
+            /^\s*(?:static\s+)?(?:async\s+)?([A-Za-z_$][\w$]*)\s*\(([^)]*)\)\s*\{/
+          );
+          if (methodMatch) {
+            const methodName = methodMatch[1];
+            const params = methodMatch[2].trim();
+            if (methodName === 'constructor') {
+              ctorParams = params;
+            } else if (
+              !/^(if|for|while|switch|catch|function)$/.test(methodName) &&
+              !seen.has(methodName)
+            ) {
+              seen.add(methodName);
+              members.push({
+                label: methodName,
+                kind: 'method',
+                hasArgs: params.length > 0,
+                zeroArgsCall: params.length === 0,
+                signature: `${methodName}(${params})`,
+                detail: `Method of ${className}`,
+              });
+            }
+          }
+
+          // Class field declaration (`hp = 100;`)
+          const fieldMatch = clean.match(
+            /^\s*(?:static\s+)?([A-Za-z_$][\w$]*)\s*=\s*(?!.*=>)/
+          );
+          if (fieldMatch && !seen.has(fieldMatch[1])) {
+            seen.add(fieldMatch[1]);
+            members.push({
+              label: fieldMatch[1],
+              kind: 'property',
+              detail: `Field of ${className}`,
+            });
+          }
+        }
+
+        // `this.prop = ...` anywhere inside class methods/constructor
+        const thisPropRegex = /\bthis\.([A-Za-z_$][\w$]*)\s*=/g;
+        let pm: RegExpExecArray | null;
+        while ((pm = thisPropRegex.exec(clean)) !== null) {
+          const propName = pm[1];
+          if (!seen.has(propName)) {
+            seen.add(propName);
+            members.push({
+              label: propName,
+              kind: 'property',
+              detail: `Property of ${className}`,
+            });
+          }
+        }
+      }
+
+      if (j > i && braceDepth <= 0) {
+        endLine = j;
+        break;
+      }
+    }
+
+    classes.push({
+      name: className,
+      startLine: i,
+      endLine,
+      ctorParams,
+      members,
+    });
+  }
+
+  return classes;
+}
+
+function parseJsObjectLiterals(code: string): Map<string, RawSuggestionEntry[]> {
+  const result = new Map<string, RawSuggestionEntry[]>();
+  const objRegex = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\{([\s\S]*?)\}/g;
+  let m: RegExpExecArray | null;
+
+  while ((m = objRegex.exec(code)) !== null) {
+    const varName = m[1];
+    const body = m[2];
+    const seen = new Set<string>();
+    const entries: RawSuggestionEntry[] = [];
+
+    // Match `key: value` or method shorthand `foo(a, b) {`
+    const propRegex = /(?:^|[,\n])\s*([A-Za-z_$][\w$]*)\s*(?::|\(([^)]*)\)\s*\{)/g;
+    let pm: RegExpExecArray | null;
+    while ((pm = propRegex.exec(body)) !== null) {
+      const key = pm[1];
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (pm[2] !== undefined) {
+        const params = pm[2].trim();
+        entries.push({
+          label: key,
+          kind: 'method',
+          hasArgs: params.length > 0,
+          zeroArgsCall: params.length === 0,
+          signature: `${key}(${params})`,
+          detail: `Method of ${varName}`,
+        });
+      } else {
+        entries.push({
+          label: key,
+          kind: 'property',
+          detail: `Property of ${varName}`,
+        });
+      }
+    }
+
+    if (entries.length > 0) {
+      result.set(varName, entries);
+    }
+  }
+
+  return result;
+}
+
+type InferredJsType =
+  | 'string'
+  | 'array'
+  | 'number'
+  | 'map'
+  | 'set'
+  | 'date'
+  | 'regexp'
+  | 'promise'
+  | 'response'
+  | 'url'
+  | 'urlsearchparams'
+  | 'error'
+  | 'element'
+  | 'canvas'
+  | 'canvas2d'
+  | 'event'
+  | `class:${string}`
+  | `object:${string}`;
+
+function inferJsExprType(
+  rhsRaw: string,
+  classNames: Set<string>,
+  knownVars?: Map<string, InferredJsType>
+): InferredJsType | null {
+  const rhs = rhsRaw.trim().replace(/;\s*$/, '');
+  if (!rhs) return null;
+
+  // Chained method return types (check suffix first!)
+  if (
+    /\.(trim|trimStart|trimEnd|toLowerCase|toUpperCase|replace|replaceAll|join|padStart|padEnd|repeat|toFixed|toLocaleString|toISOString|toDateString|toTimeString|toLocaleDateString|toLocaleTimeString|toString|substring)\s*\([^)]*\)\s*$/.test(
+      rhs
+    )
+  ) {
+    return 'string';
+  }
+  if (
+    /\.(split|map|filter|slice|concat|flat|flatMap|toSorted|toReversed|toSpliced|match)\s*\([^)]*\)\s*$/.test(
+      rhs
+    )
+  ) {
+    return 'array';
+  }
+  if (/\.getContext\s*\(\s*["']2d["']\s*\)\s*$/.test(rhs)) {
+    return 'canvas2d';
+  }
+  if (/\.(then|catch|finally|json|text|blob|arrayBuffer)\s*\([^)]*\)\s*$/.test(rhs)) {
+    return 'promise';
+  }
+  if (/\.searchParams\s*$/.test(rhs)) {
+    return 'urlsearchparams';
+  }
+
+  // Literals & constructors
+  if (/^(["'`]|String\s*\(|prompt\s*\(|JSON\.stringify\s*\(|crypto\.randomUUID\s*\()/.test(rhs)) {
+    return 'string';
+  }
+  if (/^(\[|Array\.(from|of)\s*\(|Object\.(keys|values|entries)\s*\(|document\.querySelectorAll\s*\()/.test(rhs)) {
+    return 'array';
+  }
+  if (
+    /^(Number\s*\(|parseInt\s*\(|parseFloat\s*\(|Math\.[A-Za-z]+\s*\(|Date\.now\s*\(|performance\.now\s*\()/.test(
+      rhs
+    ) ||
+    /^-?\d+(?:\.\d+)?$/.test(rhs)
+  ) {
+    return 'number';
+  }
+  if (/^new\s+Map\s*\(/.test(rhs)) return 'map';
+  if (/^new\s+Set\s*\(/.test(rhs)) return 'set';
+  if (/^new\s+Date\s*\(/.test(rhs)) return 'date';
+  if (/^new\s+RegExp\s*\(/.test(rhs) || /^\/[^/\n]+\/[gimsuy]*$/.test(rhs)) {
+    return 'regexp';
+  }
+  if (/^new\s+URL\s*\(/.test(rhs)) return 'url';
+  if (/^new\s+URLSearchParams\s*\(/.test(rhs)) return 'urlsearchparams';
+  if (/^new\s+Promise\s*\(/.test(rhs) || /^fetch\s*\(/.test(rhs)) {
+    return 'promise';
+  }
+  if (/^await\s+fetch\s*\(/.test(rhs)) return 'response';
+  if (/^new\s+(?:Type|Reference|Range|Syntax|URI)?Error\s*\(/.test(rhs)) {
+    return 'error';
+  }
+  if (
+    /document\.createElement\s*\(\s*["']canvas["']\s*\)/.test(rhs) ||
+    /document\.(querySelector|getElementById)\s*\(\s*["'][^"']*canvas[^"']*["']\s*\)/i.test(
+      rhs
+    )
+  ) {
+    return 'canvas';
+  }
+  if (
+    /document\.(querySelector|getElementById|createElement)\s*\(/.test(rhs) ||
+    /document\.(body|head|documentElement)\b/.test(rhs) ||
+    /\.closest\s*\(/.test(rhs)
+  ) {
+    return 'element';
+  }
+
+  // User-defined class instantiation: `new Hero(...)`
+  const newClassMatch = rhs.match(/^new\s+([A-Za-z_$][\w$]*)\s*\(/);
+  if (newClassMatch && classNames.has(newClassMatch[1])) {
+    return `class:${newClassMatch[1]}`;
+  }
+
+  // Aliasing an existing known variable
+  if (/^[A-Za-z_$][\w$]*$/.test(rhs) && knownVars?.has(rhs)) {
+    return knownVars.get(rhs) ?? null;
+  }
+
+  return null;
+}
+
+function inferJsVarTypes(
+  code: string,
+  classes: ParsedJsClass[],
+  objectProps: Map<string, RawSuggestionEntry[]>
+): Map<string, InferredJsType> {
+  const map = new Map<string, InferredJsType>();
+  const classNames = new Set(classes.map((c) => c.name));
+
+  // Register plain object literals first
+  for (const varName of objectProps.keys()) {
+    map.set(varName, `object:${varName}`);
+  }
+
+  // Event listener callback parameters -> `event`
+  const listenerRegex =
+    /\.addEventListener\s*\(\s*["'][^"']+["']\s*,\s*(?:async\s+)?(?:\(\s*([A-Za-z_$][\w$]*)\s*\)|([A-Za-z_$][\w$]*)\s*=>|function\s*\(\s*([A-Za-z_$][\w$]*))/g;
+  let lm: RegExpExecArray | null;
+  while ((lm = listenerRegex.exec(code)) !== null) {
+    const param = lm[1] || lm[2] || lm[3];
+    if (param) map.set(param, 'event');
+  }
+
+  // `catch (err)` -> `error`
+  const catchRegex = /\bcatch\s*\(\s*([A-Za-z_$][\w$]*)\s*\)/g;
+  let cm: RegExpExecArray | null;
+  while ((cm = catchRegex.exec(code)) !== null) {
+    map.set(cm[1], 'error');
+  }
+
+  const lines = code.split('\n');
+  for (const rawLine of lines) {
+    const line = rawLine.replace(/\/\/.*$/, '');
     const m = line.match(
       /^\s*(?:const|let|var)?\s*([A-Za-z_$][\w$]*)\s*=\s*(.+)$/
     );
     if (!m) continue;
     const [, name, rhsRaw] = m;
-    const rhs = rhsRaw.trim();
-    if (/^(["'`]|String\s*\()/.test(rhs)) {
-      map.set(name, 'string');
-    } else if (/^(\[|Array\.)/.test(rhs) || /\.split\s*\(/.test(rhs)) {
-      map.set(name, 'array');
-    } else if (
-      /document\.(querySelector|getElementById|createElement)\s*\(/.test(rhs) ||
-      /document\.body/.test(rhs)
-    ) {
-      map.set(name, 'element');
+    const inferred = inferJsExprType(rhsRaw, classNames, map);
+    if (inferred) {
+      map.set(name, inferred);
     }
   }
+
   return map;
+}
+
+function getMembersForJsType(
+  jsType: InferredJsType,
+  classes: ParsedJsClass[],
+  objectProps: Map<string, RawSuggestionEntry[]>
+): RawSuggestionEntry[] {
+  if (jsType.startsWith('class:')) {
+    const className = jsType.slice('class:'.length);
+    const found = classes.find((c) => c.name === className);
+    if (found && found.members.length > 0) return found.members;
+  }
+  if (jsType.startsWith('object:')) {
+    const varName = jsType.slice('object:'.length);
+    const props = objectProps.get(varName);
+    if (props && props.length > 0) return props;
+  }
+  switch (jsType) {
+    case 'string':
+      return JS_STRING_METHODS;
+    case 'array':
+      return JS_ARRAY_METHODS;
+    case 'number':
+      return JS_NUMBER_METHODS;
+    case 'map':
+      return JS_MAP_METHODS;
+    case 'set':
+      return JS_SET_METHODS;
+    case 'date':
+      return JS_DATE_METHODS;
+    case 'regexp':
+      return JS_REGEXP_METHODS;
+    case 'promise':
+      return JS_PROMISE_METHODS;
+    case 'response':
+      return JS_RESPONSE_METHODS;
+    case 'url':
+      return JS_URL_METHODS;
+    case 'urlsearchparams':
+      return JS_URLSEARCHPARAMS_METHODS;
+    case 'error':
+      return JS_ERROR_METHODS;
+    case 'element':
+      return JS_ELEMENT_METHODS;
+    case 'canvas':
+      return JS_CANVAS_ELEMENT_METHODS;
+    case 'canvas2d':
+      return JS_CANVAS2D_METHODS;
+    case 'event':
+      return JS_EVENT_METHODS;
+    default:
+      return [...JS_ARRAY_METHODS, ...JS_STRING_METHODS, ...JS_ELEMENT_METHODS];
+  }
+}
+
+function findEnclosingJsClass(
+  code: string,
+  cursorPos: number,
+  classes: ParsedJsClass[]
+): ParsedJsClass | null {
+  const lineIndex = code.slice(0, cursorPos).split('\n').length - 1;
+  for (let i = classes.length - 1; i >= 0; i--) {
+    const cls = classes[i];
+    if (lineIndex >= cls.startLine && lineIndex <= cls.endLine) {
+      return cls;
+    }
+  }
+  return null;
 }
 
 function extractLocalSymbols(
   code: string,
   language: EditorLanguage,
   pyImports?: PythonImportContext,
-  pyClasses?: ParsedPythonClass[]
+  pyClasses?: ParsedPythonClass[],
+  jsClasses?: ParsedJsClass[]
 ): RawSuggestionEntry[] {
   const seen = new Set<string>();
   const results: RawSuggestionEntry[] = [];
@@ -766,6 +989,30 @@ function extractLocalSymbols(
     if (!seen.has(entry.label)) {
       seen.add(entry.label);
       results.push(entry);
+    }
+  };
+
+  const pushParamList = (rawParams: string, ownerLabel: string) => {
+    if (!rawParams.trim()) return;
+    for (const rawParam of rawParams.split(',')) {
+      const clean = rawParam
+        .trim()
+        .replace(/^\.{3}/, '')
+        .replace(/^\*{1,2}/, '')
+        .split(/[:=]/)[0]
+        .trim();
+      if (
+        clean &&
+        clean !== 'self' &&
+        clean !== 'cls' &&
+        /^[A-Za-z_$][\w$]*$/.test(clean)
+      ) {
+        pushUnique({
+          label: clean,
+          kind: 'variable',
+          detail: `Parameter of ${ownerLabel}`,
+        });
+      }
     }
   };
 
@@ -789,7 +1036,6 @@ function extractLocalSymbols(
       const indent = m[1];
       const name = m[2];
       const params = m[3].trim();
-      // Only expose top-level functions (not class methods starting with self)
       if (indent.length === 0 || !params.startsWith('self')) {
         pushUnique({
           label: name,
@@ -800,29 +1046,7 @@ function extractLocalSymbols(
           detail: 'Local Python function',
         });
       }
-
-      // Add function parameters as local variables
-      if (params) {
-        for (const rawParam of params.split(',')) {
-          const paramName = rawParam
-            .trim()
-            .replace(/^\*{1,2}/, '')
-            .split(/[:=]/)[0]
-            .trim();
-          if (
-            paramName &&
-            paramName !== 'self' &&
-            paramName !== 'cls' &&
-            /^[A-Za-z_]\w*$/.test(paramName)
-          ) {
-            pushUnique({
-              label: paramName,
-              kind: 'variable',
-              detail: `Parameter of ${name}()`,
-            });
-          }
-        }
-      }
+      pushParamList(params, `${name}()`);
     }
 
     // 3. Imported symbols & aliases (`from math import sqrt`, `import pygame as pg`)
@@ -863,7 +1087,20 @@ function extractLocalSymbols(
       });
     }
   } else {
-    const fnRegex = /\bfunction\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/g;
+    // 1. User-defined ES6 classes
+    for (const cls of jsClasses ?? []) {
+      pushUnique({
+        label: cls.name,
+        kind: 'class',
+        hasArgs: cls.ctorParams.length > 0,
+        zeroArgsCall: cls.ctorParams.length === 0,
+        signature: `${cls.name}(${cls.ctorParams})`,
+        detail: 'Local JavaScript class',
+      });
+    }
+
+    // 2. Function declarations (+ their parameters!)
+    const fnRegex = /\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/g;
     let m: RegExpExecArray | null;
     while ((m = fnRegex.exec(code)) !== null) {
       const name = m[1];
@@ -876,14 +1113,80 @@ function extractLocalSymbols(
         signature: `${name}(${params})`,
         detail: 'Local JS function',
       });
+      pushParamList(params, `${name}()`);
     }
 
+    // 3. Arrow functions & function expressions (`const greet = (name, score) => ...`)
+    const arrowRegex =
+      /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:\(([^)]*)\)|([A-Za-z_$][\w$]*))\s*=>/g;
+    while ((m = arrowRegex.exec(code)) !== null) {
+      const name = m[1];
+      const params = (m[2] ?? m[3] ?? '').trim();
+      pushUnique({
+        label: name,
+        kind: 'function',
+        hasArgs: params.length > 0,
+        zeroArgsCall: params.length === 0,
+        signature: `${name}(${params})`,
+        detail: 'Local arrow function',
+      });
+      pushParamList(params, `${name}()`);
+    }
+
+    // 4. Local variables (`const`, `let`, `var`), destructuring, loops, catch
     const varRegex = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\b/g;
     while ((m = varRegex.exec(code)) !== null) {
       pushUnique({
         label: m[1],
         kind: 'variable',
         detail: 'Local variable',
+      });
+    }
+
+    const destructObjRegex = /\b(?:const|let|var)\s*\{([^}]+)\}\s*=/g;
+    while ((m = destructObjRegex.exec(code)) !== null) {
+      for (const part of m[1].split(',')) {
+        const clean = part
+          .trim()
+          .split(':')
+          .pop()
+          ?.split('=')[0]
+          .replace(/^\.{3}/, '')
+          .trim();
+        if (clean && /^[A-Za-z_$][\w$]*$/.test(clean)) {
+          pushUnique({
+            label: clean,
+            kind: 'variable',
+            detail: 'Destructured variable',
+          });
+        }
+      }
+    }
+
+    const destructArrRegex = /\b(?:const|let|var)\s*\[([^\]]+)\]\s*=/g;
+    while ((m = destructArrRegex.exec(code)) !== null) {
+      for (const part of m[1].split(',')) {
+        const clean = part
+          .trim()
+          .split('=')[0]
+          .replace(/^\.{3}/, '')
+          .trim();
+        if (clean && /^[A-Za-z_$][\w$]*$/.test(clean)) {
+          pushUnique({
+            label: clean,
+            kind: 'variable',
+            detail: 'Destructured variable',
+          });
+        }
+      }
+    }
+
+    const catchRegex = /\bcatch\s*\(\s*([A-Za-z_$][\w$]*)\s*\)/g;
+    while ((m = catchRegex.exec(code)) !== null) {
+      pushUnique({
+        label: m[1],
+        kind: 'variable',
+        detail: 'Caught Error variable',
       });
     }
   }
@@ -1014,7 +1317,8 @@ function resolveDotMembers(
   cursorPos: number,
   language: EditorLanguage,
   pyImports?: PythonImportContext,
-  pyClasses?: ParsedPythonClass[]
+  pyClasses?: ParsedPythonClass[],
+  jsClasses?: ParsedJsClass[]
 ): RawSuggestionEntry[] {
   const receiver = receiverExpr.trim();
 
@@ -1099,28 +1403,59 @@ function resolveDotMembers(
     ];
   }
 
-  // JavaScript
+  // =========================================================================
+  // JAVASCRIPT DOT-MEMBER RESOLUTION
+  // =========================================================================
+  const classes = jsClasses ?? parseJsClasses(code);
+  const classNames = new Set(classes.map((c) => c.name));
+  const objectProps = parseJsObjectLiterals(code);
+
+  // 1. `this.` inside a user-defined ES6 class
+  if (receiver === 'this') {
+    const enclosing = findEnclosingJsClass(code, cursorPos, classes);
+    if (enclosing && enclosing.members.length > 0) {
+      return enclosing.members;
+    }
+  }
+
+  // 2. Direct or nested global namespaces (`console`, `Math`, `navigator.clipboard`, `window.localStorage`)
   if (JS_MODULES[receiver]) {
     return JS_MODULES[receiver];
   }
+  const withoutWindow = receiver.replace(/^window\./, '');
+  if (withoutWindow !== receiver && JS_MODULES[withoutWindow]) {
+    return JS_MODULES[withoutWindow];
+  }
+
+  // 3. Special DOM/Web sub-properties
   if (receiver.endsWith('.classList') || receiver === 'classList') {
     return JS_CLASSLIST_METHODS;
   }
   if (receiver.endsWith('.style') || receiver === 'style') {
     return JS_STYLE_PROPS;
   }
-  if (/["'`]$/.test(receiver)) {
-    return JS_STRING_METHODS;
+  if (receiver.endsWith('.searchParams') || receiver === 'searchParams') {
+    return JS_URLSEARCHPARAMS_METHODS;
   }
-  if (/\]$/.test(receiver)) {
-    return JS_ARRAY_METHODS;
+  if (receiver.endsWith('.target') || receiver.endsWith('.currentTarget')) {
+    return JS_ELEMENT_METHODS;
   }
 
-  const varTypes = inferJsVarTypes(code);
-  const inferred = varTypes.get(receiver);
-  if (inferred === 'string') return JS_STRING_METHODS;
-  if (inferred === 'array') return JS_ARRAY_METHODS;
-  if (inferred === 'element') return JS_ELEMENT_METHODS;
+  // 4. Literal expressions
+  if (/["'`]$/.test(receiver)) return JS_STRING_METHODS;
+  if (/\]$/.test(receiver)) return JS_ARRAY_METHODS;
+
+  // 5. Variable & chained expression type inference
+  const varTypes = inferJsVarTypes(code, classes, objectProps);
+  const inferredVar = varTypes.get(receiver);
+  if (inferredVar) {
+    return getMembersForJsType(inferredVar, classes, objectProps);
+  }
+
+  const inferredExpr = inferJsExprType(receiver, classNames, varTypes);
+  if (inferredExpr) {
+    return getMembersForJsType(inferredExpr, classes, objectProps);
+  }
 
   return [...JS_ARRAY_METHODS, ...JS_STRING_METHODS, ...JS_ELEMENT_METHODS];
 }
@@ -1232,8 +1567,75 @@ export function getCodeSuggestions(
 
   const pyImports = language === 'python' ? parsePythonImports(code) : undefined;
   const pyClasses = language === 'python' ? parsePythonClasses(code) : undefined;
+  const jsClasses = language === 'javascript' ? parseJsClasses(code) : undefined;
 
-  // 1. Dot-member completion: e.g. `items.ap`, `pygame.draw.`, `"hi".strip().up`, `self.hp`
+  // 0d. JavaScript `throw new <Error>` or `new <Class>` completion
+  if (language === 'javascript') {
+    const throwNewMatch = linePrefix.match(/\bthrow\s+new\s+([A-Za-z_$][\w$]*)?$/);
+    if (throwNewMatch) {
+      const prefix = throwNewMatch[1] ?? '';
+      if (manualTrigger || prefix.length >= 1) {
+        const items = dedupeAndRank(JS_ERRORS, prefix, 24, manualTrigger);
+        if (items.length > 0) {
+          return {
+            items,
+            replaceStart: cursorPos - prefix.length,
+            replaceEnd: cursorPos,
+            trigger: 'identifier',
+          };
+        }
+      }
+    }
+
+    const newMatch = linePrefix.match(/\bnew\s+([A-Za-z_$][\w$]*)?$/);
+    if (newMatch) {
+      const prefix = newMatch[1] ?? '';
+      if (manualTrigger || prefix.length >= 1) {
+        const localClassEntries: RawSuggestionEntry[] = (jsClasses ?? []).map(
+          (cls) => ({
+            label: cls.name,
+            kind: 'class',
+            hasArgs: cls.ctorParams.length > 0,
+            zeroArgsCall: cls.ctorParams.length === 0,
+            signature: `${cls.name}(${cls.ctorParams})`,
+            detail: 'Local JavaScript class',
+          })
+        );
+        const dateAndPromise: RawSuggestionEntry[] = [
+          {
+            label: 'Date',
+            kind: 'class',
+            zeroArgsCall: true,
+            signature: 'Date(value?)',
+            detail: 'Create a Date instance',
+          },
+          {
+            label: 'Promise',
+            kind: 'class',
+            hasArgs: true,
+            signature: 'Promise((resolve, reject) => ...)',
+            detail: 'Create an asynchronous Promise',
+          },
+        ];
+        const items = dedupeAndRank(
+          [...localClassEntries, ...dateAndPromise, ...JS_CONSTRUCTORS, ...JS_ERRORS],
+          prefix,
+          24,
+          manualTrigger
+        );
+        if (items.length > 0) {
+          return {
+            items,
+            replaceStart: cursorPos - prefix.length,
+            replaceEnd: cursorPos,
+            trigger: 'identifier',
+          };
+        }
+      }
+    }
+  }
+
+  // 1. Dot-member completion: e.g. `items.ap`, `pygame.draw.`, `"hi".strip().up`, `self.hp`, `this.hp`
   const dotMatch = linePrefix.match(
     /((?:[A-Za-z_$][\w$]*(?:\([^()]*\))?(?:\.[A-Za-z_$][\w$]*(?:\([^()]*\))?)*|["'`][^"'`]*["'`]|\[[^\]]*\]|\{[^}]*\}|\([^()]*,[^()]*\)))\.([A-Za-z_$][\w$]*)?$/
   );
@@ -1247,7 +1649,8 @@ export function getCodeSuggestions(
       cursorPos,
       language,
       pyImports,
-      pyClasses
+      pyClasses,
+      jsClasses
     );
     const items = dedupeAndRank(candidates, memberPrefix, 24, manualTrigger);
     if (items.length === 0) return null;
@@ -1273,8 +1676,14 @@ export function getCodeSuggestions(
     return null;
   }
 
-  const builtins = language === 'python' ? PY_BUILTINS_ALL : JS_BUILTINS;
-  const locals = extractLocalSymbols(code, language, pyImports, pyClasses);
+  const builtins = language === 'python' ? PY_BUILTINS_ALL : JS_BUILTINS_ALL;
+  const locals = extractLocalSymbols(
+    code,
+    language,
+    pyImports,
+    pyClasses,
+    jsClasses
+  );
   const items = dedupeAndRank([...locals, ...builtins], word, 24, manualTrigger);
   if (items.length === 0) return null;
 

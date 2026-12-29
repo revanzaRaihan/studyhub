@@ -286,5 +286,125 @@ test('suggests short Python keywords like if, in, or, for from first letter with
   // JavaScript `i` also surfaces `if`
   const jsOneChar = getCodeSuggestions('i', 1, 'javascript');
   assert.ok(jsOneChar);
-  assert.ok(jsOneChar.items.some((i) => i.label === 'if'));
+  assert.equal(jsOneChar.items[0].label, 'if');
+});
+
+test('covers full JavaScript keywords, case-fixing, and built-in types (String, Array, Number, Map, Set, Date)', () => {
+  // Lowercase `math` / `json` / `localstorage` stay open to fix capitalization on Enter
+  const mathRes = getCodeSuggestions('math', 4, 'javascript');
+  assert.ok(mathRes);
+  assert.equal(mathRes.items[0].label, 'Math');
+
+  const jsonRes = getCodeSuggestions('json', 4, 'javascript');
+  assert.ok(jsonRes);
+  assert.equal(jsonRes.items[0].label, 'JSON');
+
+  const arrCode = 'const nums = [1, 2, 3];\nnums.toS';
+  const arrRes = getCodeSuggestions(arrCode, arrCode.length, 'javascript');
+  assert.ok(arrRes);
+  assert.ok(arrRes.items.some((i) => i.label === 'toSorted'));
+  assert.ok(arrRes.items.some((i) => i.label === 'toSpliced'));
+
+  const numCode = 'const price = 15000;\nprice.toLo';
+  const numRes = getCodeSuggestions(numCode, numCode.length, 'javascript');
+  assert.ok(numRes);
+  assert.equal(numRes.items[0].label, 'toLocaleString');
+
+  const mapCode = 'const scores = new Map();\nscores.s';
+  const mapRes = getCodeSuggestions(mapCode, mapCode.length, 'javascript');
+  assert.ok(mapRes);
+  const mapLabels = mapRes.items.map((i) => i.label);
+  assert.ok(mapLabels.includes('set'));
+  assert.ok(mapLabels.includes('size'));
+
+  const dateCode = 'const now = new Date();\nnow.toISO';
+  const dateRes = getCodeSuggestions(dateCode, dateCode.length, 'javascript');
+  assert.ok(dateRes);
+  assert.equal(dateRes.items[0].label, 'toISOString');
+});
+
+test('parses JS ES6 classes, object literals, arrow functions, parameters, and destructuring', () => {
+  const jsClassInside = [
+    'class Hero {',
+    '  constructor(name, hp) {',
+    '    this.name = name;',
+    '    this.hp = hp;',
+    '  }',
+    '  heal(amount) {',
+    '    this.',
+  ].join('\n');
+  const thisRes = getCodeSuggestions(jsClassInside, jsClassInside.length, 'javascript');
+  assert.ok(thisRes);
+  const thisLabels = thisRes.items.map((i) => i.label);
+  assert.ok(thisLabels.includes('name'));
+  assert.ok(thisLabels.includes('hp'));
+  assert.ok(thisLabels.includes('heal'));
+
+  const jsClassInst = [
+    'class Hero {',
+    '  constructor(name, hp) {',
+    '    this.name = name;',
+    '    this.hp = hp;',
+    '  }',
+    '  heal(amount) {',
+    '    this.hp += amount;',
+    '  }',
+    '}',
+    'const player = new Hero("Alex", 100);',
+    'player.',
+  ].join('\n');
+  const instRes = getCodeSuggestions(jsClassInst, jsClassInst.length, 'javascript');
+  assert.ok(instRes);
+  const instLabels = instRes.items.map((i) => i.label);
+  assert.ok(instLabels.includes('heal'));
+  assert.ok(instLabels.includes('name'));
+  assert.ok(instLabels.includes('hp'));
+
+  const objCode = 'const user = { name: "Alex", score: 95, greet() {} };\nuser.';
+  const objRes = getCodeSuggestions(objCode, objCode.length, 'javascript');
+  assert.ok(objRes);
+  const objLabels = objRes.items.map((i) => i.label);
+  assert.ok(objLabels.includes('name'));
+  assert.ok(objLabels.includes('score'));
+  assert.ok(objLabels.includes('greet'));
+
+  const paramCode = 'function hitungBelanja(harga, jumlah, isMember) {\n  const { diskon } = info;\n  har';
+  const paramRes = getCodeSuggestions(paramCode, paramCode.length, 'javascript');
+  assert.ok(paramRes);
+  assert.equal(paramRes.items[0].label, 'harga');
+
+  const arrowCode = 'const hitungTotal = (harga, qty) => harga * qty;\nhitungT';
+  const arrowRes = getCodeSuggestions(arrowCode, arrowCode.length, 'javascript');
+  assert.ok(arrowRes);
+  assert.equal(arrowRes.items[0].label, 'hitungTotal');
+  assert.equal(arrowRes.items[0].kind, 'function');
+});
+
+test('infers JS DOM Event, Canvas 2D, fetch Response, URL, chained calls, and throw new Errors', () => {
+  const evtCode = 'btn.addEventListener("click", (e) => {\n  e.pre';
+  const evtRes = getCodeSuggestions(evtCode, evtCode.length, 'javascript');
+  assert.ok(evtRes);
+  assert.equal(evtRes.items[0].label, 'preventDefault');
+
+  const canvasCode = 'const canvas = document.createElement("canvas");\nconst ctx = canvas.getContext("2d");\nctx.fillR';
+  const canvasRes = getCodeSuggestions(canvasCode, canvasCode.length, 'javascript');
+  assert.ok(canvasRes);
+  assert.equal(canvasRes.items[0].label, 'fillRect');
+
+  const fetchCode = 'const res = await fetch("/api/items");\nres.js';
+  const fetchRes = getCodeSuggestions(fetchCode, fetchCode.length, 'javascript');
+  assert.ok(fetchRes);
+  assert.equal(fetchRes.items[0].label, 'json');
+
+  const chainCode = 'const csv = "a,b,c";\ncsv.trim().split(",").fi';
+  const chainRes = getCodeSuggestions(chainCode, chainCode.length, 'javascript');
+  assert.ok(chainRes);
+  assert.ok(chainRes.items.some((i) => i.label === 'filter'));
+
+  const throwCode = 'throw new Type';
+  const throwRes = getCodeSuggestions(throwCode, throwCode.length, 'javascript');
+  assert.ok(throwRes);
+  assert.equal(throwRes.items[0].label, 'TypeError');
+  const appliedThrow = applyCodeSuggestion(throwCode, throwRes, throwRes.items[0]);
+  assert.equal(appliedThrow.value, 'throw new TypeError()');
 });
