@@ -1,12 +1,33 @@
-export type EditorLanguage = 'python' | 'javascript';
+import {
+  PY_BUILTINS_ALL,
+  PY_CLOCK_METHODS,
+  PY_COUNTER_METHODS,
+  PY_DATETIME_METHODS,
+  PY_DEQUE_METHODS,
+  PY_DICT_METHODS,
+  PY_EVENT_METHODS,
+  PY_EXCEPTIONS,
+  PY_FILE_METHODS,
+  PY_FLOAT_METHODS,
+  PY_FONT_METHODS,
+  PY_INT_METHODS,
+  PY_LIST_METHODS,
+  PY_MATCH_METHODS,
+  PY_MODULES,
+  PY_PATH_METHODS,
+  PY_RECT_METHODS,
+  PY_SET_METHODS,
+  PY_STRING_METHODS,
+  PY_SURFACE_METHODS,
+  PY_TIMEDELTA_METHODS,
+  PY_TOP_LEVEL_MODULES,
+  PY_TUPLE_METHODS,
+  type RawSuggestionEntry,
+  type SuggestionKind,
+} from './pythonCatalog';
 
-export type SuggestionKind =
-  | 'method'
-  | 'function'
-  | 'property'
-  | 'module'
-  | 'variable'
-  | 'keyword';
+export type { SuggestionKind };
+export type EditorLanguage = 'python' | 'javascript';
 
 export interface CodeSuggestion {
   label: string;
@@ -15,6 +36,7 @@ export interface CodeSuggestion {
   cursorOffset?: number;
   kind: SuggestionKind;
   signature?: string;
+  returnType?: string;
   detail: string;
 }
 
@@ -22,21 +44,10 @@ export interface SuggestionQueryResult {
   items: CodeSuggestion[];
   replaceStart: number;
   replaceEnd: number;
-  trigger: 'dot' | 'identifier' | 'manual';
+  trigger: 'dot' | 'identifier' | 'import' | 'manual';
 }
 
-interface RawEntry {
-  label: string;
-  kind: SuggestionKind;
-  /** True if calling this takes arguments (places caret inside `(|)`) */
-  hasArgs?: boolean;
-  /** True if zero-arg call (inserts `()` and places caret after `()|`) */
-  zeroArgsCall?: boolean;
-  signature?: string;
-  detail: string;
-}
-
-function toSuggestion(entry: RawEntry): CodeSuggestion {
+function toSuggestion(entry: RawSuggestionEntry): CodeSuggestion {
   if (entry.hasArgs) {
     return {
       label: entry.label,
@@ -44,6 +55,7 @@ function toSuggestion(entry: RawEntry): CodeSuggestion {
       cursorOffset: entry.label.length + 1,
       kind: entry.kind,
       signature: entry.signature ?? `${entry.label}(…)`,
+      returnType: entry.returnType,
       detail: entry.detail,
     };
   }
@@ -54,6 +66,7 @@ function toSuggestion(entry: RawEntry): CodeSuggestion {
       cursorOffset: entry.label.length + 2,
       kind: entry.kind,
       signature: entry.signature ?? `${entry.label}()`,
+      returnType: entry.returnType,
       detail: entry.detail,
     };
   }
@@ -63,202 +76,16 @@ function toSuggestion(entry: RawEntry): CodeSuggestion {
     cursorOffset: entry.label.length,
     kind: entry.kind,
     signature: entry.signature ?? entry.label,
+    returnType: entry.returnType,
     detail: entry.detail,
   };
 }
 
 // ============================================================================
-// PYTHON & PYGAME CATALOGS
-// ============================================================================
-
-const PY_STRING_METHODS: RawEntry[] = [
-  { label: 'strip', kind: 'method', zeroArgsCall: true, signature: 'strip([chars])', detail: 'Remove leading & trailing whitespace' },
-  { label: 'split', kind: 'method', hasArgs: true, signature: 'split(sep=None)', detail: 'Split string into a list of parts' },
-  { label: 'lower', kind: 'method', zeroArgsCall: true, signature: 'lower()', detail: 'Return lowercase copy of string' },
-  { label: 'upper', kind: 'method', zeroArgsCall: true, signature: 'upper()', detail: 'Return uppercase copy of string' },
-  { label: 'title', kind: 'method', zeroArgsCall: true, signature: 'title()', detail: 'Capitalize the first letter of each word' },
-  { label: 'capitalize', kind: 'method', zeroArgsCall: true, signature: 'capitalize()', detail: 'Capitalize only the first character' },
-  { label: 'replace', kind: 'method', hasArgs: true, signature: 'replace(old, new)', detail: 'Replace occurrences of a substring' },
-  { label: 'join', kind: 'method', hasArgs: true, signature: 'join(iterable)', detail: 'Join iterable items using this string' },
-  { label: 'startswith', kind: 'method', hasArgs: true, signature: 'startswith(prefix)', detail: 'Check if string starts with prefix' },
-  { label: 'endswith', kind: 'method', hasArgs: true, signature: 'endswith(suffix)', detail: 'Check if string ends with suffix' },
-  { label: 'find', kind: 'method', hasArgs: true, signature: 'find(sub)', detail: 'Return lowest index of substring, or -1' },
-  { label: 'count', kind: 'method', hasArgs: true, signature: 'count(sub)', detail: 'Count non-overlapping occurrences' },
-  { label: 'isdigit', kind: 'method', zeroArgsCall: true, signature: 'isdigit()', detail: 'True if all characters are digits' },
-  { label: 'isalpha', kind: 'method', zeroArgsCall: true, signature: 'isalpha()', detail: 'True if all characters are letters' },
-  { label: 'format', kind: 'method', hasArgs: true, signature: 'format(*args)', detail: 'Format placeholders inside string' },
-  { label: 'lstrip', kind: 'method', zeroArgsCall: true, signature: 'lstrip()', detail: 'Remove leading whitespace' },
-  { label: 'rstrip', kind: 'method', zeroArgsCall: true, signature: 'rstrip()', detail: 'Remove trailing whitespace' },
-];
-
-const PY_LIST_METHODS: RawEntry[] = [
-  { label: 'append', kind: 'method', hasArgs: true, signature: 'append(item)', detail: 'Add an item to the end of the list' },
-  { label: 'extend', kind: 'method', hasArgs: true, signature: 'extend(iterable)', detail: 'Append all elements from iterable' },
-  { label: 'insert', kind: 'method', hasArgs: true, signature: 'insert(index, item)', detail: 'Insert item before given index' },
-  { label: 'pop', kind: 'method', zeroArgsCall: true, signature: 'pop([index])', detail: 'Remove and return item at index (default last)' },
-  { label: 'remove', kind: 'method', hasArgs: true, signature: 'remove(value)', detail: 'Remove first occurrence of value' },
-  { label: 'sort', kind: 'method', zeroArgsCall: true, signature: 'sort(reverse=False)', detail: 'Sort the list in place' },
-  { label: 'reverse', kind: 'method', zeroArgsCall: true, signature: 'reverse()', detail: 'Reverse the list in place' },
-  { label: 'index', kind: 'method', hasArgs: true, signature: 'index(value)', detail: 'Return index of first matching value' },
-  { label: 'count', kind: 'method', hasArgs: true, signature: 'count(value)', detail: 'Count occurrences of value in list' },
-  { label: 'copy', kind: 'method', zeroArgsCall: true, signature: 'copy()', detail: 'Return a shallow copy of the list' },
-  { label: 'clear', kind: 'method', zeroArgsCall: true, signature: 'clear()', detail: 'Remove all items from the list' },
-];
-
-const PY_DICT_METHODS: RawEntry[] = [
-  { label: 'get', kind: 'method', hasArgs: true, signature: 'get(key, default=None)', detail: 'Return value for key or default if missing' },
-  { label: 'keys', kind: 'method', zeroArgsCall: true, signature: 'keys()', detail: 'Return a view of dictionary keys' },
-  { label: 'values', kind: 'method', zeroArgsCall: true, signature: 'values()', detail: 'Return a view of dictionary values' },
-  { label: 'items', kind: 'method', zeroArgsCall: true, signature: 'items()', detail: 'Return a view of (key, value) pairs' },
-  { label: 'update', kind: 'method', hasArgs: true, signature: 'update(other)', detail: 'Merge key-value pairs into dictionary' },
-  { label: 'pop', kind: 'method', hasArgs: true, signature: 'pop(key[, default])', detail: 'Remove key and return its value' },
-  { label: 'setdefault', kind: 'method', hasArgs: true, signature: 'setdefault(key, default)', detail: 'Get key or insert default if absent' },
-  { label: 'clear', kind: 'method', zeroArgsCall: true, signature: 'clear()', detail: 'Remove all items from dictionary' },
-];
-
-const PY_MODULES: Record<string, RawEntry[]> = {
-  math: [
-    { label: 'sqrt', kind: 'function', hasArgs: true, signature: 'sqrt(x)', detail: 'Square root of x' },
-    { label: 'floor', kind: 'function', hasArgs: true, signature: 'floor(x)', detail: 'Largest integer <= x' },
-    { label: 'ceil', kind: 'function', hasArgs: true, signature: 'ceil(x)', detail: 'Smallest integer >= x' },
-    { label: 'pow', kind: 'function', hasArgs: true, signature: 'pow(x, y)', detail: 'Raise x to the power y' },
-    { label: 'pi', kind: 'property', detail: 'Mathematical constant π (3.14159...)' },
-    { label: 'sin', kind: 'function', hasArgs: true, signature: 'sin(x)', detail: 'Sine of x radians' },
-    { label: 'cos', kind: 'function', hasArgs: true, signature: 'cos(x)', detail: 'Cosine of x radians' },
-    { label: 'fabs', kind: 'function', hasArgs: true, signature: 'fabs(x)', detail: 'Absolute floating-point value' },
-  ],
-  random: [
-    { label: 'randint', kind: 'function', hasArgs: true, signature: 'randint(a, b)', detail: 'Random integer N with a <= N <= b' },
-    { label: 'choice', kind: 'function', hasArgs: true, signature: 'choice(seq)', detail: 'Pick a random element from sequence' },
-    { label: 'random', kind: 'function', zeroArgsCall: true, signature: 'random()', detail: 'Random float in [0.0, 1.0)' },
-    { label: 'shuffle', kind: 'function', hasArgs: true, signature: 'shuffle(seq)', detail: 'Shuffle list elements in place' },
-    { label: 'randrange', kind: 'function', hasArgs: true, signature: 'randrange(start, stop)', detail: 'Random element from range' },
-    { label: 'uniform', kind: 'function', hasArgs: true, signature: 'uniform(a, b)', detail: 'Random float between a and b' },
-  ],
-  pygame: [
-    { label: 'init', kind: 'function', zeroArgsCall: true, signature: 'init()', detail: 'Initialize all pygame modules' },
-    { label: 'quit', kind: 'function', zeroArgsCall: true, signature: 'quit()', detail: 'Uninitialize pygame modules' },
-    { label: 'display', kind: 'module', detail: 'Window & screen surface controls' },
-    { label: 'draw', kind: 'module', detail: 'Draw shapes (rect, circle, line, polygon)' },
-    { label: 'event', kind: 'module', detail: 'Handle user input and window events' },
-    { label: 'key', kind: 'module', detail: 'Read keyboard state' },
-    { label: 'time', kind: 'module', detail: 'Frame rate Clock and timers' },
-    { label: 'font', kind: 'module', detail: 'Load and render text fonts' },
-    { label: 'Rect', kind: 'function', hasArgs: true, signature: 'Rect(x, y, w, h)', detail: 'Create a rectangle object for hitboxes' },
-    { label: 'QUIT', kind: 'property', detail: 'Window close event constant' },
-    { label: 'KEYDOWN', kind: 'property', detail: 'Key pressed event constant' },
-    { label: 'K_LEFT', kind: 'property', detail: 'Left arrow key code' },
-    { label: 'K_RIGHT', kind: 'property', detail: 'Right arrow key code' },
-    { label: 'K_UP', kind: 'property', detail: 'Up arrow key code' },
-    { label: 'K_DOWN', kind: 'property', detail: 'Down arrow key code' },
-    { label: 'K_SPACE', kind: 'property', detail: 'Spacebar key code' },
-  ],
-  'pygame.display': [
-    { label: 'set_mode', kind: 'function', hasArgs: true, signature: 'set_mode((w, h))', detail: 'Initialize the game window surface' },
-    { label: 'set_caption', kind: 'function', hasArgs: true, signature: 'set_caption(title)', detail: 'Set the window title' },
-    { label: 'flip', kind: 'function', zeroArgsCall: true, signature: 'flip()', detail: 'Update the full display surface' },
-    { label: 'update', kind: 'function', zeroArgsCall: true, signature: 'update()', detail: 'Refresh display screen' },
-  ],
-  'pygame.draw': [
-    { label: 'rect', kind: 'function', hasArgs: true, signature: 'rect(surface, color, rect)', detail: 'Draw a rectangle on surface' },
-    { label: 'circle', kind: 'function', hasArgs: true, signature: 'circle(surface, color, center, r)', detail: 'Draw a circle on surface' },
-    { label: 'line', kind: 'function', hasArgs: true, signature: 'line(surface, color, start, end)', detail: 'Draw a straight line segment' },
-    { label: 'polygon', kind: 'function', hasArgs: true, signature: 'polygon(surface, color, points)', detail: 'Draw a closed polygon' },
-    { label: 'ellipse', kind: 'function', hasArgs: true, signature: 'ellipse(surface, color, rect)', detail: 'Draw an ellipse inside rect' },
-  ],
-  'pygame.event': [
-    { label: 'get', kind: 'function', zeroArgsCall: true, signature: 'get()', detail: 'Get all pending events from queue' },
-    { label: 'poll', kind: 'function', zeroArgsCall: true, signature: 'poll()', detail: 'Get a single event from queue' },
-  ],
-  'pygame.key': [
-    { label: 'get_pressed', kind: 'function', zeroArgsCall: true, signature: 'get_pressed()', detail: 'Get state of all keyboard buttons' },
-  ],
-  'pygame.time': [
-    { label: 'Clock', kind: 'function', zeroArgsCall: true, signature: 'Clock()', detail: 'Create an object to track FPS' },
-    { label: 'delay', kind: 'function', hasArgs: true, signature: 'delay(ms)', detail: 'Pause program for milliseconds' },
-    { label: 'get_ticks', kind: 'function', zeroArgsCall: true, signature: 'get_ticks()', detail: 'Milliseconds since pygame.init()' },
-  ],
-  'pygame.font': [
-    { label: 'SysFont', kind: 'function', hasArgs: true, signature: 'SysFont(name, size)', detail: 'Create a Font from system fonts' },
-    { label: 'Font', kind: 'function', hasArgs: true, signature: 'Font(file, size)', detail: 'Create a Font object' },
-  ],
-};
-
-const PY_SURFACE_METHODS: RawEntry[] = [
-  { label: 'fill', kind: 'method', hasArgs: true, signature: 'fill((r, g, b))', detail: 'Fill surface with a solid RGB color' },
-  { label: 'blit', kind: 'method', hasArgs: true, signature: 'blit(source, dest)', detail: 'Draw one surface onto another' },
-  { label: 'get_width', kind: 'method', zeroArgsCall: true, signature: 'get_width()', detail: 'Return width of surface in pixels' },
-  { label: 'get_height', kind: 'method', zeroArgsCall: true, signature: 'get_height()', detail: 'Return height of surface in pixels' },
-  { label: 'get_rect', kind: 'method', zeroArgsCall: true, signature: 'get_rect()', detail: 'Get bounding Rect of surface' },
-];
-
-const PY_RECT_METHODS: RawEntry[] = [
-  { label: 'colliderect', kind: 'method', hasArgs: true, signature: 'colliderect(other)', detail: 'Test if two rectangles overlap' },
-  { label: 'collidepoint', kind: 'method', hasArgs: true, signature: 'collidepoint(x, y)', detail: 'Test if a point is inside rectangle' },
-  { label: 'move', kind: 'method', hasArgs: true, signature: 'move(dx, dy)', detail: 'Return new Rect moved by offset' },
-  { label: 'move_ip', kind: 'method', hasArgs: true, signature: 'move_ip(dx, dy)', detail: 'Move Rect in place by offset' },
-  { label: 'x', kind: 'property', detail: 'Left x coordinate' },
-  { label: 'y', kind: 'property', detail: 'Top y coordinate' },
-  { label: 'width', kind: 'property', detail: 'Rectangle width' },
-  { label: 'height', kind: 'property', detail: 'Rectangle height' },
-  { label: 'center', kind: 'property', detail: 'Center (x, y) tuple' },
-  { label: 'top', kind: 'property', detail: 'Top edge y coordinate' },
-  { label: 'bottom', kind: 'property', detail: 'Bottom edge y coordinate' },
-  { label: 'left', kind: 'property', detail: 'Left edge x coordinate' },
-  { label: 'right', kind: 'property', detail: 'Right edge x coordinate' },
-];
-
-const PY_CLOCK_METHODS: RawEntry[] = [
-  { label: 'tick', kind: 'method', hasArgs: true, signature: 'tick(fps)', detail: 'Cap loop frame rate (e.g. 60 FPS)' },
-  { label: 'get_fps', kind: 'method', zeroArgsCall: true, signature: 'get_fps()', detail: 'Compute current frames per second' },
-];
-
-const PY_BUILTINS: RawEntry[] = [
-  { label: 'print', kind: 'function', hasArgs: true, signature: 'print(*values)', detail: 'Print text or values to output' },
-  { label: 'input', kind: 'function', hasArgs: true, signature: 'input(prompt)', detail: 'Read a line of text from user' },
-  { label: 'int', kind: 'function', hasArgs: true, signature: 'int(x)', detail: 'Convert value to an integer' },
-  { label: 'float', kind: 'function', hasArgs: true, signature: 'float(x)', detail: 'Convert value to a decimal float' },
-  { label: 'str', kind: 'function', hasArgs: true, signature: 'str(x)', detail: 'Convert value to a string' },
-  { label: 'bool', kind: 'function', hasArgs: true, signature: 'bool(x)', detail: 'Convert value to True or False' },
-  { label: 'len', kind: 'function', hasArgs: true, signature: 'len(obj)', detail: 'Return number of items in object' },
-  { label: 'range', kind: 'function', hasArgs: true, signature: 'range(start, stop)', detail: 'Generate sequence of integers' },
-  { label: 'sum', kind: 'function', hasArgs: true, signature: 'sum(iterable)', detail: 'Sum all numbers in an iterable' },
-  { label: 'min', kind: 'function', hasArgs: true, signature: 'min(iterable)', detail: 'Return smallest item' },
-  { label: 'max', kind: 'function', hasArgs: true, signature: 'max(iterable)', detail: 'Return largest item' },
-  { label: 'abs', kind: 'function', hasArgs: true, signature: 'abs(x)', detail: 'Return absolute value of number' },
-  { label: 'round', kind: 'function', hasArgs: true, signature: 'round(num, ndigits)', detail: 'Round number to given decimals' },
-  { label: 'sorted', kind: 'function', hasArgs: true, signature: 'sorted(iterable)', detail: 'Return a new sorted list' },
-  { label: 'enumerate', kind: 'function', hasArgs: true, signature: 'enumerate(iterable)', detail: 'Iterate with (index, item) pairs' },
-  { label: 'zip', kind: 'function', hasArgs: true, signature: 'zip(*iterables)', detail: 'Pair elements from multiple iterables' },
-  { label: 'list', kind: 'function', hasArgs: true, signature: 'list(iterable)', detail: 'Create a list' },
-  { label: 'dict', kind: 'function', hasArgs: true, signature: 'dict(**kwargs)', detail: 'Create a dictionary' },
-  { label: 'set', kind: 'function', hasArgs: true, signature: 'set(iterable)', detail: 'Create a set of unique items' },
-  { label: 'type', kind: 'function', hasArgs: true, signature: 'type(obj)', detail: 'Return the type of an object' },
-  { label: 'pygame', kind: 'module', detail: 'Pygame 2D game library' },
-  { label: 'math', kind: 'module', detail: 'Standard math functions & constants' },
-  { label: 'random', kind: 'module', detail: 'Pseudo-random number generator' },
-  { label: 'def', kind: 'keyword', detail: 'Define a function' },
-  { label: 'return', kind: 'keyword', detail: 'Return a value from a function' },
-  { label: 'if', kind: 'keyword', detail: 'Conditional branch' },
-  { label: 'elif', kind: 'keyword', detail: 'Else-if conditional branch' },
-  { label: 'else', kind: 'keyword', detail: 'Fallback branch' },
-  { label: 'for', kind: 'keyword', detail: 'Loop over a sequence' },
-  { label: 'while', kind: 'keyword', detail: 'Repeat while condition is True' },
-  { label: 'import', kind: 'keyword', detail: 'Import a module' },
-  { label: 'from', kind: 'keyword', detail: 'Import specific names from module' },
-  { label: 'class', kind: 'keyword', detail: 'Define a new class' },
-  { label: 'True', kind: 'keyword', detail: 'Boolean true constant' },
-  { label: 'False', kind: 'keyword', detail: 'Boolean false constant' },
-  { label: 'None', kind: 'keyword', detail: 'Null / empty value constant' },
-  { label: 'break', kind: 'keyword', detail: 'Exit the nearest enclosing loop' },
-  { label: 'continue', kind: 'keyword', detail: 'Skip to next loop iteration' },
-];
-
-// ============================================================================
 // JAVASCRIPT & DOM CATALOGS
 // ============================================================================
 
-const JS_STRING_METHODS: RawEntry[] = [
+const JS_STRING_METHODS: RawSuggestionEntry[] = [
   { label: 'length', kind: 'property', detail: 'Number of characters in string' },
   { label: 'trim', kind: 'method', zeroArgsCall: true, signature: 'trim()', detail: 'Remove leading & trailing whitespace' },
   { label: 'split', kind: 'method', hasArgs: true, signature: 'split(separator)', detail: 'Split string into an array' },
@@ -274,7 +101,7 @@ const JS_STRING_METHODS: RawEntry[] = [
   { label: 'padStart', kind: 'method', hasArgs: true, signature: 'padStart(len, pad)', detail: 'Pad start of string to target length' },
 ];
 
-const JS_ARRAY_METHODS: RawEntry[] = [
+const JS_ARRAY_METHODS: RawSuggestionEntry[] = [
   { label: 'length', kind: 'property', detail: 'Number of elements in array' },
   { label: 'push', kind: 'method', hasArgs: true, signature: 'push(item)', detail: 'Append element(s) to end of array' },
   { label: 'pop', kind: 'method', zeroArgsCall: true, signature: 'pop()', detail: 'Remove and return last element' },
@@ -295,7 +122,7 @@ const JS_ARRAY_METHODS: RawEntry[] = [
   { label: 'every', kind: 'method', hasArgs: true, signature: 'every(fn)', detail: 'True if all items pass test' },
 ];
 
-const JS_ELEMENT_METHODS: RawEntry[] = [
+const JS_ELEMENT_METHODS: RawSuggestionEntry[] = [
   { label: 'addEventListener', kind: 'method', hasArgs: true, signature: 'addEventListener(type, fn)', detail: 'Attach an event handler to element' },
   { label: 'textContent', kind: 'property', detail: 'Get or set plain text inside element' },
   { label: 'innerHTML', kind: 'property', detail: 'Get or set HTML markup inside element' },
@@ -310,7 +137,7 @@ const JS_ELEMENT_METHODS: RawEntry[] = [
   { label: 'disabled', kind: 'property', detail: 'Disable or enable button/input control' },
 ];
 
-const JS_MODULES: Record<string, RawEntry[]> = {
+const JS_MODULES: Record<string, RawSuggestionEntry[]> = {
   console: [
     { label: 'log', kind: 'method', hasArgs: true, signature: 'log(...data)', detail: 'Print message or value to output console' },
     { label: 'warn', kind: 'method', hasArgs: true, signature: 'warn(...data)', detail: 'Print a warning message to console' },
@@ -328,7 +155,7 @@ const JS_MODULES: Record<string, RawEntry[]> = {
     { label: 'abs', kind: 'method', hasArgs: true, signature: 'abs(x)', detail: 'Absolute value of x' },
     { label: 'sqrt', kind: 'method', hasArgs: true, signature: 'sqrt(x)', detail: 'Square root of x' },
     { label: 'pow', kind: 'method', hasArgs: true, signature: 'pow(base, exp)', detail: 'Raise base to exponent' },
-    { label: 'PI', kind: 'property', detail: 'Mathematical constant π (3.14159...)' },
+    { label: 'PI', kind: 'constant', detail: 'Mathematical constant π (3.14159...)' },
   ],
   document: [
     { label: 'querySelector', kind: 'method', hasArgs: true, signature: 'querySelector(selector)', detail: 'Select first element matching CSS selector' },
@@ -366,14 +193,14 @@ const JS_MODULES: Record<string, RawEntry[]> = {
   ],
 };
 
-const JS_CLASSLIST_METHODS: RawEntry[] = [
+const JS_CLASSLIST_METHODS: RawSuggestionEntry[] = [
   { label: 'add', kind: 'method', hasArgs: true, signature: 'add(className)', detail: 'Add a CSS class' },
   { label: 'remove', kind: 'method', hasArgs: true, signature: 'remove(className)', detail: 'Remove a CSS class' },
   { label: 'toggle', kind: 'method', hasArgs: true, signature: 'toggle(className)', detail: 'Toggle a CSS class on/off' },
   { label: 'contains', kind: 'method', hasArgs: true, signature: 'contains(className)', detail: 'Check if element has class' },
 ];
 
-const JS_STYLE_PROPS: RawEntry[] = [
+const JS_STYLE_PROPS: RawSuggestionEntry[] = [
   { label: 'color', kind: 'property', detail: 'CSS text color' },
   { label: 'backgroundColor', kind: 'property', detail: 'CSS background color' },
   { label: 'display', kind: 'property', detail: 'CSS display mode (flex, block, none)' },
@@ -386,7 +213,7 @@ const JS_STYLE_PROPS: RawEntry[] = [
   { label: 'transform', kind: 'property', detail: 'CSS 2D/3D transform' },
 ];
 
-const JS_BUILTINS: RawEntry[] = [
+const JS_BUILTINS: RawSuggestionEntry[] = [
   { label: 'console', kind: 'module', detail: 'Console logging object' },
   { label: 'document', kind: 'module', detail: 'DOM document root' },
   { label: 'Math', kind: 'module', detail: 'Math functions and constants' },
@@ -418,7 +245,7 @@ const JS_BUILTINS: RawEntry[] = [
 ];
 
 // ============================================================================
-// LIGHTWEIGHT STATIC CONTEXT ANALYSIS (NO AI)
+// PYTHON STATIC ANALYSIS: IMPORTS, CLASSES, TYPES, LOCALS (NO AI)
 // ============================================================================
 
 /** Detect whether the caret sits inside a single-line comment or string literal */
@@ -462,42 +289,453 @@ function isInsideStringOrComment(
   return quote !== null;
 }
 
-type InferredPyType = 'string' | 'list' | 'dict' | 'surface' | 'rect' | 'clock';
-type InferredJsType = 'string' | 'array' | 'element';
+interface PythonImportContext {
+  /** Maps alias or local module name -> canonical module path (e.g. pg -> pygame) */
+  moduleAliases: Map<string, string>;
+  /** Direct imported symbols from `from X import a, b as c` */
+  importedSymbols: RawSuggestionEntry[];
+  /** Imported symbols that themselves act as module-like namespaces (e.g. `from datetime import datetime`) */
+  importedModuleRefs: Map<string, string>;
+}
 
-function inferPythonVarTypes(code: string): Map<string, InferredPyType> {
-  const map = new Map<string, InferredPyType>();
+function parsePythonImports(code: string): PythonImportContext {
+  const moduleAliases = new Map<string, string>();
+  const importedSymbols: RawSuggestionEntry[] = [];
+  const importedModuleRefs = new Map<string, string>();
   const lines = code.split('\n');
-  for (const line of lines) {
-    const m = line.match(/^\s*([A-Za-z_]\w*)\s*=\s*(.+)$/);
-    if (!m) continue;
-    const [, name, rhsRaw] = m;
-    const rhs = rhsRaw.trim();
-    if (
-      /^([fFrRbBuU]?["']|input\s*\(|str\s*\()/.test(rhs) ||
-      /\.(strip|lower|upper|title|replace|join)\s*\(/.test(rhs)
-    ) {
-      map.set(name, 'string');
-    } else if (/^(\[|list\s*\()/.test(rhs) || /\.split\s*\(/.test(rhs)) {
-      map.set(name, 'list');
-    } else if (/^(\{|dict\s*\()/.test(rhs)) {
-      map.set(name, 'dict');
-    } else if (/pygame\.display\.set_mode\s*\(/.test(rhs)) {
-      map.set(name, 'surface');
-    } else if (/pygame\.Rect\s*\(/.test(rhs) || /\.get_rect\s*\(/.test(rhs)) {
-      map.set(name, 'rect');
-    } else if (/pygame\.time\.Clock\s*\(/.test(rhs)) {
-      map.set(name, 'clock');
+
+  for (const rawLine of lines) {
+    const line = rawLine.replace(/#.*$/, '').trim();
+    if (!line) continue;
+
+    // `import pygame as pg, math`
+    const impMatch = line.match(/^import\s+(.+)$/);
+    if (impMatch) {
+      const specs = impMatch[1].split(',');
+      for (const spec of specs) {
+        const part = spec.trim();
+        const aliasMatch = part.match(
+          /^([A-Za-z_][\w.]*)\s+as\s+([A-Za-z_]\w*)$/
+        );
+        if (aliasMatch) {
+          const [, modName, alias] = aliasMatch;
+          moduleAliases.set(alias, modName);
+          importedSymbols.push({
+            label: alias,
+            kind: 'module',
+            detail: `Imported alias for ${modName}`,
+          });
+        } else if (/^[A-Za-z_][\w.]*$/.test(part)) {
+          moduleAliases.set(part, part);
+        }
+      }
+      continue;
+    }
+
+    // `from math import sqrt, pi as PI` or `from pygame import draw as d`
+    const fromMatch = line.match(/^from\s+([A-Za-z_][\w.]*)\s+import\s+(.+)$/);
+    if (fromMatch) {
+      const modName = fromMatch[1];
+      const modCatalog = PY_MODULES[modName] ?? [];
+      const specs = fromMatch[2].replace(/[()]/g, '').split(',');
+
+      for (const spec of specs) {
+        const part = spec.trim();
+        if (!part || part === '*') {
+          if (part === '*') {
+            importedSymbols.push(...modCatalog);
+          }
+          continue;
+        }
+        const aliasMatch = part.match(/^([A-Za-z_]\w*)\s+as\s+([A-Za-z_]\w*)$/);
+        const origName = aliasMatch ? aliasMatch[1] : part;
+        const localName = aliasMatch ? aliasMatch[2] : part;
+        if (!/^[A-Za-z_]\w*$/.test(localName)) continue;
+
+        const fullModPath = `${modName}.${origName}`;
+        if (PY_MODULES[fullModPath]) {
+          importedModuleRefs.set(localName, fullModPath);
+        }
+
+        const found = modCatalog.find((e) => e.label === origName);
+        if (found) {
+          importedSymbols.push({
+            ...found,
+            label: localName,
+            signature:
+              localName !== origName && found.signature
+                ? found.signature.replace(origName, localName)
+                : found.signature,
+            detail:
+              localName !== origName
+                ? `${found.detail} (from ${modName}.${origName})`
+                : found.detail,
+          });
+        } else {
+          importedSymbols.push({
+            label: localName,
+            kind: 'variable',
+            detail: `Imported from ${modName}`,
+          });
+        }
+      }
     }
   }
+
+  return { moduleAliases, importedSymbols, importedModuleRefs };
+}
+
+interface ParsedPythonClass {
+  name: string;
+  startLine: number;
+  endLine: number;
+  initParams: string;
+  members: RawSuggestionEntry[];
+}
+
+function parsePythonClasses(code: string): ParsedPythonClass[] {
+  const lines = code.split('\n');
+  const classes: ParsedPythonClass[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const classMatch = line.match(/^(\s*)class\s+([A-Za-z_]\w*)\s*(?:\([^)]*\))?\s*:/);
+    if (!classMatch) continue;
+
+    const baseIndent = classMatch[1].length;
+    const className = classMatch[2];
+    const seen = new Set<string>();
+    const members: RawSuggestionEntry[] = [];
+    let initParams = '';
+    let endLine = lines.length - 1;
+
+    for (let j = i + 1; j < lines.length; j++) {
+      const sub = lines[j];
+      if (sub.trim() === '' || sub.trim().startsWith('#')) continue;
+      const indent = sub.length - sub.trimStart().length;
+      if (indent <= baseIndent) {
+        endLine = j - 1;
+        break;
+      }
+
+      // Methods defined on the class
+      const defMatch = sub.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/);
+      if (defMatch) {
+        const methodName = defMatch[1];
+        const rawParams = defMatch[2].trim();
+        const withoutSelf = rawParams
+          .replace(/^self\s*,?\s*/, '')
+          .replace(/^cls\s*,?\s*/, '')
+          .trim();
+
+        if (methodName === '__init__') {
+          initParams = withoutSelf;
+        } else if (!seen.has(methodName)) {
+          seen.add(methodName);
+          members.push({
+            label: methodName,
+            kind: 'method',
+            hasArgs: withoutSelf.length > 0,
+            zeroArgsCall: withoutSelf.length === 0,
+            signature: `${methodName}(${withoutSelf})`,
+            detail: `Method of ${className}`,
+          });
+        }
+      }
+
+      // Attributes assigned to `self.attr = ...`
+      const attrMatch = sub.match(/\bself\.([A-Za-z_]\w*)\s*(?::[^=]+)?=/);
+      if (attrMatch) {
+        const attrName = attrMatch[1];
+        if (!seen.has(attrName)) {
+          seen.add(attrName);
+          members.push({
+            label: attrName,
+            kind: 'property',
+            detail: `Attribute of ${className}`,
+          });
+        }
+      }
+    }
+
+    classes.push({
+      name: className,
+      startLine: i,
+      endLine,
+      initParams,
+      members,
+    });
+  }
+
+  return classes;
+}
+
+type InferredPyType =
+  | 'string'
+  | 'list'
+  | 'dict'
+  | 'set'
+  | 'tuple'
+  | 'int'
+  | 'float'
+  | 'file'
+  | 'match'
+  | 'datetime'
+  | 'timedelta'
+  | 'path'
+  | 'counter'
+  | 'deque'
+  | 'surface'
+  | 'rect'
+  | 'clock'
+  | 'font'
+  | 'event'
+  | `class:${string}`;
+
+function mapAnnotationToPyType(
+  annotationRaw: string,
+  classNames: Set<string>
+): InferredPyType | null {
+  const ann = annotationRaw.trim().replace(/^typing\./, '');
+  const base = ann.split('[')[0].trim();
+  if (base === 'str') return 'string';
+  if (base === 'list' || base === 'List') return 'list';
+  if (base === 'dict' || base === 'Dict') return 'dict';
+  if (base === 'set' || base === 'Set' || base === 'frozenset') return 'set';
+  if (base === 'tuple' || base === 'Tuple') return 'tuple';
+  if (base === 'int') return 'int';
+  if (base === 'float') return 'float';
+  if (base === 'Path') return 'path';
+  if (base === 'Counter') return 'counter';
+  if (base === 'deque') return 'deque';
+  if (base === 'datetime' || base === 'date') return 'datetime';
+  if (base === 'timedelta') return 'timedelta';
+  if (base === 'Surface' || base === 'pygame.Surface') return 'surface';
+  if (base === 'Rect' || base === 'pygame.Rect') return 'rect';
+  if (base === 'Clock') return 'clock';
+  if (base === 'Font') return 'font';
+  if (base === 'Event') return 'event';
+  if (classNames.has(base)) return `class:${base}`;
+  return null;
+}
+
+function normalizeAliasedExpr(
+  expr: string,
+  aliases: Map<string, string>
+): string {
+  let out = expr.trim();
+  for (const [alias, canonical] of aliases.entries()) {
+    if (alias !== canonical) {
+      out = out.replace(new RegExp(`\\b${alias}\\.`, 'g'), `${canonical}.`);
+    }
+  }
+  return out;
+}
+
+function inferPythonExprType(
+  rhsRaw: string,
+  aliases: Map<string, string>,
+  classNames: Set<string>,
+  knownVars?: Map<string, InferredPyType>
+): InferredPyType | null {
+  const rhs = normalizeAliasedExpr(rhsRaw, aliases);
+  if (!rhs) return null;
+
+  // Chained method return types (check suffix first!)
+  if (/\.(strip|lstrip|rstrip|lower|upper|title|capitalize|swapcase|casefold|replace|join|format|removeprefix|removesuffix|read|readline|read_text|strftime|isoformat|ctime|dumps|sub)\s*\([^)]*\)\s*$/.test(rhs)) {
+    return 'string';
+  }
+  if (/\.(split|rsplit|splitlines|readlines|findall|keys|values|items|most_common|listdir|sample|choices)\s*\([^)]*\)\s*$/.test(rhs)) {
+    return 'list';
+  }
+  if (/\.get_rect\s*\([^)]*\)\s*$/.test(rhs)) {
+    return 'rect';
+  }
+  if (/\.render\s*\([^)]*\)\s*$/.test(rhs)) {
+    return 'surface';
+  }
+  if (/\.copy\s*\(\s*\)\s*$/.test(rhs)) {
+    const baseVar = rhs.match(/^([A-Za-z_]\w*)\.copy\s*\(\s*\)\s*$/)?.[1];
+    if (baseVar && knownVars?.has(baseVar)) {
+      return knownVars.get(baseVar) ?? null;
+    }
+  }
+
+  // Literals & constructors
+  if (/^([fFrRbBuU]{0,2}["']|input\s*\(|str\s*\(|chr\s*\(|bin\s*\(|hex\s*\(|oct\s*\(|repr\s*\(|format\s*\(|json\.dumps\s*\()/.test(rhs)) {
+    return 'string';
+  }
+  if (/^(\[|list\s*\(|sorted\s*\(|pygame\.event\.get\s*\()/.test(rhs)) {
+    return 'list';
+  }
+  if (/^(set\s*\(|frozenset\s*\()/.test(rhs)) {
+    return 'set';
+  }
+  if (/^\{/.test(rhs)) {
+    // Empty `{}` or dict literal containing `:` -> dict; non-empty `{1, 2}` without `:` -> set
+    if (rhs === '{}' || rhs.includes(':')) return 'dict';
+    return 'set';
+  }
+  if (/^(dict\s*\(|collections\.defaultdict\s*\(|defaultdict\s*\(|collections\.OrderedDict\s*\(|OrderedDict\s*\(|vars\s*\(|locals\s*\(|globals\s*\()/.test(rhs)) {
+    return 'dict';
+  }
+  if (/^(tuple\s*\(|divmod\s*\()/.test(rhs) || /^\([^()]*,[^()]*\)$/.test(rhs)) {
+    return 'tuple';
+  }
+  if (/^open\s*\(/.test(rhs)) {
+    return 'file';
+  }
+  if (/^re\.(search|match|fullmatch)\s*\(/.test(rhs)) {
+    return 'match';
+  }
+  if (/^(?:datetime\.)?(datetime|date)\.(now|today|strptime|fromisoformat|fromtimestamp)\s*\(|^(?:datetime\.)?(datetime|date)\s*\(/.test(rhs)) {
+    return 'datetime';
+  }
+  if (/^(?:datetime\.)?timedelta\s*\(/.test(rhs)) {
+    return 'timedelta';
+  }
+  if (/^(?:pathlib\.)?Path\s*\(/.test(rhs)) {
+    return 'path';
+  }
+  if (/^(?:collections\.)?Counter\s*\(/.test(rhs)) {
+    return 'counter';
+  }
+  if (/^(?:collections\.)?deque\s*\(/.test(rhs)) {
+    return 'deque';
+  }
+  if (/^pygame\.(display\.set_mode|display\.get_surface|Surface|image\.load|transform\.(scale|rotate|flip|smoothscale))\s*\(/.test(rhs)) {
+    return 'surface';
+  }
+  if (/^pygame\.Rect\s*\(/.test(rhs)) {
+    return 'rect';
+  }
+  if (/^pygame\.time\.Clock\s*\(/.test(rhs)) {
+    return 'clock';
+  }
+  if (/^pygame\.font\.(SysFont|Font)\s*\(/.test(rhs)) {
+    return 'font';
+  }
+  if (/^pygame\.event\.poll\s*\(/.test(rhs)) {
+    return 'event';
+  }
+  if (/^(int\s*\(|len\s*\(|ord\s*\(|random\.(randint|randrange)\s*\(|math\.(floor|ceil|trunc|factorial|gcd|lcm|isqrt)\s*\()/.test(rhs) || /^-?\d+$/.test(rhs)) {
+    return 'int';
+  }
+  if (/^(float\s*\(|random\.(random|uniform|gauss)\s*\(|math\.(sqrt|sin|cos|tan|log|exp)\s*\(|time\.(time|perf_counter)\s*\()/.test(rhs) || /^-?\d+\.\d+$/.test(rhs)) {
+    return 'float';
+  }
+
+  // User-defined class constructor: `hero = Hero(...)`
+  const ctorMatch = rhs.match(/^([A-Za-z_]\w*)\s*\(/);
+  if (ctorMatch && classNames.has(ctorMatch[1])) {
+    return `class:${ctorMatch[1]}`;
+  }
+
+  // Aliasing an existing known variable
+  if (/^[A-Za-z_]\w*$/.test(rhs) && knownVars?.has(rhs)) {
+    return knownVars.get(rhs) ?? null;
+  }
+
+  return null;
+}
+
+function inferPythonVarTypes(
+  code: string,
+  imports: PythonImportContext,
+  classes: ParsedPythonClass[]
+): Map<string, InferredPyType> {
+  const map = new Map<string, InferredPyType>();
+  const classNames = new Set(classes.map((c) => c.name));
+  const lines = code.split('\n');
+
+  for (const rawLine of lines) {
+    const line = rawLine.replace(/#.*$/, '');
+
+    // `with open(...) as f:` -> file
+    const withOpen = line.match(/^\s*with\s+(.+?)\s+as\s+([A-Za-z_]\w*)\s*:/);
+    if (withOpen) {
+      const inferred = inferPythonExprType(
+        withOpen[1],
+        imports.moduleAliases,
+        classNames,
+        map
+      );
+      if (inferred) map.set(withOpen[2], inferred);
+      continue;
+    }
+
+    // `for event in pygame.event.get():` -> event
+    const forMatch = line.match(/^\s*for\s+([A-Za-z_]\w*)\s+in\s+(.+?)\s*:/);
+    if (forMatch) {
+      const iterExpr = normalizeAliasedExpr(forMatch[2], imports.moduleAliases);
+      if (/pygame\.event\.get\s*\(/.test(iterExpr)) {
+        map.set(forMatch[1], 'event');
+      } else if (/\.readlines\s*\(/.test(iterExpr) || /\.splitlines\s*\(/.test(iterExpr) || /\.split\s*\(/.test(iterExpr)) {
+        map.set(forMatch[1], 'string');
+      }
+      continue;
+    }
+
+    // Annotated function params: `def greet(name: str, items: list[int]):`
+    const defMatch = line.match(/^\s*(?:async\s+)?def\s+[A-Za-z_]\w*\s*\(([^)]*)\)/);
+    if (defMatch) {
+      const params = defMatch[1].split(',');
+      for (const p of params) {
+        const annMatch = p.trim().match(/^\*{0,2}([A-Za-z_]\w*)\s*:\s*([^=]+)/);
+        if (annMatch) {
+          const mapped = mapAnnotationToPyType(annMatch[2], classNames);
+          if (mapped) map.set(annMatch[1], mapped);
+        }
+      }
+      continue;
+    }
+
+    // Annotated assignment: `name: str = ...` or `items: list`
+    const annAssign = line.match(
+      /^\s*([A-Za-z_]\w*)\s*:\s*([^=]+?)(?:\s*=\s*(.+))?$/
+    );
+    if (annAssign) {
+      const [, name, ann, rhs] = annAssign;
+      const fromAnn = mapAnnotationToPyType(ann, classNames);
+      if (fromAnn) {
+        map.set(name, fromAnn);
+        continue;
+      }
+      if (rhs) {
+        const fromRhs = inferPythonExprType(rhs, imports.moduleAliases, classNames, map);
+        if (fromRhs) map.set(name, fromRhs);
+      }
+      continue;
+    }
+
+    // Plain assignment: `x = expr`
+    const assignMatch = line.match(/^\s*([A-Za-z_]\w*)\s*=\s*(.+)$/);
+    if (assignMatch) {
+      const [, name, rhsRaw] = assignMatch;
+      const inferred = inferPythonExprType(
+        rhsRaw,
+        imports.moduleAliases,
+        classNames,
+        map
+      );
+      if (inferred) {
+        map.set(name, inferred);
+      }
+    }
+  }
+
   return map;
 }
+
+type InferredJsType = 'string' | 'array' | 'element';
 
 function inferJsVarTypes(code: string): Map<string, InferredJsType> {
   const map = new Map<string, InferredJsType>();
   const lines = code.split('\n');
   for (const line of lines) {
-    const m = line.match(/^\s*(?:const|let|var)?\s*([A-Za-z_$][\w$]*)\s*=\s*(.+)$/);
+    const m = line.match(
+      /^\s*(?:const|let|var)?\s*([A-Za-z_$][\w$]*)\s*=\s*(.+)$/
+    );
     if (!m) continue;
     const [, name, rhsRaw] = m;
     const rhs = rhsRaw.trim();
@@ -517,20 +755,43 @@ function inferJsVarTypes(code: string): Map<string, InferredJsType> {
 
 function extractLocalSymbols(
   code: string,
-  language: EditorLanguage
-): RawEntry[] {
+  language: EditorLanguage,
+  pyImports?: PythonImportContext,
+  pyClasses?: ParsedPythonClass[]
+): RawSuggestionEntry[] {
   const seen = new Set<string>();
-  const results: RawEntry[] = [];
+  const results: RawSuggestionEntry[] = [];
+
+  const pushUnique = (entry: RawSuggestionEntry) => {
+    if (!seen.has(entry.label)) {
+      seen.add(entry.label);
+      results.push(entry);
+    }
+  };
 
   if (language === 'python') {
-    const fnRegex = /^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/gm;
+    // 1. User-defined classes
+    for (const cls of pyClasses ?? []) {
+      pushUnique({
+        label: cls.name,
+        kind: 'class',
+        hasArgs: cls.initParams.length > 0,
+        zeroArgsCall: cls.initParams.length === 0,
+        signature: `${cls.name}(${cls.initParams})`,
+        detail: 'Local Python class',
+      });
+    }
+
+    // 2. Top-level & local functions (+ their parameters!)
+    const fnRegex = /^(\s*)(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/gm;
     let m: RegExpExecArray | null;
     while ((m = fnRegex.exec(code)) !== null) {
-      const name = m[1];
-      const params = m[2].trim();
-      if (!seen.has(name)) {
-        seen.add(name);
-        results.push({
+      const indent = m[1];
+      const name = m[2];
+      const params = m[3].trim();
+      // Only expose top-level functions (not class methods starting with self)
+      if (indent.length === 0 || !params.startsWith('self')) {
+        pushUnique({
           label: name,
           kind: 'function',
           hasArgs: params.length > 0,
@@ -539,19 +800,67 @@ function extractLocalSymbols(
           detail: 'Local Python function',
         });
       }
+
+      // Add function parameters as local variables
+      if (params) {
+        for (const rawParam of params.split(',')) {
+          const paramName = rawParam
+            .trim()
+            .replace(/^\*{1,2}/, '')
+            .split(/[:=]/)[0]
+            .trim();
+          if (
+            paramName &&
+            paramName !== 'self' &&
+            paramName !== 'cls' &&
+            /^[A-Za-z_]\w*$/.test(paramName)
+          ) {
+            pushUnique({
+              label: paramName,
+              kind: 'variable',
+              detail: `Parameter of ${name}()`,
+            });
+          }
+        }
+      }
     }
 
-    const varRegex = /^\s*([A-Za-z_]\w*)\s*=/gm;
+    // 3. Imported symbols & aliases (`from math import sqrt`, `import pygame as pg`)
+    for (const sym of pyImports?.importedSymbols ?? []) {
+      pushUnique(sym);
+    }
+
+    // 4. Local variables (assignments, for loops, with/except bindings)
+    const varRegex = /^\s*([A-Za-z_]\w*)(?:\s*:\s*[^=\n]+)?\s*=/gm;
     while ((m = varRegex.exec(code)) !== null) {
-      const name = m[1];
-      if (!seen.has(name)) {
-        seen.add(name);
-        results.push({
-          label: name,
-          kind: 'variable',
-          detail: 'Local variable',
-        });
+      pushUnique({
+        label: m[1],
+        kind: 'variable',
+        detail: 'Local variable',
+      });
+    }
+
+    const forRegex = /^\s*for\s+([A-Za-z_][\w,\s]*?)\s+in\b/gm;
+    while ((m = forRegex.exec(code)) !== null) {
+      for (const target of m[1].split(',')) {
+        const clean = target.trim();
+        if (/^[A-Za-z_]\w*$/.test(clean) && clean !== '_') {
+          pushUnique({
+            label: clean,
+            kind: 'variable',
+            detail: 'Loop variable',
+          });
+        }
       }
+    }
+
+    const asRegex = /\b(?:with|except)\b[^\n]*?\bas\s+([A-Za-z_]\w*)\s*:/g;
+    while ((m = asRegex.exec(code)) !== null) {
+      pushUnique({
+        label: m[1],
+        kind: 'variable',
+        detail: 'Bound local variable',
+      });
     }
   } else {
     const fnRegex = /\bfunction\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/g;
@@ -559,30 +868,23 @@ function extractLocalSymbols(
     while ((m = fnRegex.exec(code)) !== null) {
       const name = m[1];
       const params = m[2].trim();
-      if (!seen.has(name)) {
-        seen.add(name);
-        results.push({
-          label: name,
-          kind: 'function',
-          hasArgs: params.length > 0,
-          zeroArgsCall: params.length === 0,
-          signature: `${name}(${params})`,
-          detail: 'Local JS function',
-        });
-      }
+      pushUnique({
+        label: name,
+        kind: 'function',
+        hasArgs: params.length > 0,
+        zeroArgsCall: params.length === 0,
+        signature: `${name}(${params})`,
+        detail: 'Local JS function',
+      });
     }
 
     const varRegex = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\b/g;
     while ((m = varRegex.exec(code)) !== null) {
-      const name = m[1];
-      if (!seen.has(name)) {
-        seen.add(name);
-        results.push({
-          label: name,
-          kind: 'variable',
-          detail: 'Local variable',
-        });
-      }
+      pushUnique({
+        label: m[1],
+        kind: 'variable',
+        detail: 'Local variable',
+      });
     }
   }
 
@@ -590,14 +892,16 @@ function extractLocalSymbols(
 }
 
 function dedupeAndRank(
-  entries: RawEntry[],
+  entries: RawSuggestionEntry[],
   prefix: string,
-  limit = 9
+  limit = 24,
+  manualTrigger = false
 ): CodeSuggestion[] {
   const lowerPrefix = prefix.toLowerCase();
   const seen = new Set<string>();
-  const exactStarts: RawEntry[] = [];
-  const fuzzyIncludes: RawEntry[] = [];
+  const exactMatch: RawSuggestionEntry[] = [];
+  const exactStarts: RawSuggestionEntry[] = [];
+  const fuzzyIncludes: RawSuggestionEntry[] = [];
 
   for (const entry of entries) {
     if (seen.has(entry.label)) continue;
@@ -609,57 +913,190 @@ function dedupeAndRank(
     }
 
     const lowerLabel = entry.label.toLowerCase();
-    // Skip suggesting an exact already-completed identifier unless it's a callable
-    if (
-      lowerLabel === lowerPrefix &&
-      !entry.hasArgs &&
-      !entry.zeroArgsCall
-    ) {
-      continue;
-    }
-
-    if (lowerLabel.startsWith(lowerPrefix)) {
+    if (lowerLabel === lowerPrefix) {
+      exactMatch.push(entry);
+    } else if (lowerLabel.startsWith(lowerPrefix)) {
       exactStarts.push(entry);
-    } else if (lowerLabel.includes(lowerPrefix)) {
+    } else if (lowerPrefix.length >= 2 && lowerLabel.includes(lowerPrefix)) {
       fuzzyIncludes.push(entry);
     }
   }
 
-  return [...exactStarts, ...fuzzyIncludes].slice(0, limit).map(toSuggestion);
+  const combined = [...exactMatch, ...exactStarts, ...fuzzyIncludes];
+
+  // If the user finished typing the exact (case-sensitive) sole non-callable match (e.g. `else`, `True`, `break`),
+  // close auto-popup so Enter/`:` works cleanly. Keep it open when casing differs (e.g. `true` -> `True`)!
+  if (
+    !manualTrigger &&
+    prefix.length > 0 &&
+    combined.length === 1 &&
+    combined[0].label === prefix &&
+    !combined[0].hasArgs &&
+    !combined[0].zeroArgsCall
+  ) {
+    return [];
+  }
+
+  return combined.slice(0, limit).map(toSuggestion);
+}
+
+function getMembersForPyType(
+  pyType: InferredPyType,
+  classes: ParsedPythonClass[]
+): RawSuggestionEntry[] {
+  if (pyType.startsWith('class:')) {
+    const className = pyType.slice('class:'.length);
+    const found = classes.find((c) => c.name === className);
+    if (found && found.members.length > 0) return found.members;
+  }
+  switch (pyType) {
+    case 'string':
+      return PY_STRING_METHODS;
+    case 'list':
+      return PY_LIST_METHODS;
+    case 'dict':
+      return PY_DICT_METHODS;
+    case 'set':
+      return PY_SET_METHODS;
+    case 'tuple':
+      return PY_TUPLE_METHODS;
+    case 'int':
+      return PY_INT_METHODS;
+    case 'float':
+      return PY_FLOAT_METHODS;
+    case 'file':
+      return PY_FILE_METHODS;
+    case 'match':
+      return PY_MATCH_METHODS;
+    case 'datetime':
+      return PY_DATETIME_METHODS;
+    case 'timedelta':
+      return PY_TIMEDELTA_METHODS;
+    case 'path':
+      return PY_PATH_METHODS;
+    case 'counter':
+      return PY_COUNTER_METHODS;
+    case 'deque':
+      return PY_DEQUE_METHODS;
+    case 'surface':
+      return PY_SURFACE_METHODS;
+    case 'rect':
+      return PY_RECT_METHODS;
+    case 'clock':
+      return PY_CLOCK_METHODS;
+    case 'font':
+      return PY_FONT_METHODS;
+    case 'event':
+      return PY_EVENT_METHODS;
+    default:
+      return [...PY_STRING_METHODS, ...PY_LIST_METHODS, ...PY_DICT_METHODS, ...PY_SET_METHODS];
+  }
+}
+
+function findEnclosingPythonClass(
+  code: string,
+  cursorPos: number,
+  classes: ParsedPythonClass[]
+): ParsedPythonClass | null {
+  const lineIndex = code.slice(0, cursorPos).split('\n').length - 1;
+  for (let i = classes.length - 1; i >= 0; i--) {
+    const cls = classes[i];
+    if (lineIndex >= cls.startLine && lineIndex <= cls.endLine) {
+      return cls;
+    }
+  }
+  return null;
 }
 
 function resolveDotMembers(
   receiverExpr: string,
   code: string,
-  language: EditorLanguage
-): RawEntry[] {
+  cursorPos: number,
+  language: EditorLanguage,
+  pyImports?: PythonImportContext,
+  pyClasses?: ParsedPythonClass[]
+): RawSuggestionEntry[] {
   const receiver = receiverExpr.trim();
 
   if (language === 'python') {
-    if (PY_MODULES[receiver]) {
-      return PY_MODULES[receiver];
+    const imports = pyImports ?? parsePythonImports(code);
+    const classes = pyClasses ?? parsePythonClasses(code);
+    const classNames = new Set(classes.map((c) => c.name));
+
+    // 1. `self.` inside a user-defined class
+    if (receiver === 'self') {
+      const enclosing = findEnclosingPythonClass(code, cursorPos, classes);
+      if (enclosing && enclosing.members.length > 0) {
+        return enclosing.members;
+      }
     }
-    if (/["']$/.test(receiver)) {
-      return PY_STRING_METHODS;
+
+    // 2. Direct or aliased module path (e.g. `pygame.draw`, `pg.draw`, `dt.datetime`, `os.path`)
+    const normalizedReceiver = normalizeAliasedExpr(
+      receiver,
+      imports.moduleAliases
+    );
+    if (PY_MODULES[normalizedReceiver]) {
+      return PY_MODULES[normalizedReceiver];
     }
-    if (/\]$/.test(receiver)) {
-      return PY_LIST_METHODS;
+
+    // Check imported module-like namespace (e.g. `from datetime import datetime` -> `datetime.now()`)
+    const directRef = imports.importedModuleRefs.get(receiver);
+    if (directRef && PY_MODULES[directRef]) {
+      return PY_MODULES[directRef];
     }
+
+    // Check exact alias (e.g. `import pygame as pg` -> `pg.`)
+    const rootAlias = imports.moduleAliases.get(receiver);
+    if (rootAlias && PY_MODULES[rootAlias]) {
+      return PY_MODULES[rootAlias];
+    }
+
+    // 3. Literal expressions
+    if (/["']$/.test(receiver)) return PY_STRING_METHODS;
+    if (/\]$/.test(receiver)) return PY_LIST_METHODS;
     if (/\}$/.test(receiver)) {
-      return PY_DICT_METHODS;
+      return receiver === '{}' || receiver.includes(':')
+        ? PY_DICT_METHODS
+        : PY_SET_METHODS;
+    }
+    if (/^\([^()]*,[^()]*\)$/.test(receiver)) {
+      return PY_TUPLE_METHODS;
     }
 
-    const varTypes = inferPythonVarTypes(code);
-    const inferred = varTypes.get(receiver);
-    if (inferred === 'string') return PY_STRING_METHODS;
-    if (inferred === 'list') return PY_LIST_METHODS;
-    if (inferred === 'dict') return PY_DICT_METHODS;
-    if (inferred === 'surface') return PY_SURFACE_METHODS;
-    if (inferred === 'rect') return PY_RECT_METHODS;
-    if (inferred === 'clock') return PY_CLOCK_METHODS;
+    // 4. Built-in type names called as class (e.g. `str.join`, `dict.fromkeys`)
+    if (receiver === 'str') return PY_STRING_METHODS;
+    if (receiver === 'list') return PY_LIST_METHODS;
+    if (receiver === 'dict') return PY_DICT_METHODS;
+    if (receiver === 'set') return PY_SET_METHODS;
+    if (receiver === 'tuple') return PY_TUPLE_METHODS;
+    if (receiver === 'int') return PY_INT_METHODS;
+    if (receiver === 'float') return PY_FLOAT_METHODS;
 
-    // Fallback: common Python methods across strings, lists, and dicts
-    return [...PY_STRING_METHODS, ...PY_LIST_METHODS, ...PY_DICT_METHODS];
+    // 5. Variable & chained expression type inference
+    const varTypes = inferPythonVarTypes(code, imports, classes);
+    const inferredVar = varTypes.get(receiver);
+    if (inferredVar) {
+      return getMembersForPyType(inferredVar, classes);
+    }
+
+    const inferredExpr = inferPythonExprType(
+      receiver,
+      imports.moduleAliases,
+      classNames,
+      varTypes
+    );
+    if (inferredExpr) {
+      return getMembersForPyType(inferredExpr, classes);
+    }
+
+    // 6. Fallback: common Python methods across strings, lists, dicts, sets
+    return [
+      ...PY_STRING_METHODS,
+      ...PY_LIST_METHODS,
+      ...PY_DICT_METHODS,
+      ...PY_SET_METHODS,
+    ];
   }
 
   // JavaScript
@@ -685,7 +1122,6 @@ function resolveDotMembers(
   if (inferred === 'array') return JS_ARRAY_METHODS;
   if (inferred === 'element') return JS_ELEMENT_METHODS;
 
-  // Fallback: common JS methods across arrays, strings, and DOM elements
   return [...JS_ARRAY_METHODS, ...JS_STRING_METHODS, ...JS_ELEMENT_METHODS];
 }
 
@@ -714,16 +1150,106 @@ export function getCodeSuggestions(
   const lineStart = code.lastIndexOf('\n', cursorPos - 1) + 1;
   const linePrefix = code.slice(lineStart, cursorPos);
 
-  // 1. Dot-member completion: e.g. `items.ap`, `pygame.draw.`, `"hi".st`, `btn.classList.`
+  if (language === 'python') {
+    // 0a. `from <module> import <prefix>` completion
+    const fromImportMatch = linePrefix.match(
+      /^\s*from\s+([A-Za-z_][\w.]*)\s+import\s+(?:[A-Za-z_]\w*(?:\s+as\s+[A-Za-z_]\w*)?\s*,\s*)*([A-Za-z_]\w*)?$/
+    );
+    if (fromImportMatch) {
+      const modName = fromImportMatch[1];
+      const symPrefix = fromImportMatch[2] ?? '';
+      const modCatalog = PY_MODULES[modName];
+      if (modCatalog && (manualTrigger || symPrefix.length >= 1 || /import\s+$/.test(linePrefix) || /,\s*$/.test(linePrefix))) {
+        // In `from X import ...`, insert symbol name without `()`
+        const importable = modCatalog.map((e) => ({
+          ...e,
+          hasArgs: false,
+          zeroArgsCall: false,
+        }));
+        const items = dedupeAndRank(importable, symPrefix, 24, manualTrigger);
+        if (items.length > 0) {
+          return {
+            items,
+            replaceStart: cursorPos - symPrefix.length,
+            replaceEnd: cursorPos,
+            trigger: 'import',
+          };
+        }
+      }
+    }
+
+    // 0b. `import <prefix>` or `from <prefix>` module name completion
+    const moduleImportMatch = linePrefix.match(
+      /^\s*(?:import|from)\s+(?:[A-Za-z_][\w.]*\s*,\s*)*([A-Za-z_]\w*)?$/
+    );
+    if (moduleImportMatch) {
+      const modPrefix = moduleImportMatch[1] ?? '';
+      if (manualTrigger || modPrefix.length >= 1) {
+        const items = dedupeAndRank(
+          PY_TOP_LEVEL_MODULES,
+          modPrefix,
+          24,
+          manualTrigger
+        );
+        if (items.length > 0) {
+          return {
+            items,
+            replaceStart: cursorPos - modPrefix.length,
+            replaceEnd: cursorPos,
+            trigger: 'import',
+          };
+        }
+      }
+    }
+
+    // 0c. `except <prefix>` or `raise <prefix>` exception completion
+    const exceptMatch = linePrefix.match(
+      /^\s*(?:except|raise)\s+([A-Za-z_]\w*)?$/
+    );
+    if (exceptMatch) {
+      const excPrefix = exceptMatch[1] ?? '';
+      if (manualTrigger || excPrefix.length >= 1) {
+        const isRaise = /^\s*raise\b/.test(linePrefix);
+        const candidates = isRaise
+          ? PY_EXCEPTIONS
+          : PY_EXCEPTIONS.map((e) => ({
+              ...e,
+              hasArgs: false,
+              zeroArgsCall: false,
+            }));
+        const items = dedupeAndRank(candidates, excPrefix, 24, manualTrigger);
+        if (items.length > 0) {
+          return {
+            items,
+            replaceStart: cursorPos - excPrefix.length,
+            replaceEnd: cursorPos,
+            trigger: 'identifier',
+          };
+        }
+      }
+    }
+  }
+
+  const pyImports = language === 'python' ? parsePythonImports(code) : undefined;
+  const pyClasses = language === 'python' ? parsePythonClasses(code) : undefined;
+
+  // 1. Dot-member completion: e.g. `items.ap`, `pygame.draw.`, `"hi".strip().up`, `self.hp`
   const dotMatch = linePrefix.match(
-    /((?:[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*|["'`][^"'`]*["'`]|\[[^\]]*\]|\{[^}]*\}))\.([A-Za-z_$][\w$]*)?$/
+    /((?:[A-Za-z_$][\w$]*(?:\([^()]*\))?(?:\.[A-Za-z_$][\w$]*(?:\([^()]*\))?)*|["'`][^"'`]*["'`]|\[[^\]]*\]|\{[^}]*\}|\([^()]*,[^()]*\)))\.([A-Za-z_$][\w$]*)?$/
   );
   if (dotMatch) {
     const receiver = dotMatch[1];
     const memberPrefix = dotMatch[2] ?? '';
     const replaceStart = cursorPos - memberPrefix.length;
-    const candidates = resolveDotMembers(receiver, code, language);
-    const items = dedupeAndRank(candidates, memberPrefix);
+    const candidates = resolveDotMembers(
+      receiver,
+      code,
+      cursorPos,
+      language,
+      pyImports,
+      pyClasses
+    );
+    const items = dedupeAndRank(candidates, memberPrefix, 24, manualTrigger);
     if (items.length === 0) return null;
     return {
       items,
@@ -733,23 +1259,23 @@ export function getCodeSuggestions(
     };
   }
 
-  // 2. Identifier / built-in / keyword completion
+  // 2. Identifier / built-in / keyword completion (triggers from 1st character like VS Code)
   const wordMatch = linePrefix.match(/([A-Za-z_$][\w$]*)$/);
   const word = wordMatch ? wordMatch[1] : '';
 
-  if (!manualTrigger && word.length < 2) {
+  if (!manualTrigger && word.length < 1) {
     return null;
   }
 
-  // Avoid triggering right after `def ` or `function ` declaration name
+  // Avoid triggering right after `def ` or `class ` or `function ` declaration name
   const beforeWord = linePrefix.slice(0, linePrefix.length - word.length);
   if (/\b(?:def|class|function|const|let|var)\s+$/.test(beforeWord)) {
     return null;
   }
 
-  const builtins = language === 'python' ? PY_BUILTINS : JS_BUILTINS;
-  const locals = extractLocalSymbols(code, language);
-  const items = dedupeAndRank([...locals, ...builtins], word);
+  const builtins = language === 'python' ? PY_BUILTINS_ALL : JS_BUILTINS;
+  const locals = extractLocalSymbols(code, language, pyImports, pyClasses);
+  const items = dedupeAndRank([...locals, ...builtins], word, 24, manualTrigger);
   if (items.length === 0) return null;
 
   return {

@@ -44,6 +44,16 @@ const KIND_BADGE: Record<
     colorClass: 'text-[#94A3B8] bg-white/[0.08] border-white/15',
     label: 'kw',
   },
+  class: {
+    glyph: 'C',
+    colorClass: 'text-[#EE9D28] bg-[#EE9D28]/15 border-[#EE9D28]/35',
+    label: 'class',
+  },
+  constant: {
+    glyph: 'K',
+    colorClass: 'text-[#4FC1FF] bg-[#4FC1FF]/15 border-[#4FC1FF]/35',
+    label: 'const',
+  },
 };
 
 export function EditorSuggestPopup({
@@ -75,11 +85,11 @@ export function EditorSuggestPopup({
         // Keep focus on the textarea when interacting with suggestions
         e.preventDefault();
       }}
-      className="absolute z-40 w-[300px] sm:w-[340px] max-w-[calc(100%-24px)] rounded-[6px] border border-[#343C52] bg-[#181C26] text-[#E6ECF5] shadow-[0_14px_32px_rgba(0,0,0,0.52)] overflow-hidden"
+      className="absolute z-40 w-[320px] sm:w-[376px] max-w-[calc(100%-24px)] rounded-[6px] border border-[#343C52] bg-[#181C26] text-[#E6ECF5] shadow-[0_14px_32px_rgba(0,0,0,0.52)] overflow-hidden"
     >
       <ul
         ref={listRef}
-        className="max-h-[196px] overflow-y-auto py-1 m-0 list-none"
+        className="max-h-[212px] overflow-y-auto py-1 m-0 list-none"
       >
         {items.map((item, idx) => {
           const isActive = idx === activeIndex;
@@ -114,11 +124,15 @@ export function EditorSuggestPopup({
               </div>
 
               <span
-                className={`text-[10px] shrink-0 ${
-                  isActive ? 'text-white/80' : 'text-white/40'
+                className={`text-[10px] shrink-0 max-w-[104px] truncate ${
+                  isActive
+                    ? 'text-white/85'
+                    : item.returnType
+                      ? 'text-[#7DD3FC]/75'
+                      : 'text-white/40'
                 }`}
               >
-                {badge.label}
+                {item.returnType ? `→ ${item.returnType}` : badge.label}
               </span>
             </li>
           );
@@ -128,7 +142,9 @@ export function EditorSuggestPopup({
       {/* VS Code-style bottom detail strip for the selected method */}
       {activeItem && (
         <div className="px-2.5 py-1.5 border-t border-white/10 bg-[#121620] flex items-center justify-between gap-3 font-retro text-[11px]">
-          <span className="text-[#CBD5E1] truncate">{activeItem.detail}</span>
+          <span className="text-[#CBD5E1] truncate">
+            {activeItem.detail}
+          </span>
           <span className="text-white/40 whitespace-nowrap shrink-0">
             Tab / Enter
           </span>

@@ -521,8 +521,8 @@ export function StudyCasePage({
       const gutterWidth = gutterRef.current?.offsetWidth ?? 48;
       const containerWidth = editorBodyRef.current?.clientWidth ?? 640;
       const containerHeight = editorBodyRef.current?.clientHeight ?? 320;
-      const popupWidth = Math.min(340, containerWidth - 24);
-      const estimatedPopupHeight = 232;
+      const popupWidth = Math.min(376, containerWidth - 24);
+      const estimatedPopupHeight = 248;
 
       const rawLeft =
         gutterWidth + paddingLeft + expandedCol * charWidthRef.current - el.scrollLeft;
