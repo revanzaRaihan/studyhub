@@ -1,14 +1,37 @@
+import type { PracticeCheckSpec } from '../utils/lessonCheckpointRunner';
+
+export interface LessonPracticeBlock {
+  type: 'practice';
+  id: string;
+  badge?: string;
+  prompt: string;
+  starterCode?: string;
+  placeholder?: string;
+  language: 'python' | 'javascript';
+  check: PracticeCheckSpec;
+  successMessage?: string;
+}
+
 export type LessonContentBlock =
+  | { type: 'part'; label: string; title: string }
   | { type: 'callout'; title: string; text: string }
   | { type: 'heading'; number?: string; text: string }
   | { type: 'subheading'; text: string }
   | { type: 'paragraph'; text: string }
   | { type: 'list'; ordered?: boolean; items: string[] }
   | { type: 'table'; headers: string[]; rows: string[][] }
-  | { type: 'code'; language: 'javascript' | 'python'; code: string };
+  | { type: 'code'; language: 'javascript' | 'python'; code: string }
+  | LessonPracticeBlock
+  | {
+      type: 'cases';
+      title: string;
+      description?: string;
+      caseIds: string[];
+    };
 
 export interface StudyCase {
   id: string;
+  partLabel?: string;
   folderName: string;
   title: string;
   duration: string;
@@ -81,6 +104,18 @@ export const STUDY_TRACKS: StudyTrack[] = [
             code: `print("Halo, dunia!")`,
           },
           {
+            type: 'practice',
+            id: 'py-l1-cp1',
+            badge: 'Coba Mandiri · Poin 01',
+            language: 'python',
+            prompt:
+              'Sekarang giliranmu! Gunakan **1 perintah `print`** untuk menampilkan nama panggilanmu atau kalimat sapaan bebas pertamamu ke layar komputer.',
+            check: {
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
             type: 'heading',
             number: '02',
             text: 'Membedah Rumus Print',
@@ -103,6 +138,22 @@ export const STUDY_TRACKS: StudyTrack[] = [
             code: `print("Selamat datang di kelas Python")
 print("12345")
 print("Level 1: Siap mulai! @#$")`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l1-cp2',
+            badge: 'Coba Mandiri · Poin 02',
+            language: 'python',
+            prompt:
+              'Dua baris kode di bawah ini masih **salah aturan penulisannya** sehingga komputer akan bingung dan error. Perbaiki kedua baris tersebut sesuai rumus baku `print` agar keduanya berhasil tampil di layar!',
+            starterCode: `Print("Aku sudah paham rumus print")
+print("Siap lanjut ke Poin 03!"`,
+            check: {
+              minPrintCalls: 2,
+              minOutputLines: 2,
+            },
+            successMessage:
+              'Tepat sekali! Huruf kecil `print` dan tanda kurung tutup `)` sudah lengkap. Poin 03 sekarang terbuka!',
           },
           {
             type: 'heading',
@@ -135,6 +186,23 @@ print("Belajar Python itu seru")
 # print(Belajar Python itu seru)`,
           },
           {
+            type: 'practice',
+            id: 'py-l1-cp3',
+            badge: 'Coba Mandiri · Poin 03',
+            language: 'python',
+            prompt:
+              'Baris kode di bawah ini belum memakai tanda kutip sehingga akan error. Bungkus tulisannya dengan tanda kutip dua `""` agar menjadi **String**, lalu tambahkan **1 baris `print` baru** di bawahnya berisi game atau makanan favoritmu!',
+            starterCode: `print(Belajar String di Python)`,
+            check: {
+              minPrintCalls: 2,
+              minOutputLines: 2,
+              requireStringLiteral: true,
+              mustIncludeOutput: ['Belajar String di Python'],
+            },
+            successMessage:
+              'Keren! Kedua teks sudah dikenali sebagai String dan tercetak mulus. Poin 04 (terakhir!) sekarang terbuka!',
+          },
+          {
             type: 'heading',
             number: '04',
             text: 'Operator Aritmetika',
@@ -164,6 +232,20 @@ print(10 / 2)   # Pembagian   -> 5.0`,
             language: 'python',
             code: `print("Halo " + "Coder!")
 print("Skor kamu: " + "100")`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l1-cp4',
+            badge: 'Coba Mandiri · Poin 04',
+            language: 'python',
+            prompt:
+              'Tantangan penutup sebelum membuka **Study Cases**! Buat **2 baris perintah `print`**: baris pertama menghitung operasi matematika angka secara langsung **tanpa tanda kutip** (`+`, `-`, `*`, atau `/`), dan baris kedua menggabungkan **dua buah *string*** menggunakan tanda `+`.',
+            check: {
+              minPrintCalls: 2,
+              minOutputLines: 2,
+              requireNumericMath: true,
+              requireStringConcat: true,
+            },
           },
         ],
         cases: [
@@ -222,40 +304,577 @@ print("Skor kamu: " + "100")`,
       {
         id: 'py-l2',
         label: 'Lesson 2',
-        topic: 'Conditionals & Logic',
-        posterHeadline: ['DECISION', 'LOGIC &', 'RULES'],
-        youtubeId: 'DZwmZ8Usvnk',
+        topic: 'Variable, Input, Tipe Data & List',
+        posterHeadline: ['VARIABLE,', 'INPUT, TIPE', 'DATA & LIST'],
         description: [
-          'Lesson 02.. Conditionals let your code make real choices instead of running top-to-bottom blindly. The whole trick with if, elif, and else is ordering your checks from strictest threshold to widest fallback so upper branches never accidentally swallow lower ones.',
-          'Test exact edge numbers—like 100000 versus 99999—and keep boolean names clear enough to read aloud like plain English.',
+          'Pelajari cara menyimpan data di dalam variable, berinteraksi dengan pengguna lewat input, mengenal empat tipe data utama beserta type casting, serta mengelola sekumpulan data menggunakan List.',
+        ],
+        articleBlocks: [
+          {
+            type: 'part',
+            label: 'Part 1',
+            title: 'Variable, Input, dan Tipe Data',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Pengenalan Variable',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan sebuah **kotak penyimpanan yang ditempeli label nama**. Kamu bisa memasukkan barang ke dalamnya, lalu mengambilnya kembali kapan saja cukup dengan memanggil nama labelnya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dalam pemrograman, kotak berlabel ini disebut **Variable**. Variable adalah tempat di dalam memori komputer yang digunakan untuk menyimpan data sementara agar bisa dipakai berulang kali di baris kode berikutnya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Untuk memasukkan nilai ke dalam variable, kita menggunakan tanda sama dengan `=`. Dalam dunia coding, proses ini disebut **Assignment** (penugasan nilai). Jadi, tanda `=` di Python bukan berarti "sama dengan" seperti di matematika, melainkan perintah untuk "simpan nilai di sebelah kanan ke dalam kotak di sebelah kiri".',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Rumus pembuatan variable:
+# nama_variable = nilai
+
+nama = "Alex"
+umur = 14`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Setelah data tersimpan di dalam variable, kamu bisa menampilkannya lewat `print`, menggabungkannya dengan teks lain menggunakan tanda koma `,`, atau langsung menghitungnya dengan operator aritmetika.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `harga_kopi = 15000
+jumlah = 3
+total = harga_kopi * jumlah
+
+print("Pembeli:", nama)
+print("Total yang harus dibayar:", total)
+
+# Output di layar:
+# Pembeli: Alex
+# Total yang harus dibayar: 45000`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Variable bisa menyimpan hampir segala hal di dalam programmu, mulai dari skor game, nyawa karakter, nama pengguna, hingga hasil perhitungan yang rumit.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l2-p1-cp1',
+            language: 'python',
+            prompt:
+              'Buat minimal **2 buah variable** menggunakan tanda `=` (misalnya nama barang dan harganya, atau nama game dan skornya), lalu tampilkan isinya ke layar menggunakan perintah `print()`.',
+            check: {
+              minVariableAssignments: 2,
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Pengenalan Input',
+          },
+          {
+            type: 'paragraph',
+            text: 'Selama ini, semua data di dalam kodemu masih ditulis secara manual. Bagaimana jika kamu ingin programmu berinteraksi dan bertanya langsung kepada pengguna?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan seorang **resepsionis** yang menyodorkan formulir kosong. Program akan berhenti sejenak, menunggu pengguna mengetikkan jawaban di keyboard, lalu menekan Enter.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Secara teknis, Python menyediakan perintah `input()` untuk menangkap ketikan pengguna tersebut. Teks yang kamu tulis di dalam tanda kurung `input()` disebut **Prompt**, yaitu pesan atau pertanyaan yang muncul di layar agar pengguna tahu apa yang harus mereka ketik.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Rumus pembuatan input:
+# nama_variable = input("Teks prompt atau pertanyaan: ")`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Ada beberapa variasi untuk menggunakan `input()` bersama `print()`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 1: Simpan ke Variable, lalu Tampilkan',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `nama_player = input("Masukkan nama karaktermu: ")
+print("Selamat datang di arena,", nama_player)
+
+# Output di layar (jika user mengetik "Kairo"):
+# Masukkan nama karaktermu: Kairo
+# Selamat datang di arena, Kairo`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Pada baris pertama, Python menampilkan teks *prompt* `"Masukkan nama karaktermu: "` dan menunggu ketikan pengguna. Begitu pengguna menekan Enter, teks yang diketik langsung disimpan ke dalam variable `nama_player`.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di baris kedua, `print()` menggabungkan teks biasa dengan isi variable `nama_player` menggunakan tanda koma `,` sebagai pemisah yang otomatis menambahkan spasi.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 2: Menggabungkan Beberapa Input Sekaligus',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `kota = input("Kamu berasal dari kota mana? ")
+hobi = input("Apa hobi utamamu? ")
+print("Kamu dari", kota, "dan sangat suka", hobi)
+
+# Output di layar (jika user mengetik "Bandung" dan "Menggambar"):
+# Kamu berasal dari kota mana? Bandung
+# Apa hobi utamamu? Menggambar
+# Kamu dari Bandung dan sangat suka Menggambar`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Di sini, program menjalankan dua perintah `input()` secara berurutan. Baris kedua baru akan muncul setelah pengguna selesai menjawab baris pertama.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Setelah kedua data tersimpan di masing-masing variable (`kota` dan `hobi`), baris ketiga merangkai semuanya menjadi satu kalimat utuh di dalam satu perintah `print()`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 3: Input Langsung di dalam Print',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `print("Makanan favoritmu adalah:", input("Apa makanan favoritmu? "))
+
+# Output di layar (jika user mengetik "Ramen"):
+# Apa makanan favoritmu? Ramen
+# Makanan favoritmu adalah: Ramen`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Jika datanya hanya dipakai satu kali dan tidak perlu disimpan untuk baris berikutnya, kamu bisa menaruh `input()` langsung di dalam `print()`.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Python akan mengerjakan bagian terdalam lebih dulu. Artinya, `input()` akan dijalankan untuk meminta jawaban pengguna. Setelah pengguna menekan Enter, jawabannya langsung menggantikan posisi `input()` tersebut dan dicetak bersama teks `"Makanan favoritmu adalah:"`.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l2-p1-cp2',
+            language: 'python',
+            prompt:
+              'Gunakan perintah **`input()`** untuk menanyakan nama atau hobi pengguna, lalu tampilkan hasilnya ke layar menggunakan **`print()`**. *(Setelah menekan Jalankan & Cek, ketik jawabanmu pada kolom input yang muncul di bawah terminal).*',
+            check: {
+              allowInput: true,
+              minInputCalls: 1,
+              minPrintCalls: 1,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Pengenalan Tipe Data',
+          },
+          {
+            type: 'paragraph',
+            text: 'Pada Lesson 1, kamu sudah mengenal **String**, yaitu kumpulan karakter yang dibungkus tanda kutip. Di Python, setiap data memiliki jenisnya masing-masing agar komputer tahu cara mengolahnya. Jenis-jenis ini disebut **Tipe Data**.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Ada 4 tipe data utama yang paling sering digunakan dalam pemrograman.',
+          },
+          {
+            type: 'subheading',
+            text: 'String (`str`)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Digunakan untuk menyimpan teks atau karakter apa pun yang dibungkus tanda kutip.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `nama_toko = "Kedai Senja"
+alamat = "Jl. Merdeka 10"`,
+          },
+          {
+            type: 'subheading',
+            text: 'Integer (`int`)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Digunakan untuk menyimpan bilangan bulat tanpa koma, baik positif maupun negatif.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `stok_barang = 25
+suhu_kulkas = -5`,
+          },
+          {
+            type: 'subheading',
+            text: 'Float (`float`)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Digunakan untuk menyimpan bilangan desimal atau pecahan yang menggunakan tanda titik.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `rating = 4.8
+tinggi_badan = 172.5`,
+          },
+          {
+            type: 'subheading',
+            text: 'Boolean (`bool`)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Hanya memiliki dua nilai mutlak, yaitu `True` (benar) atau `False` (salah). Biasanya dipakai untuk menandai status, misalnya apakah toko sedang buka atau apakah pemain masih hidup.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `sedang_buka = True
+sedang_diskon = False`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa menampilkan keempat tipe data tersebut secara bersamaan menggunakan `print()`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `print(nama_toko, "| Stok:", stok_barang, "| Rating:", rating, "| Buka:", sedang_buka)
+
+# Output di layar:
+# Kedai Senja | Stok: 25 | Rating: 4.8 | Buka: True`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Satu hal penting yang perlu kamu ingat: hasil dari `input()` di Python selalu dianggap sebagai **String**, meskipun pengguna mengetikkan angka.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Agar angka dari `input()` bisa dihitung dengan operator matematika, kita harus melakukan **Type Casting**. Type Casting adalah proses mengubah satu tipe data menjadi tipe data lain, misalnya membungkus `input()` dengan `int()` untuk bilangan bulat, atau `float()` untuk bilangan desimal.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Mengubah input menjadi Integer (bilangan bulat)
+uang_jajan = int(input("Masukkan uang jajan hari ini: "))
+sisa_uang = uang_jajan - 10000
+print("Sisa uang setelah beli makan:", sisa_uang)
+
+# Mengubah input menjadi Float (bilangan desimal)
+berat_paket = float(input("Masukkan berat paket (kg): "))
+biaya = berat_paket * 12000
+print("Total biaya kirim:", biaya)`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l2-p1-cp3',
+            language: 'python',
+            prompt:
+              'Kode di bawah ini akan error saat dihitung karena hasil `input()` masih bertipe **String**. Bungkus `input(...)` menggunakan **Type Casting `int(...)`** agar uang kembaliannya berhasil dihitung dan ditampilkan!',
+            starterCode: `uang_bayar = input("Masukkan uang bayar: ")
+kembalian = uang_bayar - 15000
+print("Kembalianmu:", kembalian)`,
+            check: {
+              allowInput: true,
+              minInputCalls: 1,
+              requireTypeCast: true,
+              minPrintCalls: 1,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 1',
+            description:
+              'Buka salah satu study case Part 1 untuk melatih variable, input, tipe data, dan type casting di halaman workspace.',
+            caseIds: ['py-l2-p1-c1', 'py-l2-p1-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 2',
+            title: 'Pengenalan List',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Apa itu List dan Kegunaannya?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan kamu harus menyimpan banyak nama teman sekelasmu. Jika menggunakan variable biasa, kamu terpaksa membuat banyak variable terpisah yang membuat kode jadi berantakan.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Menggunakan variable biasa (kurang efisien)
+teman1 = "Budi"
+teman2 = "Sinta"
+teman3 = "Raka"
+
+# Menggunakan List (rapi dalam 1 variable)
+daftar_teman = ["Budi", "Sinta", "Raka"]`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan sebuah **rak loker bernomor** yang memanjang. Dalam satu rak, kamu bisa menyimpan banyak barang sekaligus secara berurutan.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dalam Python, rak loker ini disebut **List**. List adalah salah satu bentuk **Struktur Data**, yaitu cara khusus komputer mengatur dan menyimpan banyak data sekaligus di dalam satu variable agar rapi dan mudah diambil.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Gunakan List kapan pun kamu memiliki sekumpulan data yang sejenis, seperti daftar belanja, isi tas karakter game (*inventory*), atau daftar nilai ujian.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l2-p2-cp1',
+            language: 'python',
+            prompt:
+              'Buatlah **1 variable List** menggunakan tanda kurung siku `[]` yang berisi minimal **3 item** bebas (misalnya daftar teman, game, atau jajanan), lalu cetak List tersebut menggunakan `print()`.',
+            check: {
+              requireListLiteralMinItems: 3,
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Cara Membuat dan Menggunakan List',
+          },
+          {
+            type: 'paragraph',
+            text: 'Untuk membuat List, kamu cukup membungkus data-datamu dengan tanda kurung siku `[]` dan memisahkan setiap isinya dengan tanda koma `,`. Setiap data tunggal yang tersimpan di dalam List disebut **Element** atau **Item**.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Setiap *element* di dalam List memiliki nomor alamat atau posisi urutan yang disebut **Index**. Hal terpenting yang wajib diingat di Python adalah **Index selalu dimulai dari angka 0**, bukan 1.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Visualisasi rak loker List:
+# +----------+-----------+----------+
+# | "Pedang" | "Perisai" | "Ramuan" |
+# +----------+-----------+----------+
+#   Index 0     Index 1    Index 2
+
+inventory = ["Pedang", "Perisai", "Ramuan"]
+
+print(inventory)
+print("Senjata utama:", inventory[0])
+print("Item cadangan:", inventory[2])
+
+# Output di layar:
+# ['Pedang', 'Perisai', 'Ramuan']
+# Senjata utama: Pedang
+# Item cadangan: Ramuan`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Pada contoh di atas, `print(inventory)` akan mencetak seluruh isi rak loker lengkap dengan kurung sikunya. Sementara `inventory[0]` hanya mengambil satu *element* yang berada di posisi paling depan, yaitu `"Pedang"`.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu juga bisa mengganti isi loker tertentu secara langsung dengan memanggil nomor index-nya, lalu memberikan nilai baru.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `inventory[1] = "Zirah Baja"
+print("Inventory terbaru:", inventory)
+
+# Output di layar:
+# Inventory terbaru: ['Pedang', 'Zirah Baja', 'Ramuan']`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Baris pertama menimpa isi index `1` yang tadinya `"Perisai"` menjadi `"Zirah Baja"`, sehingga saat dicetak ulang, isi List sudah berubah.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l2-p2-cp2',
+            language: 'python',
+            prompt:
+              'Gunakan List `menu_kafe` di bawah ini untuk melakukan 2 hal: pertama, tampilkan item `"Kopi Susu"` menggunakan **Index `0`**; kedua, ubah isi **Index `1`** (`"Teh Tarik"`) menjadi menu baru pilihanmu lalu cetak seluruh `menu_kafe` terbaru!',
+            starterCode: `menu_kafe = ["Kopi Susu", "Teh Tarik", "Roti Bakar"]\n`,
+            check: {
+              requireIndexAccess: true,
+              requireIndexAssignment: true,
+              minPrintCalls: 2,
+              minOutputLines: 2,
+              mustIncludeOutput: ['Kopi Susu'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Kombinasi Penggunaan List',
+          },
+          {
+            type: 'paragraph',
+            text: 'List tidak hanya bisa diam dan dibaca. Kamu bisa memodifikasinya menggunakan **Method**. Method adalah perintah atau aksi bawaan yang menempel pada tipe data tertentu, dan selalu ditulis dengan tanda titik `.` di depannya.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 1: Menambah Data Baru dengan Input dan `.append()`',
+          },
+          {
+            type: 'paragraph',
+            text: 'Salah satu method yang paling sering dipakai pada List adalah `.append()`. Method ini berfungsi untuk menambahkan satu *element* baru ke urutan paling belakang dari sebuah List.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `playlist = ["Lagu A", "Lagu B"]
+lagu_baru = input("Tambahkan judul lagu baru: ")
+playlist.append(lagu_baru)
+
+print("Daftar playlist sekarang:", playlist)
+print("Lagu paling baru:", playlist[2])
+
+# Output di layar (jika user mengetik "Lagu C"):
+# Tambahkan judul lagu baru: Lagu C
+# Daftar playlist sekarang: ['Lagu A', 'Lagu B', 'Lagu C']
+# Lagu paling baru: Lagu C`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Di sini, `playlist` awalnya hanya memiliki 2 *element* (index `0` dan `1`). Setelah pengguna mengetikkan judul lagu ke dalam variable `lagu_baru`, perintah `playlist.append(lagu_baru)` memasukkannya ke posisi paling belakang, yaitu index `2`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 2: Menghitung Isi List dengan Operator Matematika',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jika List berisi angka (`int` atau `float`), kamu bisa langsung mengambil *element*-nya menggunakan index lalu mengoperasikannya dengan operator matematika.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `nilai_ujian = [80, 90, 85]
+rata_rata = (nilai_ujian[0] + nilai_ujian[1] + nilai_ujian[2]) / 3
+
+print("Nilai rata-rata:", rata_rata)
+
+# Output di layar:
+# Nilai rata-rata: 85.0`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Pada baris kedua, Python mengambil masing-masing angka dari index `0`, `1`, dan `2`, menjumlahkannya di dalam tanda kurung, lalu membaginya dengan `3` untuk mendapatkan nilai rata-rata.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l2-p2-cp3',
+            language: 'python',
+            prompt:
+              'Minta **1 nama barang baru** dari pengguna menggunakan `input()`, masukkan ke urutan paling belakang List `inventory` menggunakan method **`.append()`**, lalu tampilkan seluruh isi `inventory` terbaru dengan `print()`!',
+            starterCode: `inventory = ["Pedang", "Perisai"]\n`,
+            check: {
+              allowInput: true,
+              minInputCalls: 1,
+              requireMethodCall: 'append',
+              minPrintCalls: 1,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 2',
+            description:
+              'Buka salah satu study case Part 2 untuk melatih pembuatan List, akses Index, dan method .append() di halaman workspace.',
+            caseIds: ['py-l2-p2-c1', 'py-l2-p2-c2'],
+          },
         ],
         cases: [
           {
-            id: 'py-l2-c1',
-            folderName: 'bookstore-discounts',
-            title: 'Bookstore Student Discount Tiers',
-            duration: '20 mins',
-            mode: 'Solo / Pair',
+            id: 'py-l2-p1-c1',
+            partLabel: 'Part 1',
+            folderName: 'make-your-own-input-program',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
+            mode: 'Solo',
             scenario:
-              'The campus bookstore offers 15% off above 200k, 8% off above 100k, plus an extra 5% bonus when the student has a club card.',
+              'Buat sebuah program interaktif dengan tema bebas sesuai minatmu. Kamu bisa membuat formulir pendaftaran guild game, kalkulator patungan nongkrong, atau generator biodata karakter.',
             tasks: [
-              'Evaluate cart subtotal across tiers using if / elif / else.',
-              'Stack the club-card bonus cleanly when eligible.',
-              'Output original total, discount saved, and final price.',
+              'Pastikan programmu menggunakan minimal **3 perintah `input()`** untuk menerima data dari pengguna, serta menyimpan data tersebut ke dalam variable yang rapi.',
+              'Gunakan keempat tipe data (`str`, `int`, `float`, dan `bool`) di dalam kodemu.',
+              'Lakukan minimal **2 operasi matematika** dari data yang ada, lalu tampilkan seluruh hasilnya dengan `print`.',
             ],
           },
           {
-            id: 'py-l2-c2',
-            folderName: 'cinema-gatekeeper',
-            title: 'Cinema Rating & Ticket Gate',
-            duration: '15 mins',
+            id: 'py-l2-p1-c2',
+            partLabel: 'Part 1',
+            folderName: 'kasir-warung-sederhana',
+            title: 'Study Case 2: Kasir Warung Sederhana',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya punya warung kecil dan butuh program kasir yang bisa diinput langsung oleh penjaga warung. Penjaga warung harus bisa mengetikkan nama pembeli, harga barang, jumlah barang yang dibeli, serta jumlah uang yang diberikan pembeli. Program harus langsung menampilkan total harga dan uang kembaliannya."*',
+            },
+            scenario:
+              'Ubah setiap data yang perlu diketik penjaga warung menjadi perintah `input()`, lalu simpan ke dalam variable masing-masing. Karena harga, jumlah, dan uang bayar akan dihitung, lakukan **Type Casting** menjadi tipe data `int`.',
+            tasks: [
+              'Ubah setiap data yang perlu diketik penjaga warung (nama pembeli, harga barang, jumlah barang, dan uang bayar) menjadi perintah `input()`, lalu simpan ke dalam variable masing-masing.',
+              'Lakukan **Type Casting** menjadi tipe data `int` pada harga barang, jumlah barang, dan jumlah uang yang diberikan pembeli.',
+              'Gunakan operator `*` untuk menghitung total belanja dan operator `-` untuk menghitung uang kembalian, lalu cetak hasilnya dalam format struk singkat menggunakan `print`.',
+            ],
+          },
+          {
+            id: 'py-l2-p2-c1',
+            partLabel: 'Part 2',
+            folderName: 'make-your-own-list-program',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
             mode: 'Solo',
             scenario:
-              'Check age eligibility for movie ratings first, then apply weekday student discounts versus weekend pricing.',
+              'Buat sebuah program bertema bebas yang memanfaatkan List untuk mengelola sekumpulan data. Kamu bisa membuat sistem *inventory* karakter RPG, daftar menu kafe, atau daftar target tabungan bulanan.',
             tasks: [
-              'Block underage ticket purchases early with a polite reason.',
-              'Apply weekday student pricing vs weekend surcharge.',
-              'Print the approved ticket summary.',
+              'Buat minimal **1 List** yang sudah berisi **3 *element* awal**.',
+              'Setelah itu, gunakan `input()` dan method `.append()` agar pengguna bisa menambahkan **1 data baru** ke dalam List tersebut.',
+              'Ubah salah satu data lama menggunakan nomor **Index**-nya, lalu tampilkan keseluruhan isi List beserta salah satu item spesifiknya menggunakan `print`.',
+            ],
+          },
+          {
+            id: 'py-l2-p2-c2',
+            partLabel: 'Part 2',
+            folderName: 'sistem-antrean-klinik',
+            title: 'Study Case 2: Sistem Antrean Klinik',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya admin di sebuah klinik. Saat ini sudah ada 3 pasien di daftar antrean, yaitu Budi, Sinta, dan Raka. Saya butuh program yang bisa menampilkan nama pasien urutan pertama yang harus segera dipanggil, lalu mengizinkan saya mengetikkan 1 nama pasien baru yang barusan datang untuk masuk ke antrean paling belakang."*',
+            },
+            scenario:
+              'Simpan ketiga nama pasien awal ke dalam sebuah List. Tampilkan nama pasien urutan pertama menggunakan **Index `0`** agar admin tahu siapa yang harus masuk ruangan.',
+            tasks: [
+              'Simpan ketiga nama pasien awal (`"Budi"`, `"Sinta"`, dan `"Raka"`) ke dalam sebuah List.',
+              'Tampilkan nama pasien urutan pertama menggunakan **Index `0`** agar admin tahu siapa yang harus segera dipanggil.',
+              'Gunakan `input()` untuk menerima nama pasien baru, masukkan ke dalam List menggunakan method `.append()`, lalu cetak seluruh daftar antrean terbaru ke layar.',
             ],
           },
         ],

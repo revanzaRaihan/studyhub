@@ -13,6 +13,7 @@ import {
   type StudentSubmission,
 } from '../lib/supabase';
 import { PASS_TIERS } from '../data/achievementPass';
+import { getFolderCheckpointSummary } from '../utils/lessonCheckpoints';
 import { VinylShowcase } from './VinylShowcase';
 import { TvSubmissionLetter } from './TvSubmissionLetter';
 import { TvAchievementPass } from './TvAchievementPass';
@@ -664,23 +665,42 @@ export function TvScreenHub({
                         className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#191919]"
                       >
                         <div className="grid grid-cols-3 sm:grid-cols-4 gap-x-3 gap-y-4 sm:gap-x-5 sm:gap-y-6">
-                          {currentTrack.lessons.map((lesson) => (
-                            <button
-                              key={lesson.id}
-                              type="button"
-                              onClick={() =>
-                                onEnterLesson(currentTrack, lesson)
-                              }
-                              className="group flex flex-col items-center p-2 sm:p-3 rounded-[5px] hover:bg-white/[0.06] active:bg-white/[0.11] cursor-pointer transition-colors focus:outline-none"
-                            >
-                              <div className="transition-transform duration-150 group-hover:scale-105">
-                                <MediumLessonFolderIcon />
-                              </div>
-                              <span className="mt-1.5 sm:mt-2 font-sans text-xs sm:text-[13px] text-[#f2f2f2] text-center leading-snug">
-                                {lesson.label}
-                              </span>
-                            </button>
-                          ))}
+                          {currentTrack.lessons.map((lesson) => {
+                            const cpSummary = getFolderCheckpointSummary(
+                              user.id,
+                              lesson
+                            );
+                            return (
+                              <button
+                                key={lesson.id}
+                                type="button"
+                                onClick={() =>
+                                  onEnterLesson(currentTrack, lesson)
+                                }
+                                className="group flex flex-col items-center p-2 sm:p-3 rounded-[5px] hover:bg-white/[0.06] active:bg-white/[0.11] cursor-pointer transition-colors focus:outline-none"
+                              >
+                                <div className="transition-transform duration-150 group-hover:scale-105">
+                                  <MediumLessonFolderIcon />
+                                </div>
+                                <span className="mt-1.5 sm:mt-2 font-sans text-xs sm:text-[13px] text-[#f2f2f2] text-center leading-snug">
+                                  {lesson.label}
+                                </span>
+                                {cpSummary.started && (
+                                  <span
+                                    className={`mt-0.5 font-retro text-[9.5px] leading-none ${
+                                      cpSummary.completedAllPoints
+                                        ? 'text-[#4ade80]'
+                                        : 'text-[#ffe81f]/80'
+                                    }`}
+                                  >
+                                    {cpSummary.completedAllPoints
+                                      ? '✓ Selesai'
+                                      : `${cpSummary.donePoints}/${cpSummary.totalPoints} poin`}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                       </motion.div>

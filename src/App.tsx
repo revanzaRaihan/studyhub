@@ -633,6 +633,8 @@ export default function App() {
           lesson={activeLesson}
           lessonIndex={activeRoute.lessonIdx}
           totalLessons={activeTrack.lessons.length}
+          userId={user?.id ?? ''}
+          isAdmin={isAdmin}
           onBackToFolders={handleBackToFolders}
           onSelectSiblingLesson={handleSelectSiblingLesson}
           onOpenStudyCase={handleOpenStudyCase}

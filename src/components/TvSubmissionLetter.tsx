@@ -765,7 +765,9 @@ export function TvSubmissionLetter({
       lesson_id: selectedLesson.id,
       lesson_label: `${selectedLesson.label} — ${selectedLesson.topic}`,
       case_id: selectedCase.id,
-      case_title: selectedCase.title,
+      case_title: selectedCase.partLabel
+        ? `${selectedCase.partLabel} — ${selectedCase.title}`
+        : selectedCase.title,
       code_solution: code.trim(),
     });
     setSubmitting(false);
@@ -794,7 +796,9 @@ export function TvSubmissionLetter({
   const caseOptions: SelectOption[] = (selectedLesson?.cases ?? []).map(
     (c, idx) => ({
       value: c.id,
-      label: `0${idx + 1} · ${c.title}`,
+      label: c.partLabel
+        ? `0${idx + 1} · ${c.partLabel} — ${c.title}`
+        : `0${idx + 1} · ${c.title}`,
     })
   );
 

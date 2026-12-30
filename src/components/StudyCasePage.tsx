@@ -831,7 +831,9 @@ export function StudyCasePage({
       lesson_id: lesson.id,
       lesson_label: `${lesson.label} — ${lesson.topic}`,
       case_id: studyCase.id,
-      case_title: studyCase.title,
+      case_title: studyCase.partLabel
+        ? `${studyCase.partLabel} — ${studyCase.title}`
+        : studyCase.title,
       code_solution: code.trim(),
     });
     setSubmitting(false);
@@ -863,7 +865,7 @@ export function StudyCasePage({
 
   return (
     <div className="min-h-screen w-full bg-[#EDE4D3] text-[#2E231E] paper-grain selection:bg-[#F2A4B2]/45">
-      <div className="max-w-[1040px] mx-auto px-6 sm:px-10 pb-20 sm:pb-28">
+      <div className="max-w-[1280px] mx-auto px-6 sm:px-12 lg:px-14 pb-20 sm:pb-28">
         {/* Top Editorial Navigation Strip */}
         <header className="flex items-center justify-between gap-4 pt-7 pb-5 border-b border-[#2E231E]/14 font-retro text-[11.5px] tracking-[0.04em] text-[#2E231E]/65">
           <button
@@ -909,8 +911,9 @@ export function StudyCasePage({
           >
             <div className="flex flex-wrap items-center justify-between gap-3 font-retro text-[12px] text-[#2E231E]/55 mb-3.5">
               <span className="tabular-nums">
-                Study Case 0{caseIndex + 1} of 0{totalCases} · {studyCase.mode}{' '}
-                · {studyCase.duration}
+                {studyCase.partLabel ? `${studyCase.partLabel} · ` : ''}Study
+                Case 0{caseIndex + 1} of 0{totalCases} · {studyCase.mode} ·{' '}
+                {studyCase.duration}
               </span>
               <button
                 type="button"
@@ -941,7 +944,7 @@ export function StudyCasePage({
                   </div>
                 )}
 
-                <p className="max-w-[58ch] text-[#2E231E]/88">
+                <p className="max-w-[68ch] text-[#2E231E]/88">
                   <RichEditorialText text={studyCase.scenario} />
                 </p>
 
