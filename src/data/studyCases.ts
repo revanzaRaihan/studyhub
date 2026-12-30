@@ -56,40 +56,165 @@ export const STUDY_TRACKS: StudyTrack[] = [
       {
         id: 'py-l1',
         label: 'Lesson 1',
-        topic: 'Variables & User Input',
-        posterHeadline: ['VARIABLES', '& USER', 'INPUT'],
-        youtubeId: 'kqtD5dpn9C8',
+        topic: 'Python Print & Operator Matematika',
+        posterHeadline: ['PYTHON', 'PRINT &', 'OPERATOR'],
         description: [
-          'Lesson 01.. Every useful Python script starts by taking raw data from the real world, naming it clearly, and turning messy user input into clean output. Remember that input() always hands back text, so converting numbers explicitly with int() or float() keeps math predictable.',
-          'Keep your variable names honest and readable—total_bill beats x every single time—and let f-strings handle clean receipt formatting without tangled string concatenation.',
+          'Pelajari kegunaan perintah print, aturan penulisan string dengan tanda kutip, serta cara mengolah angka dan teks menggunakan operator aritmetika di Python.',
+        ],
+        articleBlocks: [
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Apa Kegunaan Print di Python?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Saat kamu menulis kode, komputer sebenarnya memproses semuanya secara diam-diam di belakang layar. Kamu tidak akan tahu apa yang sedang terjadi jika komputer tidak menampilkannya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di sinilah fungsi `print` bekerja. Perintah `print` digunakan untuk menampilkan hasil, pesan, atau informasi apa pun dari dalam kode ke layar komputer agar bisa dibaca oleh manusia.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `print("Halo, dunia!")`,
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Membedah Rumus Print',
+          },
+          {
+            type: 'paragraph',
+            text: 'Menulis `print` di Python memiliki aturan baku. Jika ada satu bagian saja yang hilang, komputer akan bingung dan memunculkan pesan error.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Pertama, kamu harus mengetik kata kunci `print` dengan huruf kecil semua. Setelah itu, langsung ikuti dengan tanda kurung buka dan tutup `()`.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di dalam tanda kurung tersebut, masukkan tanda kutip dua `""`. Nah, di antara tanda kutip itulah kamu bebas menuliskan karakter apa saja, mulai dari kata-kata, kalimat, angka, hingga simbol.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `print("Selamat datang di kelas Python")
+print("12345")
+print("Level 1: Siap mulai! @#$")`,
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Kenapa Harus Ada Tanda Kutip?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Coba pikirkan sejenak. Kenapa kita tidak langsung menulis `print(Halo)` saja tanpa tanda kutip?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jawabannya sederhana. Komputer itu pada dasarnya tidak sepintar manusia. Komputer tidak bisa menebak apa yang sedang kita pikirkan. Jika kamu menulis kata tanpa tanda kutip, komputer akan mengira itu adalah perintah rahasia atau rumus tertentu, lalu langsung error karena tidak mengenalinya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Tanda kutip berfungsi sebagai penanda agar komputer tahu bahwa semua karakter di dalamnya hanyalah sebuah tulisan biasa yang harus ditampilkan apa adanya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dalam dunia pemrograman, kumpulan karakter yang berada di dalam tanda kutip ini disebut dengan **String**. Jadi, setiap kali kamu membungkus teks dengan tanda kutip, kamu sedang membuat sebuah *string*.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Komputer paham ini adalah String (teks biasa)
+print("Belajar Python itu seru")
+
+# Tanpa tanda kutip, komputer akan bingung dan error
+# print(Belajar Python itu seru)`,
+          },
+          {
+            type: 'heading',
+            number: '04',
+            text: 'Operator Aritmetika',
+          },
+          {
+            type: 'paragraph',
+            text: 'Selain menampilkan teks, Python juga bisa bekerja layaknya kalkulator canggih menggunakan **Operator Aritmetika**. Operator ini adalah simbol-simbol matematika yang dipakai untuk mengoperasikan dua nilai atau lebih.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa langsung menuliskan operasi matematika di dalam `print` tanpa tanda kutip, agar Python menghitung hasilnya terlebih dahulu sebelum menampilkannya ke layar.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `print(10 + 5)   # Penjumlahan -> 15
+print(20 - 8)   # Pengurangan -> 12
+print(4 * 3)    # Perkalian   -> 12
+print(10 / 2)   # Pembagian   -> 5.0`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Menariknya, operator seperti `+` tidak hanya bekerja untuk angka. Jika kamu menggunakannya pada dua buah *string*, Python akan menggabungkan kedua teks tersebut menjadi satu kalimat utuh.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `print("Halo " + "Coder!")
+print("Skor kamu: " + "100")`,
+          },
         ],
         cases: [
           {
             id: 'py-l1-c1',
-            folderName: 'cafeteria-splitter',
-            title: 'Cafeteria Bill Splitter',
-            duration: '20 mins',
-            mode: 'Solo / Pair',
+            folderName: 'make-your-own-program',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
+            mode: 'Solo',
             scenario:
-              'A group of friends orders snacks at the campus canteen. Take food subtotal, service tax, and headcount, then print each person’s exact share.',
+              'Buat sebuah tampilan teks bebas sesuai minatmu. Kamu bisa membuat profil karakter game, poster acara musik, daftar menu kafe, atau kartu identitas fiktif.',
             tasks: [
-              'Prompt for food subtotal, tax %, and number of people.',
-              'Compute grand total and per-person cost rounded to 2 decimals.',
-              'Print a clean formatted summary line using f-strings.',
+              'Gunakan minimal **5 perintah `print`** yang berbeda.',
+              'Gabungkan minimal **2** *string* menggunakan tanda `+`, serta pakai tanda `*` pada *string* untuk membuat garis pembatas atau dekorasi teks.',
+              'Masukkan minimal **3 jenis operator matematika** yang berbeda (`+`, `-`, `*`, atau `/`) untuk menghitung angka secara langsung di dalam `print`.',
             ],
           },
           {
             id: 'py-l1-c2',
-            folderName: 'badge-tag-formatter',
-            title: 'Student ID Badge Formatter',
-            duration: '15 mins',
-            mode: 'Solo',
+            folderName: 'struk-kedai-kopi',
+            title: 'Study Case 2: Struk Pesanan Kedai Kopi',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya pemilik kedai kopi dan ingin mencetak struk sederhana di layar komputer. Hari ini ada pelanggan yang membeli 3 gelas es kopi susu seharga Rp18.000 per gelas, dan 2 porsi roti bakar seharga Rp15.000 per porsi. Karena hari ini ada promo, total belanjanya dipotong Rp5.000."*',
+            },
             scenario:
-              'New students enter their names and enrollment year with extra spaces and mixed casing. Clean them up and print an official badge code.',
+              'Nama kedai, nama menu, dan label keterangan adalah teks biasa (*string*), jadi kamu harus membungkusnya dengan tanda kutip. Sementara itu, perhitungan harga kopi, roti, total belanja, dan potongan promo adalah angka, sehingga kamu menuliskannya tanpa tanda kutip menggunakan operator `*`, `+`, dan `-`.',
             tasks: [
-              'Read full name and year, trimming whitespace with .strip().',
-              'Format the student name cleanly in Title Case.',
-              'Generate an uppercase badge tag combining initials + last 2 digits of year.',
+              'Cetak nama kedai kopi dan rincian setiap menu (3 es kopi susu @ Rp18.000 dan 2 roti bakar @ Rp15.000) dengan rapi menggunakan `print`.',
+              'Hitung subtotal tiap menu, total sebelum promo, dan total akhir setelah potongan promo Rp5.000 memakai operator `*`, `+`, dan `-` tanpa tanda kutip.',
+              'Tampilkan struk pesanan lengkap dari atas hingga total akhir yang harus dibayar pelanggan.',
+            ],
+          },
+          {
+            id: 'py-l1-c3',
+            folderName: 'pengemasan-kue-toko-roti',
+            title: 'Study Case 3: Pengemasan Kue di Toko Roti',
+            duration: '20 mins',
+            mode: 'Solo',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya baru saja memanggang 50 potong kue kering. Setiap kotak kemasan hanya bisa menampung 8 potong kue. Saya butuh program yang bisa langsung menampilkan berapa kotak penuh yang bisa saya jual, dan berapa potong sisa kue yang tidak muat ke dalam kotak."*',
+            },
+            scenario:
+              'Jika kamu memakai pembagian biasa (`/`), hasilnya akan berupa angka desimal. Cari tahu secara mandiri cara kerja operator **Floor Division (`//`)** dan **Modulo (`%`)** di Python melalui dokumentasi seperti W3Schools atau Google.',
+            tasks: [
+              'Eksplorasi cara kerja operator **Floor Division (`//`)** dan **Modulo (`%`)** di Python melalui dokumentasi seperti W3Schools atau Google.',
+              'Gunakan kedua operator baru tersebut di dalam perintah `print` untuk menampilkan jumlah kotak penuh dan jumlah sisa kue dari 50 kue berkapasitas 8 per kotak.',
+              'Di akhir kode, tulis penjelasan singkat maksimal **2 kalimat** di dalam komentar (`#`) tentang perbedaan fungsi `//` dan `%` dengan bahasamu sendiri.',
             ],
           },
         ],
