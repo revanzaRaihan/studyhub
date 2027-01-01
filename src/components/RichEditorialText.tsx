@@ -166,12 +166,17 @@ function highlightCodeLine(line: string, language: string): ReactNode {
 function EditorialCodeSnippet({
   language,
   code,
+  output,
+  hideOutput = false,
 }: {
   language: string;
   code: string;
+  output?: string;
+  hideOutput?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const lines = code.split('\n');
+  const hasOutput = typeof output === 'string' && output.length > 0;
 
   const handleCopy = async () => {
     try {
@@ -183,9 +188,9 @@ function EditorialCodeSnippet({
     }
   };
 
-  return (
-    <div className="my-8 sm:my-10 rounded-[10px] border border-[#2E231E]/24 bg-[#151820] text-[#E8ECF2] overflow-hidden shadow-[0_12px_28px_rgba(46,35,30,0.1)]">
-      <div className="flex items-center justify-between px-5 py-2.5 bg-[#1C202B] border-b border-white/10 font-retro text-[11px]">
+  const codePane = (
+    <div className="min-w-0 flex flex-col">
+      <div className="flex items-center justify-between px-4 sm:px-5 py-2.5 bg-[#1C202B] border-b border-white/10 font-retro text-[11px]">
         <span className="tracking-[0.06em] text-white/50">{language}</span>
         <button
           type="button"
@@ -195,13 +200,13 @@ function EditorialCodeSnippet({
           {copied ? 'Copied ✓' : 'Copy snippet'}
         </button>
       </div>
-      <div className="overflow-x-auto py-5 px-5 sm:px-6 font-retro text-[13px] sm:text-[13.5px] leading-[1.78]">
+      <div className="overflow-x-auto py-4 sm:py-5 px-4 sm:px-5 font-retro text-[12.5px] sm:text-[13px] leading-[1.78] flex-1">
         <pre className="m-0">
           {lines.map((line, idx) => (
             <div key={idx} className="flex">
               <span
                 aria-hidden="true"
-                className="w-8 pr-4 text-right select-none text-white/25 tabular-nums shrink-0"
+                className="w-7 pr-3.5 text-right select-none text-white/25 tabular-nums shrink-0"
               >
                 {idx + 1}
               </span>
@@ -211,6 +216,37 @@ function EditorialCodeSnippet({
             </div>
           ))}
         </pre>
+      </div>
+    </div>
+  );
+
+  if (hideOutput) {
+    return (
+      <div className="my-8 sm:my-10 rounded-[10px] border border-[#2E231E]/24 bg-[#151820] text-[#E8ECF2] overflow-hidden shadow-[0_12px_28px_rgba(46,35,30,0.1)]">
+        {codePane}
+      </div>
+    );
+  }
+
+  return (
+    <div className="my-8 sm:my-10 rounded-[10px] border border-[#2E231E]/24 bg-[#151820] text-[#E8ECF2] overflow-hidden shadow-[0_12px_28px_rgba(46,35,30,0.1)] grid grid-cols-1 md:grid-cols-[minmax(0,1.42fr)_minmax(0,1fr)]">
+      {codePane}
+
+      <div className="min-w-0 flex flex-col bg-[#0F1218] border-t md:border-t-0 md:border-l border-white/10">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-2.5 bg-[#171A23] border-b border-white/10 font-retro text-[11px]">
+          <span className="tracking-[0.06em] text-white/50">output</span>
+        </div>
+        <div className="py-4 sm:py-5 px-4 sm:px-5 font-retro text-[12.5px] sm:text-[13px] leading-[1.78] flex-1">
+          {hasOutput ? (
+            <pre className="m-0 whitespace-pre-wrap break-words text-[#DCE5F2]">
+              {output}
+            </pre>
+          ) : (
+            <span className="text-white/28 italic select-none">
+              (belum ada output di layar)
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -507,6 +543,8 @@ export function LessonArticleBlocks({
           key={idx}
           language={block.language}
           code={block.code}
+          output={block.output}
+          hideOutput={block.hideOutput}
         />
       );
     }

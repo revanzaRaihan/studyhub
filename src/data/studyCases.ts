@@ -20,7 +20,13 @@ export type LessonContentBlock =
   | { type: 'paragraph'; text: string }
   | { type: 'list'; ordered?: boolean; items: string[] }
   | { type: 'table'; headers: string[]; rows: string[][] }
-  | { type: 'code'; language: 'javascript' | 'python'; code: string }
+  | {
+      type: 'code';
+      language: 'javascript' | 'python';
+      code: string;
+      output?: string;
+      hideOutput?: boolean;
+    }
   | LessonPracticeBlock
   | {
       type: 'cases';
@@ -102,6 +108,7 @@ export const STUDY_TRACKS: StudyTrack[] = [
             type: 'code',
             language: 'python',
             code: `print("Halo, dunia!")`,
+            output: `Halo, dunia!`,
           },
           {
             type: 'practice',
@@ -138,6 +145,9 @@ export const STUDY_TRACKS: StudyTrack[] = [
             code: `print("Selamat datang di kelas Python")
 print("12345")
 print("Level 1: Siap mulai! @#$")`,
+            output: `Selamat datang di kelas Python
+12345
+Level 1: Siap mulai! @#$`,
           },
           {
             type: 'practice',
@@ -184,6 +194,7 @@ print("Belajar Python itu seru")
 
 # Tanpa tanda kutip, komputer akan bingung dan error
 # print(Belajar Python itu seru)`,
+            output: `Belajar Python itu seru`,
           },
           {
             type: 'practice',
@@ -218,10 +229,14 @@ print("Belajar Python itu seru")
           {
             type: 'code',
             language: 'python',
-            code: `print(10 + 5)   # Penjumlahan -> 15
-print(20 - 8)   # Pengurangan -> 12
-print(4 * 3)    # Perkalian   -> 12
-print(10 / 2)   # Pembagian   -> 5.0`,
+            code: `print(10 + 5)   # Penjumlahan
+print(20 - 8)   # Pengurangan
+print(4 * 3)    # Perkalian
+print(10 / 2)   # Pembagian`,
+            output: `15
+12
+12
+5.0`,
           },
           {
             type: 'paragraph',
@@ -232,6 +247,8 @@ print(10 / 2)   # Pembagian   -> 5.0`,
             language: 'python',
             code: `print("Halo " + "Coder!")
 print("Skor kamu: " + "100")`,
+            output: `Halo Coder!
+Skor kamu: 100`,
           },
           {
             type: 'practice',
@@ -353,11 +370,9 @@ jumlah = 3
 total = harga_kopi * jumlah
 
 print("Pembeli:", nama)
-print("Total yang harus dibayar:", total)
-
-# Output di layar:
-# Pembeli: Alex
-# Total yang harus dibayar: 45000`,
+print("Total yang harus dibayar:", total)`,
+            output: `Pembeli: Alex
+Total yang harus dibayar: 45000`,
           },
           {
             type: 'paragraph',
@@ -397,6 +412,7 @@ print("Total yang harus dibayar:", total)
             language: 'python',
             code: `# Rumus pembuatan input:
 # nama_variable = input("Teks prompt atau pertanyaan: ")`,
+            hideOutput: true,
           },
           {
             type: 'paragraph',
@@ -410,11 +426,9 @@ print("Total yang harus dibayar:", total)
             type: 'code',
             language: 'python',
             code: `nama_player = input("Masukkan nama karaktermu: ")
-print("Selamat datang di arena,", nama_player)
-
-# Output di layar (jika user mengetik "Kairo"):
-# Masukkan nama karaktermu: Kairo
-# Selamat datang di arena, Kairo`,
+print("Selamat datang di arena,", nama_player)`,
+            output: `Masukkan nama karaktermu: Kairo
+Selamat datang di arena, Kairo`,
           },
           {
             type: 'paragraph',
@@ -433,12 +447,10 @@ print("Selamat datang di arena,", nama_player)
             language: 'python',
             code: `kota = input("Kamu berasal dari kota mana? ")
 hobi = input("Apa hobi utamamu? ")
-print("Kamu dari", kota, "dan sangat suka", hobi)
-
-# Output di layar (jika user mengetik "Bandung" dan "Menggambar"):
-# Kamu berasal dari kota mana? Bandung
-# Apa hobi utamamu? Menggambar
-# Kamu dari Bandung dan sangat suka Menggambar`,
+print("Kamu dari", kota, "dan sangat suka", hobi)`,
+            output: `Kamu berasal dari kota mana? Bandung
+Apa hobi utamamu? Menggambar
+Kamu dari Bandung dan sangat suka Menggambar`,
           },
           {
             type: 'paragraph',
@@ -455,11 +467,9 @@ print("Kamu dari", kota, "dan sangat suka", hobi)
           {
             type: 'code',
             language: 'python',
-            code: `print("Makanan favoritmu adalah:", input("Apa makanan favoritmu? "))
-
-# Output di layar (jika user mengetik "Ramen"):
-# Apa makanan favoritmu? Ramen
-# Makanan favoritmu adalah: Ramen`,
+            code: `print("Makanan favoritmu adalah:", input("Apa makanan favoritmu? "))`,
+            output: `Apa makanan favoritmu? Ramen
+Makanan favoritmu adalah: Ramen`,
           },
           {
             type: 'paragraph',
@@ -558,10 +568,8 @@ sedang_diskon = False`,
           {
             type: 'code',
             language: 'python',
-            code: `print(nama_toko, "| Stok:", stok_barang, "| Rating:", rating, "| Buka:", sedang_buka)
-
-# Output di layar:
-# Kedai Senja | Stok: 25 | Rating: 4.8 | Buka: True`,
+            code: `print(nama_toko, "| Stok:", stok_barang, "| Rating:", rating, "| Buka:", sedang_buka)`,
+            output: `Kedai Senja | Stok: 25 | Rating: 4.8 | Buka: True`,
           },
           {
             type: 'paragraph',
@@ -583,6 +591,10 @@ print("Sisa uang setelah beli makan:", sisa_uang)
 berat_paket = float(input("Masukkan berat paket (kg): "))
 biaya = berat_paket * 12000
 print("Total biaya kirim:", biaya)`,
+            output: `Masukkan uang jajan hari ini: 25000
+Sisa uang setelah beli makan: 15000
+Masukkan berat paket (kg): 1.5
+Total biaya kirim: 18000.0`,
           },
           {
             type: 'practice',
@@ -683,12 +695,10 @@ inventory = ["Pedang", "Perisai", "Ramuan"]
 
 print(inventory)
 print("Senjata utama:", inventory[0])
-print("Item cadangan:", inventory[2])
-
-# Output di layar:
-# ['Pedang', 'Perisai', 'Ramuan']
-# Senjata utama: Pedang
-# Item cadangan: Ramuan`,
+print("Item cadangan:", inventory[2])`,
+            output: `['Pedang', 'Perisai', 'Ramuan']
+Senjata utama: Pedang
+Item cadangan: Ramuan`,
           },
           {
             type: 'paragraph',
@@ -702,10 +712,8 @@ print("Item cadangan:", inventory[2])
             type: 'code',
             language: 'python',
             code: `inventory[1] = "Zirah Baja"
-print("Inventory terbaru:", inventory)
-
-# Output di layar:
-# Inventory terbaru: ['Pedang', 'Zirah Baja', 'Ramuan']`,
+print("Inventory terbaru:", inventory)`,
+            output: `Inventory terbaru: ['Pedang', 'Zirah Baja', 'Ramuan']`,
           },
           {
             type: 'paragraph',
@@ -751,12 +759,10 @@ lagu_baru = input("Tambahkan judul lagu baru: ")
 playlist.append(lagu_baru)
 
 print("Daftar playlist sekarang:", playlist)
-print("Lagu paling baru:", playlist[2])
-
-# Output di layar (jika user mengetik "Lagu C"):
-# Tambahkan judul lagu baru: Lagu C
-# Daftar playlist sekarang: ['Lagu A', 'Lagu B', 'Lagu C']
-# Lagu paling baru: Lagu C`,
+print("Lagu paling baru:", playlist[2])`,
+            output: `Tambahkan judul lagu baru: Lagu C
+Daftar playlist sekarang: ['Lagu A', 'Lagu B', 'Lagu C']
+Lagu paling baru: Lagu C`,
           },
           {
             type: 'paragraph',
@@ -776,10 +782,8 @@ print("Lagu paling baru:", playlist[2])
             code: `nilai_ujian = [80, 90, 85]
 rata_rata = (nilai_ujian[0] + nilai_ujian[1] + nilai_ujian[2]) / 3
 
-print("Nilai rata-rata:", rata_rata)
-
-# Output di layar:
-# Nilai rata-rata: 85.0`,
+print("Nilai rata-rata:", rata_rata)`,
+            output: `Nilai rata-rata: 85.0`,
           },
           {
             type: 'paragraph',
@@ -1713,6 +1717,8 @@ function sapa(nama) {
 // "Alex" dan "Rina" adalah ARGUMENT (nilai asli)
 sapa("Alex");
 sapa("Rina");`,
+            output: `Halo, Alex! Selamat datang.
+Halo, Rina! Selamat datang.`,
           },
           {
             type: 'heading',
@@ -1762,6 +1768,8 @@ function sapaUser(nama) {
 
 sapaUser("Budi");
 sapaUser("Siti");`,
+            output: `Halo Budi
+Halo Siti`,
           },
           {
             type: 'heading',
@@ -1787,6 +1795,7 @@ function tampilkanSkor(nama, skor) {
 }
 
 tampilkanSkor(playerName, playerScore);`,
+            output: `Alex mendapatkan skor: 85`,
           },
           {
             type: 'subheading',
@@ -1809,6 +1818,7 @@ tampilkanSkor(playerName, playerScore);`,
 
 let nilaiSiswa = 60;
 cekKelulusan("Rina", nilaiSiswa);`,
+            output: `Rina perlu mengikuti remedial.`,
           },
         ],
         cases: [
