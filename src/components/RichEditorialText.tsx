@@ -118,7 +118,7 @@ function highlightCodeLine(line: string, language: string): ReactNode {
   }
 
   const tokenPattern =
-    /("(?:\\.|[^"])*"|'(?:\\.|[^'])*'|`(?:\\.|[^`])*`|\b(?:function|let|const|var|if|else|while|for|return|true|false|null|undefined|def|elif|import|from|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;
+    /("(?:\\.|[^"])*"|'(?:\\.|[^'])*'|`(?:\\.|[^`])*`|\b(?:function|let|const|var|if|else|while|for|in|and|or|not|break|continue|return|true|false|null|undefined|def|elif|import|from|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;
   const pieces = codePart.split(tokenPattern);
 
   return (
@@ -137,7 +137,7 @@ function highlightCodeLine(line: string, language: string): ReactNode {
           );
         }
         if (
-          /^(?:function|let|const|var|if|else|while|for|return|true|false|null|undefined|def|elif|import|from|True|False|None)$/.test(
+          /^(?:function|let|const|var|if|else|while|for|in|and|or|not|break|continue|return|true|false|null|undefined|def|elif|import|from|True|False|None)$/.test(
             piece
           )
         ) {
@@ -161,6 +161,24 @@ function highlightCodeLine(line: string, language: string): ReactNode {
       )}
     </>
   );
+}
+
+function computeWrapHangingCh(line: string, language: string): number {
+  if (!line) return 0;
+  const leadingSpaces = line.match(/^ */)?.[0].length ?? 0;
+  const trimmed = line.slice(leadingSpaces);
+  if (!trimmed) return 0;
+
+  if (language === 'python' && trimmed.startsWith('#')) {
+    const markerLen = trimmed.startsWith('# ') ? 2 : 1;
+    return Math.min(leadingSpaces + markerLen, 16);
+  }
+  if (language !== 'python' && trimmed.startsWith('//')) {
+    const markerLen = trimmed.startsWith('// ') ? 3 : 2;
+    return Math.min(leadingSpaces + markerLen, 16);
+  }
+
+  return Math.min(leadingSpaces + 2, 16);
 }
 
 function EditorialCodeSnippet({
@@ -200,22 +218,35 @@ function EditorialCodeSnippet({
           {copied ? 'Copied ✓' : 'Copy snippet'}
         </button>
       </div>
-      <div className="overflow-x-auto py-4 sm:py-5 px-4 sm:px-5 font-retro text-[12.5px] sm:text-[13px] leading-[1.78] flex-1">
-        <pre className="m-0">
-          {lines.map((line, idx) => (
-            <div key={idx} className="flex">
-              <span
-                aria-hidden="true"
-                className="w-7 pr-3.5 text-right select-none text-white/25 tabular-nums shrink-0"
-              >
-                {idx + 1}
-              </span>
-              <code className="whitespace-pre">
-                {line.length > 0 ? highlightCodeLine(line, language) : ' '}
-              </code>
-            </div>
-          ))}
-        </pre>
+      <div className="py-4 sm:py-5 px-4 sm:px-5 font-retro text-[12.5px] sm:text-[13px] leading-[1.78] flex-1 min-w-0">
+        <div role="code" className="m-0 min-w-0">
+          {lines.map((line, idx) => {
+            const hangingCh = computeWrapHangingCh(line, language);
+            return (
+              <div key={idx} className="flex items-start min-w-0">
+                <span
+                  aria-hidden="true"
+                  className="w-7 pr-3.5 text-right select-none text-white/25 tabular-nums shrink-0"
+                >
+                  {idx + 1}
+                </span>
+                <code
+                  style={
+                    hangingCh > 0
+                      ? {
+                          paddingLeft: `${hangingCh}ch`,
+                          textIndent: `-${hangingCh}ch`,
+                        }
+                      : undefined
+                  }
+                  className="block min-w-0 flex-1 whitespace-pre-wrap break-words"
+                >
+                  {line.length > 0 ? highlightCodeLine(line, language) : ' '}
+                </code>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -238,7 +269,13 @@ function EditorialCodeSnippet({
         </div>
         <div className="py-4 sm:py-5 px-4 sm:px-5 font-retro text-[12.5px] sm:text-[13px] leading-[1.78] flex-1">
           {hasOutput ? (
-            <pre className="m-0 whitespace-pre-wrap break-words text-[#DCE5F2]">
+            <pre
+              className={`m-0 whitespace-pre-wrap break-words ${
+                /^[A-Z]\w*Error:/m.test(output)
+                  ? 'text-[#FDA4AF]'
+                  : 'text-[#DCE5F2]'
+              }`}
+            >
               {output}
             </pre>
           ) : (
@@ -454,6 +491,18 @@ export function LessonArticleBlocks({
     }
 
     if (block.type === 'subheading') {
+      if (block.divider) {
+        return (
+          <div
+            key={idx}
+            className="mt-12 sm:mt-14 pt-8 sm:pt-9 mb-4 border-t border-[#2E231E]/14"
+          >
+            <h3 className="font-poster font-black text-[22px] sm:text-[26px] leading-[1.15] tracking-[-0.018em] text-[#1E1612] text-balance">
+              <RichEditorialText text={block.text} />
+            </h3>
+          </div>
+        );
+      }
       return (
         <h3
           key={idx}

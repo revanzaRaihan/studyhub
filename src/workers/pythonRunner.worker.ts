@@ -307,23 +307,46 @@ def _install_pygame_shim(_emit_frame, _get_input_state):
 const RUNNER_HARNESS_PY = `
 import ast, builtins, random, traceback, asyncio
 
+_ORIG_PRINT = builtins.print
+
 class _NeedInputException(BaseException):
     def __init__(self, prompt):
         self.prompt = prompt
 
+class _InfiniteLoopError(RuntimeError):
+    pass
+
 async def _execute_submission(user_code: str, provided_inputs: list, seed_val: int, check_stop):
     random.seed(seed_val)
     idx = 0
+    print_calls = 0
+    loop_ticks = 0
+    uses_pygame = "pygame" in user_code
+
+    def _guarded_print(*args, **kwargs):
+        nonlocal print_calls
+        if not uses_pygame:
+            print_calls += 1
+            if print_calls > 1500:
+                raise _InfiniteLoopError("InfiniteLoopGuard: Output melebihi 1500 baris (kemungkinan terjadi Infinite Loop).")
+        _ORIG_PRINT(*args, **kwargs)
 
     def _custom_input(prompt=""):
         nonlocal idx
         if idx < len(provided_inputs):
             val = provided_inputs[idx]
             idx += 1
-            print(f"{prompt}{val}")
+            _guarded_print(f"{prompt}{val}")
             return val
         raise _NeedInputException(str(prompt))
 
+    def __loop_guard__():
+        nonlocal loop_ticks
+        loop_ticks += 1
+        if loop_ticks > 50000:
+            raise _InfiniteLoopError("InfiniteLoopGuard: Perulangan while melebihi 50.000 putaran (kemungkinan terjadi Infinite Loop).")
+
+    builtins.print = _guarded_print
     builtins.input = _custom_input
 
     async def __pg_yield__():
@@ -331,7 +354,11 @@ async def _execute_submission(user_code: str, provided_inputs: list, seed_val: i
             raise KeyboardInterrupt("Stopped by user")
         await asyncio.sleep(0.016)
 
-    ns = {"__name__": "__main__", "__pg_yield__": __pg_yield__}
+    ns = {
+        "__name__": "__main__",
+        "__pg_yield__": __pg_yield__,
+        "__loop_guard__": __loop_guard__,
+    }
 
     # If code imports pygame and runs a while loop, inject async frame yields into while bodies
     uses_pygame = "pygame" in user_code
@@ -379,7 +406,25 @@ async def _execute_submission(user_code: str, provided_inputs: list, seed_val: i
             return {"status": "error", "trace": traceback.format_exc()}
 
     try:
-        compiled = compile(user_code, "<submission>", "exec")
+        tree = ast.parse(user_code, "<submission>", "exec")
+        class CliWhileGuard(ast.NodeTransformer):
+            def visit_While(self, node):
+                self.generic_visit(node)
+                guard_call = ast.copy_location(
+                    ast.Expr(
+                        value=ast.Call(
+                            func=ast.Name(id="__loop_guard__", ctx=ast.Load()),
+                            args=[],
+                            keywords=[],
+                        )
+                    ),
+                    node,
+                )
+                node.body.insert(0, guard_call)
+                return node
+        guarded_tree = CliWhileGuard().visit(tree)
+        ast.fix_missing_locations(guarded_tree)
+        compiled = compile(guarded_tree, "<submission>", "exec")
         exec(compiled, ns)
         return {"status": "done"}
     except _NeedInputException as nie:
@@ -388,6 +433,8 @@ async def _execute_submission(user_code: str, provided_inputs: list, seed_val: i
         return {"status": "stopped"}
     except Exception:
         return {"status": "error", "trace": traceback.format_exc()}
+    finally:
+        builtins.print = _ORIG_PRINT
 `;
 
 let initialized = false;

@@ -16,7 +16,7 @@ export type LessonContentBlock =
   | { type: 'part'; label: string; title: string }
   | { type: 'callout'; title: string; text: string }
   | { type: 'heading'; number?: string; text: string }
-  | { type: 'subheading'; text: string }
+  | { type: 'subheading'; text: string; divider?: boolean }
   | { type: 'paragraph'; text: string }
   | { type: 'list'; ordered?: boolean; items: string[] }
   | { type: 'table'; headers: string[]; rows: string[][] }
@@ -886,40 +886,693 @@ print("Nilai rata-rata:", rata_rata)`,
       {
         id: 'py-l3',
         label: 'Lesson 3',
-        topic: 'Loops & Iteration',
-        posterHeadline: ['LOOPS &', 'REPEAT', 'CYCLES'],
-        youtubeId: '6iF8Xb7Z3wQ',
+        topic: 'Data Structure, Managing List & Dictionary',
+        posterHeadline: ['DATA', 'STRUCTURE,', 'LIST & DICT'],
         description: [
-          'Lesson 03.. Whenever you catch yourself copying the same block three times, reach for a loop. Use a for loop when walking a known range or list, and save while loops for open-ended retries like guessing a PIN.',
-          'Always trace what changes inside a while loop so every path eventually reaches an exit.',
+          'Pelajari peran Data Structure di Python, perbandingan penggunaan List dan Dictionary, cara memodifikasi serta mengurutkan isi List, hingga mengelola pasangan Key dan Value di dalam Dictionary.',
+        ],
+        articleBlocks: [
+          {
+            type: 'part',
+            label: 'Part 1',
+            title: 'Pengenalan Data Structure',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Kenapa Kita Butuh Data Structure?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Saat programmu masih kecil, menyimpan data di dalam variable biasa terasa mudah. Namun, bayangkan jika kamu membuat aplikasi toko online yang memiliki 500 nama produk, atau game yang memiliki 100 daftar skor pemain.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Membuat variable satu per satu jelas tidak mungkin dilakukan. Kode akan menjadi sangat panjang, sulit dicari, dan hampir mustahil untuk diperbarui.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Tanpa Data Structure (repot jika datanya ratusan)
+produk1 = "Sepatu"
+produk2 = "Jaket"
+produk3 = "Topi"
+print(produk1, produk2, produk3)
+
+# Dengan Data Structure (rapi dalam 1 wadah)
+daftar_produk = ["Sepatu", "Jaket", "Topi"]
+print(daftar_produk)`,
+            output: `Sepatu Jaket Topi
+['Sepatu', 'Jaket', 'Topi']`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Di sinilah **Data Structure** (Struktur Data) berperan. Data Structure adalah cara khusus untuk mengatur, mengelompokkan, dan menyimpan banyak data sekaligus di dalam satu tempat agar komputer bisa mengolahnya dengan cepat dan rapi.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l3-p1-cp1',
+            language: 'python',
+            prompt:
+              'Tiga barang di bawah ini masih disimpan di variable terpisah satu per satu. Rapikan ketiganya ke dalam **1 variable List** menggunakan kurung siku `[]`, lalu tampilkan List barumu ke layar dengan `print()`!',
+            starterCode: `produk1 = "Mouse"\nproduk2 = "Keyboard"\nproduk3 = "Headset"\n`,
+            check: {
+              requireListLiteralMinItems: 3,
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Contoh Dasar: List dan Dictionary',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di Python, ada dua Data Structure yang paling sering digunakan oleh programmer, yaitu **List** dan **Dictionary**.',
+          },
+          {
+            type: 'paragraph',
+            text: '**List** digunakan saat kamu hanya butuh menyimpan daftar data secara berurutan menggunakan kurung siku `[]`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Contoh List: menyimpan daftar nama buah secara berurutan
+daftar_buah = ["Apel", "Mangga", "Jeruk"]
+print(daftar_buah)`,
+            output: `['Apel', 'Mangga', 'Jeruk']`,
+          },
+          {
+            type: 'paragraph',
+            text: '**Dictionary** digunakan saat kamu butuh menyimpan data yang memiliki label atau keterangan khusus menggunakan kurung kurawal `{}`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Contoh Dictionary: menyimpan data satu buah beserta harganya
+harga_buah = {
+  "Apel": 15000,
+  "Mangga": 20000
+}
+print(harga_buah)`,
+            output: `{'Apel': 15000, 'Mangga': 20000}`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l3-p1-cp2',
+            language: 'python',
+            prompt:
+              'Buatlah **1 buah List** menggunakan `[]` (minimal 2 item) dan **1 buah Dictionary** menggunakan `{}` (minimal 2 pasang data dengan tanda `:`), lalu tampilkan keduanya menggunakan `print()`!',
+            check: {
+              requireListLiteralMinItems: 2,
+              requireDictLiteralMinPairs: 2,
+              minPrintCalls: 1,
+              mustIncludeOutput: ['[', '{'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Mana yang Lebih Baik untuk Digunakan?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jadi, apakah kita harus selalu menggunakan salah satu dari konsep Data Structure yang ada? Jika iya, mana yang lebih baik antara List dan Dictionary?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jawabannya adalah tidak ada yang lebih baik secara mutlak. Semuanya tergantung pada bentuk data yang sedang kamu tangani.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jika kamu hanya ingin menyimpan kumpulan data yang sejenis dan mementingkan urutan, seperti daftar antrean atau daftar nama siswa, gunakan **List**.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Namun, jika setiap data memiliki pasangan label dan nilai yang spesifik, seperti biodata pengguna atau daftar harga barang, maka **Dictionary** adalah pilihan yang jauh lebih tepat.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Cocok pakai List: hanya butuh urutan antrean
+antrean = ["Budi", "Sinta", "Raka"]
+print("Antrean pertama:", antrean[0])
+
+# Cocok pakai Dictionary: butuh label yang jelas untuk tiap data
+biodata = {
+  "nama": "Budi",
+  "umur": 15,
+  "kota": "Balikpapan"
+}
+print("Kota asal:", biodata["kota"])`,
+            output: `Antrean pertama: Budi
+Kota asal: Balikpapan`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l3-p1-cp3',
+            language: 'python',
+            prompt:
+              'Gunakan kedua struktur data di bawah ini sesuai keunggulannya: tampilkan nama antrean kedua (`"Sinta"`) dari List `antrean` menggunakan **Index**, lalu tampilkan kota asal dari Dictionary `biodata` menggunakan **Key `"kota"`** lewat `print()`!',
+            starterCode: `antrean = ["Budi", "Sinta", "Raka"]\nbiodata = {\n  "nama": "Sinta",\n  "umur": 15,\n  "kota": "Balikpapan"\n}\n`,
+            check: {
+              requireIndexAccess: true,
+              requireDictKeyAccess: true,
+              minPrintCalls: 1,
+              mustIncludeOutput: ['Sinta', 'Balikpapan'],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 1',
+            description:
+              'Buka salah satu study case Part 1 untuk mempraktikkan pemilihan dan penggunaan List serta Dictionary di halaman workspace.',
+            caseIds: ['py-l3-p1-c1', 'py-l3-p1-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 2',
+            title: 'Managing Item di dalam List',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Membuat dan Memodifikasi List',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di dunia nyata, isi sebuah daftar jarang sekali diam di tempat. Daftar belanja bisa bertambah, salah ketik perlu diubah, dan barang yang batal dibeli harus dihapus.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Mari kita mulai dengan membuat satu List awal.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `tas = ["Buku", "Pulpen", "Botol"]
+print(tas)`,
+            output: `['Buku', 'Pulpen', 'Botol']`,
+          },
+          {
+            type: 'subheading',
+            text: 'Menambah Item di Akhir dengan `.append()`',
+          },
+          {
+            type: 'paragraph',
+            text: 'Method `.append()` digunakan untuk memasukkan satu item baru ke urutan paling belakang.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `tas.append("Kunci")
+print(tas)`,
+            output: `['Buku', 'Pulpen', 'Botol', 'Kunci']`,
+          },
+          {
+            type: 'subheading',
+            text: 'Menyisipkan Item di Posisi Tertentu dengan `.insert()`',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jika kamu ingin memasukkan item di posisi tertentu, gunakan `.insert(index, item)`. Item yang sudah ada di posisi tersebut akan otomatis bergeser ke kanan.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Menyisipkan "Dompet" di index 1
+tas.insert(1, "Dompet")
+print(tas)`,
+            output: `['Buku', 'Dompet', 'Pulpen', 'Botol', 'Kunci']`,
+          },
+          {
+            type: 'subheading',
+            text: 'Mengubah Data yang Sudah Ada',
+          },
+          {
+            type: 'paragraph',
+            text: 'Untuk mengganti isi item tertentu, cukup panggil nomor **Index**-nya lalu berikan nilai baru dengan tanda `=`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Mengubah index 0 ("Buku") menjadi "Laptop"
+tas[0] = "Laptop"
+print(tas)`,
+            output: `['Laptop', 'Dompet', 'Pulpen', 'Botol', 'Kunci']`,
+          },
+          {
+            type: 'subheading',
+            text: 'Menghapus Item dengan `.remove()`',
+          },
+          {
+            type: 'paragraph',
+            text: 'Method `.remove()` digunakan untuk menghapus item tertentu berdasarkan nama nilainya.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `tas.remove("Pulpen")
+print(tas)`,
+            output: `['Laptop', 'Dompet', 'Botol', 'Kunci']`,
+          },
+          {
+            type: 'subheading',
+            divider: true,
+            text: 'Kenapa Kita Harus Tahu Cara Mengelola List?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kenapa kita tidak langsung saja mengetik ulang isi List secara manual dari awal?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Karena saat aplikasi sudah berjalan dan dipakai oleh pengguna, programmer tidak bisa lagi ikut campur mengedit kode. Pengguna harus bisa menambah barang ke keranjang belanja, mengganti pesanan, atau menghapus item sendiri.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan menguasai `.append()`, `.insert()`, ubah index, dan `.remove()`, programmu menjadi hidup dan mampu merespons perubahan data secara otomatis.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l3-p2-cp1',
+            language: 'python',
+            prompt:
+              'Kelola isi List `keranjang` di bawah ini: tambahkan 1 barang baru menggunakan **`.append()`** atau **`.insert()`**, hapus `"Pensil"` menggunakan **`.remove()`**, lalu tampilkan isi `keranjang` terbaru dengan `print()`!',
+            starterCode: `keranjang = ["Buku", "Pensil", "Penghapus"]\n`,
+            check: {
+              requireAnyMethodCall: ['append', 'insert'],
+              requireMethodCall: 'remove',
+              minPrintCalls: 1,
+              mustIncludeOutput: ['['],
+              mustExcludeLastLine: ['Pensil'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Sorting dan Grouping Data',
+          },
+          {
+            type: 'paragraph',
+            text: 'Ketika data di dalam List semakin banyak, kita sering kali perlu merapikannya agar mudah dibaca.',
+          },
+          {
+            type: 'subheading',
+            text: 'Sorting (Mengurutkan Data)',
+          },
+          {
+            type: 'paragraph',
+            text: '**Sorting** adalah proses mengurutkan isi List, baik dari kecil ke besar untuk angka, maupun dari A ke Z untuk teks. Di Python, kamu cukup menggunakan method `.sort()`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `skor = [45, 90, 15, 75]
+skor.sort()
+print("Skor terurut:", skor)`,
+            output: `Skor terurut: [15, 45, 75, 90]`,
+          },
+          {
+            type: 'subheading',
+            text: 'Grouping (Mengelompokkan Data)',
+          },
+          {
+            type: 'paragraph',
+            text: '**Grouping** adalah cara mengelompokkan beberapa List kecil ke dalam satu List besar. Dalam istilah pemrograman, List yang berada di dalam List lain disebut **Nested List**.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Mengelompokkan menu berdasarkan kategori makanan dan minuman
+makanan = ["Nasi Goreng", "Mie Ayam"]
+minuman = ["Es Teh", "Kopi"]
+
+menu_kafe = [makanan, minuman]
+print("Semua menu:", menu_kafe)
+print("Grup minuman:", menu_kafe[1])`,
+            output: `Semua menu: [['Nasi Goreng', 'Mie Ayam'], ['Es Teh', 'Kopi']]
+Grup minuman: ['Es Teh', 'Kopi']`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Pada contoh di atas, `menu_kafe[1]` mengambil seluruh grup List `minuman` sekaligus karena posisinya berada di index 1.',
+          },
+          {
+            type: 'subheading',
+            divider: true,
+            text: 'Kenapa Kita Harus Tahu Sorting dan Grouping?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan membuka daftar kontak di HP yang namanya acak-acakan, atau melihat papan skor game (*leaderboard*) yang angkanya tidak berurutan. Pasti sangat membingungkan.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Sorting membuat data jauh lebih mudah dicari oleh manusia. Sementara Grouping membantu kita memisahkan data berdasarkan kategorinya, seperti memisahkan folder senjata dan folder baju di dalam *inventory* game.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l3-p2-cp2',
+            language: 'python',
+            prompt:
+              'Urutkan angka di dalam List `skor_turnamen` dari nilai terkecil ke terbesar menggunakan method **`.sort()`**, lalu cetak hasilnya ke layar dengan `print()`!',
+            starterCode: `skor_turnamen = [70, 95, 40, 85]\n`,
+            check: {
+              requireMethodCall: 'sort',
+              minPrintCalls: 1,
+              mustIncludeOutput: ['[40, 70, 85, 95]'],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 2',
+            description:
+              'Buka salah satu study case Part 2 untuk melatih modifikasi List dengan .append(), .insert(), .remove(), serta pengurutan .sort() di halaman workspace.',
+            caseIds: ['py-l3-p2-c1', 'py-l3-p2-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 3',
+            title: 'Pengenalan Dictionary',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Apa itu Dictionary?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan sebuah **kamus bahasa** atau **buku kontak di HP**. Saat kamu ingin mencari nomor telepon "Budi", kamu tidak perlu menghafal bahwa Budi ada di urutan ke-47. Kamu cukup mencari label namanya, lalu langsung menemukan nomornya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dalam Python, konsep ini disebut **Dictionary**. Dictionary adalah struktur data yang menyimpan informasi secara berpasangan dalam format **Key** dan **Value**.',
+          },
+          {
+            type: 'paragraph',
+            text: '**Key** adalah label atau kata kuncinya (harus unik, tidak boleh kembar). Sedangkan **Value** adalah isi atau nilai yang tersimpan di balik label tersebut.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Visualisasi buku kontak dalam bentuk Dictionary:
+#   Key (Label)  :  Value (Isi)
+kontak = {
+  "Budi": "0812-3456-7890",
+  "Sinta": "0852-9876-5432"
+}
+
+# Cukup panggil Key-nya, tidak perlu hafal nomor urutan
+print("Nomor Budi:", kontak["Budi"])`,
+            output: `Nomor Budi: 0812-3456-7890`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l3-p3-cp1',
+            language: 'python',
+            prompt:
+              'Buatlah **1 buah Dictionary** menggunakan kurung kurawal `{}` yang memiliki minimal **2 pasangan Key dan Value** bebas (misalnya daftar kontak teman atau harga menu), lalu panggil salah satu **Key**-nya di dalam `print()`!',
+            check: {
+              requireDictLiteralMinPairs: 2,
+              requireDictKeyAccess: true,
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Struktur Dictionary vs. List',
+          },
+          {
+            type: 'paragraph',
+            text: 'Perbedaan paling mendasar antara List dan Dictionary ada pada cara kita memanggil datanya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di dalam **List**, data dipanggil menggunakan nomor urutan (**Index**) seperti `0`, `1`, `2`. Cara ini bagus untuk daftar sederhana, tapi membingungkan jika datanya punya banyak keterangan berbeda.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di dalam **Dictionary**, data dipanggil menggunakan label (**Key**) seperti `"nama"` atau `"level"`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Struktur Dictionary:
+# nama_dict = { "key1": value1, "key2": value2 }
+
+karakter = {
+  "nama": "Kairo",
+  "level": 10,
+  "hp": 100
+}`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l3-p3-cp2',
+            language: 'python',
+            prompt:
+              'Ubah data barang pada komentar di bawah menjadi sebuah **Dictionary** yang rapi dengan **3 Key** yang jelas (misalnya `"nama"`, `"harga"`, dan `"stok"`), lalu tampilkan Dictionary tersebut dengan `print()`!',
+            starterCode: `# Data di bawah masih tanpa label:\n# ["Mechanical Keyboard", 450000, 12]\n`,
+            check: {
+              requireDictLiteralMinPairs: 3,
+              minPrintCalls: 1,
+              mustIncludeOutput: ['{'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Cara Menggunakan Dictionary',
+          },
+          {
+            type: 'subheading',
+            text: 'Membuat dan Mengakses Data',
+          },
+          {
+            type: 'paragraph',
+            text: 'Untuk mengambil satu nilai dari Dictionary, tuliskan nama Dictionary diikuti tanda kurung siku `[]` yang berisi nama **Key**-nya.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `karakter = {
+  "nama": "Kairo",
+  "level": 10,
+  "hp": 100
+}
+
+print("Nama karakter:", karakter["nama"])
+print("Level saat ini:", karakter["level"])`,
+            output: `Nama karakter: Kairo
+Level saat ini: 10`,
+          },
+          {
+            type: 'subheading',
+            text: 'Menambah Data Baru',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa langsung menambahkan pasangan *Key* dan *Value* baru kapan saja cukup dengan menuliskan nama *Key* baru di dalam kurung siku `[]`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `karakter["senjata"] = "Pedang Kayu"
+print(karakter)`,
+            output: `{'nama': 'Kairo', 'level': 10, 'hp': 100, 'senjata': 'Pedang Kayu'}`,
+          },
+          {
+            type: 'subheading',
+            text: 'Mengubah Data yang Sudah Ada',
+          },
+          {
+            type: 'paragraph',
+            text: 'Caranya sama persis dengan menambah data. Jika *Key* yang kamu tulis sudah ada sebelumnya, Python akan otomatis menimpa *Value* lamanya dengan yang baru.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `karakter["level"] = 11
+print("Level naik menjadi:", karakter["level"])`,
+            output: `Level naik menjadi: 11`,
+          },
+          {
+            type: 'subheading',
+            text: 'Menghapus Data dengan `.pop()`',
+          },
+          {
+            type: 'paragraph',
+            text: 'Untuk menghapus satu pasangan data dari Dictionary, gunakan method `.pop()` dan masukkan nama *Key* yang ingin dibuang.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `karakter.pop("hp")
+print(karakter)`,
+            output: `{'nama': 'Kairo', 'level': 11, 'senjata': 'Pedang Kayu'}`,
+          },
+          {
+            type: 'subheading',
+            divider: true,
+            text: 'Kenapa Kita Harus Tahu Tentang Dictionary?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Hampir semua data di aplikasi modern berbentuk objek yang punya banyak keterangan. Contohnya profil akun Instagram (username, followers, bio) atau data barang di e-commerce (nama produk, harga, stok).',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jika data profil seperti itu dipaksa masuk ke List, kamu akan kesulitan mengingat apakah index `1` itu umur, skor, atau jumlah followers.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Jika dipaksa pakai List (membingungkan saat dibaca)
+akun_list = ["rvn_dev", 1250, True]
+print("Angka apa ini?", akun_list[1])
+
+# Jika pakai Dictionary (langsung jelas maknanya)
+akun_dict = {
+  "username": "rvn_dev",
+  "followers": 1250,
+  "verified": True
+}
+print("Jumlah followers:", akun_dict["followers"])`,
+            output: `Angka apa ini? 1250
+Jumlah followers: 1250`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan Dictionary, kode menjadi jauh lebih mudah dibaca manusia karena setiap data punya label (*Key*) yang jelas.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l3-p3-cp3',
+            language: 'python',
+            prompt:
+              'Modifikasi Dictionary `karakter` di bawah ini: tambahkan Key baru atau ubah salah satu nilai Key menggunakan `karakter["..."] = ...`, hapus Key `"hp"` menggunakan **`.pop("hp")`**, lalu tampilkan isi `karakter` terbaru dengan `print()`!',
+            starterCode: `karakter = {\n  "nama": "Kairo",\n  "level": 10,\n  "hp": 100\n}\n`,
+            check: {
+              requireDictKeyAssignment: true,
+              requireMethodCall: 'pop',
+              minPrintCalls: 1,
+              mustIncludeOutput: ['{'],
+              mustExcludeLastLine: ["'hp'"],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 3',
+            description:
+              'Buka salah satu study case Part 3 untuk melatih pembuatan, penambahan, pembaruan, dan penghapusan Key-Value pada Dictionary di halaman workspace.',
+            caseIds: ['py-l3-p3-c1', 'py-l3-p3-c2'],
+          },
         ],
         cases: [
           {
-            id: 'py-l3-c1',
-            folderName: 'locker-pin-guard',
-            title: 'Campus Locker 3-Try PIN Guard',
-            duration: '20 mins',
-            mode: 'Solo / Pair',
+            id: 'py-l3-p1-c1',
+            partLabel: 'Part 1',
+            folderName: 'make-your-own-data-structure',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
+            mode: 'Solo',
             scenario:
-              'Give a student up to 3 attempts to enter the right locker PIN before locking the keypad.',
+              'Pilih satu tema yang kamu suka, misalnya daftar karakter game favorit, daftar menu kafe, atau koleksi buku.',
             tasks: [
-              'Track remaining attempts inside a while loop.',
-              'Break immediately with an unlock confirmation on match.',
-              'Show remaining tries after misses and a lockout message at zero.',
+              'Buatlah **1 List** untuk menyimpan minimal **3 nama item** secara berurutan.',
+              'Buatlah **1 Dictionary** untuk menyimpan detail dari salah satu item tersebut (minimal **2 pasang data**).',
+              'Tampilkan keduanya menggunakan `print()` agar kamu bisa melihat langsung perbedaan tampilan antara List dan Dictionary.',
             ],
           },
           {
-            id: 'py-l3-c2',
-            folderName: 'savings-milestone',
-            title: '7-Day Savings Milestone Loop',
+            id: 'py-l3-p1-c2',
+            partLabel: 'Part 1',
+            folderName: 'koleksi-toko-musik',
+            title: 'Study Case 2: Catatan Koleksi Toko Musik',
             duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya punya toko piringan hitam kecil. Saya ingin menyimpan daftar 3 genre musik yang paling laris di toko saya, yaitu Rock, Jazz, dan Pop. Selain itu, saya juga ingin mencatat detail satu album terbaru: judulnya \'Midnight\', artisnya \'The Echo\', dan harganya 250000."*',
+            },
+            scenario:
+              'Pikirkan mana data yang cocok masuk ke List dan mana yang cocok masuk ke Dictionary. Daftar genre hanya berupa urutan teks biasa, jadi gunakan **List**. Sementara detail album memiliki label yang jelas (judul, artis, harga), jadi gunakan **Dictionary**.',
+            tasks: [
+              'Simpan daftar 3 genre musik yang paling laris (`"Rock"`, `"Jazz"`, dan `"Pop"`) ke dalam sebuah **List**.',
+              'Simpan detail satu album terbaru (judul `"Midnight"`, artis `"The Echo"`, dan harga `250000`) ke dalam sebuah **Dictionary** dengan label Key yang jelas.',
+              'Buat kedua struktur data tersebut dan cetak hasilnya ke layar menggunakan `print()`.',
+            ],
+          },
+          {
+            id: 'py-l3-p2-c1',
+            partLabel: 'Part 2',
+            folderName: 'make-your-own-list-manager',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
             mode: 'Solo',
             scenario:
-              'Collect 7 daily savings amounts and spot the exact day the running total crosses the target.',
+              'Buat sebuah program pengelola daftar dengan tema bebas, misalnya daftar lagu favorit, daftar tugas harian, atau daftar pemain tim olahraga.',
             tasks: [
-              'Loop across Days 1 to 7 accumulating a running total.',
-              'Record the first day number that reaches or exceeds the goal.',
-              'Print total saved, daily average, and milestone day.',
+              'Mulai dengan **1 List** berisi **3 item awal**.',
+              'Lakukan keempat aksi ini secara berurutan: tambahkan 1 item di akhir (`.append()`), sisipkan 1 item di posisi awal (`.insert()`), ubah 1 item lama, dan hapus 1 item (`.remove()`).',
+              'Terakhir, urutkan List tersebut menggunakan `.sort()` dan tampilkan hasil akhirnya dengan `print()`.',
+            ],
+          },
+          {
+            id: 'py-l3-p2-c2',
+            partLabel: 'Part 2',
+            folderName: 'pengelola-pesanan-kafe',
+            title: 'Study Case 2: Pengelola Pesanan Kafe',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya kasir kafe. Saat ini ada pesanan di layar: [\'Kopi\', \'Teh\', \'Roti\']. Tiba-tiba pelanggan menambah \'Kue\' di urutan terakhir, lalu ada pesanan VIP \'Matcha\' yang harus diselipkan di urutan paling depan (index 0). Setelah itu, pelanggan membatalkan \'Teh\'. Tolong rapikan daftar pesanannya sesuai abjad agar dapur mudah membacanya."*',
+            },
+            scenario:
+              'Buat List awal sesuai pesanan yang ada. Gunakan `.append()` untuk memasukkan `"Kue"`, lalu `.insert(0, "Matcha")` untuk menyelipkan pesanan VIP.',
+            tasks: [
+              'Buat List awal berisi daftar pesanan `["Kopi", "Teh", "Roti"]`.',
+              'Gunakan `.append()` untuk memasukkan `"Kue"`, lalu `.insert(0, "Matcha")` untuk menyelipkan pesanan VIP di urutan paling depan.',
+              'Gunakan `.remove()` untuk menghapus `"Teh"`, lalu akhiri dengan `.sort()` dan tampilkan daftar pesanan finalnya ke layar.',
+            ],
+          },
+          {
+            id: 'py-l3-p3-c1',
+            partLabel: 'Part 3',
+            folderName: 'make-your-own-dictionary',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah Dictionary untuk mendeskripsikan satu objek sesuai minatmu, misalnya profil karakter game, spesifikasi gadget impian, atau biodata hewan peliharaan.',
+            tasks: [
+              'Masukkan minimal **3 pasang *Key* dan *Value* awal**, lalu tampilkan salah satu nilainya menggunakan `print()`.',
+              'Lakukan 3 perubahan pada Dictionary tersebut: tambahkan **1 *Key* baru**, ubah nilai dari **1 *Key* yang sudah ada**, dan hapus **1 *Key*** menggunakan `.pop()`.',
+              'Cetak isi Dictionary terakhirnya ke layar menggunakan `print()`.',
+            ],
+          },
+          {
+            id: 'py-l3-p3-c2',
+            partLabel: 'Part 3',
+            folderName: 'kartu-stok-toko-buku',
+            title: 'Study Case 2: Kartu Stok Barang Toko Buku',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya butuh program untuk mencatat detail satu buku di gudang. Awalnya buku tersebut punya judul \'Laskar Pelangi\', stok 15, dan harga 85000. Hari ini ada tambahan informasi baru, yaitu rak \'A2\'. Selain itu, ada 5 buku yang terjual sehingga stoknya sekarang berubah menjadi 10. Karena sedang ada revisi harga, hapus dulu data \'harga\' dari catatan tersebut."*',
+            },
+            scenario:
+              'Buat Dictionary awal berisi `judul`, `stok`, dan `harga`. Tambahkan key baru `rak` dengan nilai `"A2"`, ubah `stok` menjadi `10`, lalu hapus `harga` menggunakan `.pop()`.',
+            tasks: [
+              'Buat Dictionary awal berisi `judul` (`"Laskar Pelangi"`), `stok` (`15`), dan `harga` (`85000`).',
+              'Tambahkan key baru `"rak"` dengan nilai `"A2"`, lalu ubah nilai `"stok"` menjadi `10`.',
+              'Hapus key `"harga"` menggunakan `.pop()`, kemudian tampilkan seluruh isi Dictionary terbaru ke layar menggunakan `print()`.',
             ],
           },
         ],
@@ -927,40 +1580,657 @@ print("Nilai rata-rata:", rata_rata)`,
       {
         id: 'py-l4',
         label: 'Lesson 4',
-        topic: 'Lists & Sorting',
-        posterHeadline: ['LISTS,', 'ORDER &', 'SLICING'],
-        youtubeId: 'W8KRzm-HUcc',
+        topic: 'Loops di Python',
+        posterHeadline: ['LOOPS:', 'FOR &', 'WHILE'],
         description: [
-          'Lesson 04.. Lists let one variable hold an entire playlist, queue, or scoreboard in order. Sorting, slicing, and iterating directly over items keeps collection code compact and readable.',
-          'Reach for enumerate() whenever you want numbered output without babysitting a manual counter variable.',
+          'Pelajari cara menjalankan kode secara berulang menggunakan For Loop dan While Loop, aturan wajib indentasi di Python, serta cara menghindari Infinite Loop.',
+        ],
+        articleBlocks: [
+          {
+            type: 'part',
+            label: 'Part 1',
+            title: 'Pengenalan Loops',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Kenapa Kita Butuh Loop?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan kamu diminta mencetak kalimat `"Saya siap belajar Python"` sebanyak 50 kali di layar. Jika ditulis manual, kamu harus mengetik `print()` sebanyak 50 baris.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Cara seperti itu sangat membuang waktu dan membuat kode menjadi sangat panjang. Jika ada satu huruf yang salah ketik, kamu harus memperbaikinya di 50 tempat.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di sinilah **Loop** (Perulangan) bekerja. Loop adalah cara komputer menjalankan satu blok kode yang sama secara berulang-ulang secara otomatis. Setiap satu kali putaran perulangan disebut **Iteration** (Iterasi).',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Tanpa Loop (melelahkan jika harus mencetak 100 kali)
+print("Halo Coder!")
+print("Halo Coder!")
+print("Halo Coder!")
+
+# Dengan Loop (cukup 2 baris untuk mengulang berapa kali pun)
+for i in range(3):
+  print("Halo Coder!")`,
+            output: `Halo Coder!
+Halo Coder!
+Halo Coder!`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan menggunakan Loop, kodemu menjadi jauh lebih singkat, rapi, dan mudah diperbaiki.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l4-p1-cp1',
+            language: 'python',
+            prompt:
+              'Empat baris `print()` di bawah ini masih ditulis berulang secara manual. Ganti keempat baris tersebut menjadi **1 buah `for` loop** menggunakan `range(4)` yang mencetak kalimatnya 4 kali secara otomatis!',
+            starterCode: `print("Siap belajar Loop!")\nprint("Siap belajar Loop!")\nprint("Siap belajar Loop!")\nprint("Siap belajar Loop!")`,
+            check: {
+              requireForLoop: true,
+              requireRangeCall: true,
+              minPrintCalls: 1,
+              maxPrintCalls: 1,
+              minOutputLines: 4,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Dua Jenis Loop: For Loop dan While Loop',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di Python, ada dua jenis Loop utama yang akan kita pelajari, yaitu **For Loop** dan **While Loop**. Keduanya sama-sama mengulang kode, tetapi cara kerjanya berbeda.',
+          },
+          {
+            type: 'paragraph',
+            text: '**For Loop** digunakan ketika kamu **sudah tahu pasti** berapa kali kode harus diulang. Contohnya, mengulang tepat 5 kali, atau membaca setiap item di dalam sebuah List yang jumlahnya sudah jelas.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Contoh For Loop: kita tahu pasti ingin mengulang 3 kali
+for angka in range(3):
+  print("Putaran ke:", angka)`,
+            output: `Putaran ke: 0
+Putaran ke: 1
+Putaran ke: 2`,
+          },
+          {
+            type: 'paragraph',
+            text: '**While Loop** digunakan ketika kamu **belum tahu pasti** berapa kali kode akan diulang. Perulangan akan terus berjalan selama sebuah syarat atau **Condition** (Kondisi) masih bernilai benar (`True`).',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan sebuah **toko yang sedang buka**. Selama papan tanda di pintu bertuliskan `"BUKA"`, kasir akan terus melayani pelanggan yang datang, tidak peduli apakah pelanggannya 5 orang atau 50 orang. Begitu papan tanda diubah menjadi `"TUTUP"`, kasir langsung berhenti bekerja.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Contoh While Loop: analogi toko buka dan tutup
+toko_buka = True
+
+while toko_buka == True:
+  print("Selamat datang! Silakan berbelanja.")
+  toko_buka = False
+
+print("Maaf, toko sudah tutup.")`,
+            output: `Selamat datang! Silakan berbelanja.
+Maaf, toko sudah tutup.`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l4-p1-cp2',
+            language: 'python',
+            prompt:
+              'Kode `while` di bawah ini belum mengubah kondisi `mesin_aktif`, sehingga jika dijalankan akan berulang terus tanpa henti! Tambahkan perintah untuk mengubah `mesin_aktif` menjadi **`False`** di dalam blok `while` agar mesin berhenti dengan aman.',
+            starterCode: `mesin_aktif = True\n\nwhile mesin_aktif == True:\n  print("Mesin sedang bekerja...")\n\nprint("Mesin dimatikan.")`,
+            check: {
+              requireWhileLoop: true,
+              minPrintCalls: 2,
+              minOutputLines: 2,
+              mustIncludeOutput: ['Mesin sedang bekerja...', 'Mesin dimatikan.'],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 1',
+            description:
+              'Buka salah satu study case Part 1 untuk mempraktikkan pembuatan perulangan dasar di halaman workspace.',
+            caseIds: ['py-l4-p1-c1', 'py-l4-p1-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 2',
+            title: 'Pembuatan dan Penggunaan For Loop',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Membedah Sintaks For Loop',
+          },
+          {
+            type: 'paragraph',
+            text: 'Mari kita bedah bagian-bagian penting saat menulis `for` loop di Python.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Rumus dasar For Loop:
+# for nama_counter in range(jumlah_ulang):
+#   kode yang ingin diulang
+
+for i in range(4):
+  print("Nomor:", i)`,
+            output: `Nomor: 0
+Nomor: 1
+Nomor: 2
+Nomor: 3`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Kata kunci `for` memberi tahu Python bahwa kita akan memulai perulangan.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Huruf `i` disebut **Counter Variable** (Variable Penghitung). Variable ini otomatis menyimpan angka urutan putaran saat ini. Kamu bebas menamainya apa saja, seperti `angka`, `item`, atau `hitung`.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kata kunci `in range(4)` artinya Python akan membuat rentang angka sebanyak 4 kali, yang selalu dimulai dari `0` sampai `3` (berhenti sebelum angka 4). Tanda titik dua `:` di akhir baris wajib ditulis sebagai penanda awal blok kode yang akan diulang.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l4-p2-cp1',
+            language: 'python',
+            prompt:
+              'Buatlah sebuah **`for` loop** menggunakan `range(5)` dan cetak nilai **Counter Variable**-nya di setiap putaran menggunakan `print()` (sehingga layar menampilkan angka `0` sampai `4`).',
+            check: {
+              requireForLoop: true,
+              requireRangeCall: true,
+              minPrintCalls: 1,
+              maxPrintCalls: 1,
+              minOutputLines: 5,
+              mustIncludeOutput: ['0', '4'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Eksplorasi Penggunaan For Loop',
+          },
+          {
+            type: 'paragraph',
+            text: 'For Loop bisa dikombinasikan dengan semua materi yang sudah kamu pelajari sebelumnya.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 1: Menggunakan Input di dalam Loop',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa menaruh `input()` di dalam loop agar program bertanya berulang kali tanpa harus menulis banyak variable.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `for i in range(3):
+  nama = input("Masukkan nama tamu: ")
+  print("Halo,", nama)`,
+            output: `Masukkan nama tamu: Budi
+Halo, Budi
+Masukkan nama tamu: Sinta
+Halo, Sinta
+Masukkan nama tamu: Raka
+Halo, Raka`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Di sini, Python menjalankan `input()` dan `print()` sebanyak 3 kali secara berurutan. Setiap putaran baru, isi variable `nama` langsung diperbarui dengan ketikan pengguna yang terbaru.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 2: Kombinasi dengan Variable dan Counter Variable',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa menggabungkan *counter variable* dengan variable lain untuk membuat perhitungan total secara bertahap.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `total_tabungan = 0
+
+for hari in range(1, 4):
+  total_tabungan = total_tabungan + 5000
+  print("Hari ke-", hari, "Total tabungan:", total_tabungan)`,
+            output: `Hari ke- 1 Total tabungan: 5000
+Hari ke- 2 Total tabungan: 10000
+Hari ke- 3 Total tabungan: 15000`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Penggunaan `range(1, 4)` membuat hitungan dimulai dari angka `1` dan berhenti sebelum `4` (yaitu `1, 2, 3`). Di setiap putaran, variable `total_tabungan` ditambah `5000` lalu dicetak bersama *counter variable* `hari`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 3: Loop pada List',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu tidak selalu harus memakai `range()`. For Loop bisa langsung membaca isi sebuah List satu per satu dari depan sampai belakang.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `inventory = ["Pedang", "Perisai", "Ramuan"]
+
+for item in inventory:
+  print("Kamu membawa:", item)`,
+            output: `Kamu membawa: Pedang
+Kamu membawa: Perisai
+Kamu membawa: Ramuan`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Pada contoh ini, variable `item` akan otomatis mengambil setiap *element* di dalam `inventory` secara bergantian hingga isi List habis.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 4: Loop pada Dictionary',
+          },
+          {
+            type: 'paragraph',
+            text: 'For Loop juga bisa dipakai untuk membaca seluruh isi Dictionary menggunakan method `.items()` agar kita mendapatkan pasangan **Key** dan **Value**-nya sekaligus.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `harga_menu = {
+  "Kopi": 15000,
+  "Teh": 10000,
+  "Roti": 12000
+}
+
+for menu, harga in harga_menu.items():
+  print(menu, "harganya Rp", harga)`,
+            output: `Kopi harganya Rp 15000
+Teh harganya Rp 10000
+Roti harganya Rp 12000`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Di setiap putaran, variable `menu` akan mengambil *Key*-nya, dan variable `harga` akan mengambil *Value*-nya.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l4-p2-cp2',
+            language: 'python',
+            prompt:
+              'Gunakan **`for` loop** untuk membaca setiap item di dalam List `daftar_menu` di bawah ini satu per satu, lalu tampilkan ke layar menggunakan `print()`!',
+            starterCode: `daftar_menu = ["Nasi Goreng", "Mie Ayam", "Es Teh"]\n`,
+            check: {
+              requireForLoop: true,
+              minPrintCalls: 1,
+              maxPrintCalls: 1,
+              minOutputLines: 3,
+              mustIncludeOutput: ['Nasi Goreng', 'Mie Ayam', 'Es Teh'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Mini Literacy: Indentasi di Python',
+          },
+          {
+            type: 'paragraph',
+            text: 'Pernahkah kamu memperhatikan bahwa kode di dalam `for` selalu ditulis agak menjorok ke kanan? Jarak spasi di awal baris ini disebut **Indentation** (Indentasi).',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di Python, indentasi bukan sekadar hiasan agar kode terlihat rapi. Indentasi adalah aturan wajib untuk memberi tahu komputer baris kode mana saja yang termasuk di dalam Loop, dan baris mana yang berada di luar Loop. Biasanya kita menggunakan 2 atau 4 spasi (atau 1 kali tombol `Tab`).',
+          },
+          {
+            type: 'subheading',
+            text: 'Contoh 1: Kode Tanpa Indentasi (Error)',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# SALAH: Tidak ada spasi di depan print
+for i in range(3):
+print("Halo")`,
+            output: `IndentationError: expected an indented block`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Karena `print("Halo")` sejajar dengan `for`, Python bingung dan langsung memunculkan pesan `IndentationError`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Contoh 2: Kode dengan Indentasi yang Benar',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# BENAR: Baris di dalam loop menjorok ke kanan
+for i in range(3):
+  print("Di dalam loop")
+
+print("Di luar loop, hanya dicetak sekali")`,
+            output: `Di dalam loop
+Di dalam loop
+Di dalam loop
+Di luar loop, hanya dicetak sekali`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Baris pertama yang menjorok ke kanan akan diulang sebanyak 3 kali. Begitu indentasi kembali rata kiri, Python tahu bahwa perulangan sudah selesai dan baris terakhir hanya dijalankan satu kali.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l4-p2-cp3',
+            language: 'python',
+            prompt:
+              'Kode di bawah ini masih terkena `IndentationError`! Berikan **indentasi (spasi di awal baris)** hanya pada baris `print` pertama agar diulang 3 kali di dalam loop, dan biarkan `print("Selesai pemanasan!")` tetap rata kiri di luar loop agar hanya dicetak **1 kali** di akhir.',
+            starterCode: `for i in range(3):\nprint("Pemanasan putaran ke-", i)\nprint("Selesai pemanasan!")`,
+            check: {
+              requireForLoop: true,
+              minPrintCalls: 2,
+              minOutputLines: 4,
+              maxOutputLines: 4,
+              maxOutputLinesFeedback:
+                'Pastikan `print("Selesai pemanasan!")` tetap rata kiri (tanpa spasi di depannya) agar berada di luar loop dan hanya dicetak 1 kali!',
+              mustIncludeOutput: [
+                'Pemanasan putaran ke-',
+                'Selesai pemanasan!',
+              ],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 2',
+            description:
+              'Buka salah satu study case Part 2 untuk melatih penggunaan For Loop pada List maupun Dictionary beserta aturan indentasi di halaman workspace.',
+            caseIds: ['py-l4-p2-c1', 'py-l4-p2-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 3',
+            title: 'Pembuatan dan Penggunaan While Loop',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Membedah Konsep While Loop',
+          },
+          {
+            type: 'paragraph',
+            text: 'Berbeda dengan `for` yang mengulang berdasarkan jumlah, `while` bekerja berdasarkan **Condition** (Syarat). Selama syarat tersebut masih bernilai benar (`True`), kode di dalamnya akan terus berjalan.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Rumus dasar While Loop:
+# while kondisi:
+#   kode yang ingin diulang
+#   perubahan kondisi (agar loop bisa berhenti)
+
+nyawa = 3
+
+while nyawa > 0:
+  print("Karakter masih bermain. Sisa nyawa:", nyawa)
+  nyawa = nyawa - 1
+
+print("Game Over!")`,
+            output: `Karakter masih bermain. Sisa nyawa: 3
+Karakter masih bermain. Sisa nyawa: 2
+Karakter masih bermain. Sisa nyawa: 1
+Game Over!`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Pada contoh di atas, syaratnya adalah `nyawa > 0`. Di setiap putaran, kita mengurangi `nyawa` sebanyak `1`. Begitu `nyawa` menyentuh `0`, syarat menjadi salah (`False`), sehingga perulangan langsung berhenti dan mencetak `"Game Over!"`.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Hati-hati, jika kamu lupa mengubah nilai `nyawa` di dalam loop, syaratnya akan selalu benar selamanya. Kondisi perulangan yang tidak pernah berhenti ini disebut **Infinite Loop**.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l4-p3-cp1',
+            language: 'python',
+            prompt:
+              'Buatlah sebuah **`while` loop** dengan syarat `energi > 0` yang mencetak nilai `energi` lalu mengurangi `energi` sebanyak `1` di setiap putaran (`energi = energi - 1`) agar tidak terjadi Infinite Loop!',
+            starterCode: `energi = 3\n`,
+            check: {
+              requireWhileLoop: true,
+              minPrintCalls: 1,
+              minOutputLines: 3,
+              mustIncludeOutput: ['3', '2', '1'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Kapan dan Kenapa Kita Memakai While Loop?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kita menggunakan `while` saat jumlah perulangannya bergantung pada aksi pengguna atau kejadian yang tidak bisa ditebak sebelumnya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Contohnya saat membuat sistem login yang terus meminta password sampai benar, atau game yang terus berjalan sampai pemain memilih menu `"keluar"`.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l4-p3-cp2',
+            language: 'python',
+            prompt:
+              'Buat simulasi menu game sederhana! Gunakan **`while menu != "keluar":`** untuk terus meminta `input()` ke dalam variable `menu`, lalu cetak pesan penutup di luar loop setelah pengguna mengetik `keluar`. *(Saat terminal meminta input, coba ketik menu bebas dulu, lalu ketik `keluar` untuk berhenti).*',
+            starterCode: `menu = ""\n`,
+            check: {
+              allowInput: true,
+              requireWhileLoop: true,
+              minInputCalls: 1,
+              minPrintCalls: 1,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Eksplorasi Penggunaan While Loop',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 1: While Loop dengan Input Pengguna',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di sini, program akan terus bertanya sampai pengguna mengetikkan kata kunci tertentu untuk berhenti.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `status_toko = "buka"
+
+while status_toko == "buka":
+  print("Melayani pelanggan baru...")
+  status_toko = input("Apakah toko masih buka? (ketik 'buka' atau 'tutup'): ")
+
+print("Toko resmi ditutup. Terima kasih!")`,
+            output: `Melayani pelanggan baru...
+Apakah toko masih buka? (ketik 'buka' atau 'tutup'): buka
+Melayani pelanggan baru...
+Apakah toko masih buka? (ketik 'buka' atau 'tutup'): tutup
+Toko resmi ditutup. Terima kasih!`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Selama pengguna mengetik `"buka"`, loop akan terus mengulang. Begitu pengguna mengetik `"tutup"`, kondisi `status_toko == "buka"` menjadi salah dan program berhenti.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 2: Mengumpulkan Data ke dalam List dengan While',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa mengombinasikan `while`, `input()`, dan `.append()` untuk mengisi List tanpa membatasi berapa banyak data yang dimasukkan pengguna.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `daftar_belanja = []
+barang = ""
+
+while barang != "selesai":
+  barang = input("Masukkan nama barang (ketik 'selesai' untuk berhenti): ")
+  daftar_belanja.append(barang)
+
+print("Isi catatan belanjamu:", daftar_belanja)`,
+            output: `Masukkan nama barang (ketik 'selesai' untuk berhenti): Susu
+Masukkan nama barang (ketik 'selesai' untuk berhenti): Roti
+Masukkan nama barang (ketik 'selesai' untuk berhenti): selesai
+Isi catatan belanjamu: ['Susu', 'Roti', 'selesai']`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Tanda `!=` artinya "tidak sama dengan". Jadi, selama isi variable `barang` bukan `"selesai"`, program akan terus meminta input dan memasukkannya ke dalam List `daftar_belanja`.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l4-p3-cp3',
+            language: 'python',
+            prompt:
+              'Kombinasikan **`while`**, **`input()`**, dan **`.append()`**! Selama `item != "selesai"`, minta nama barang dari pengguna lalu tambahkan ke dalam List `tas_petualang`. Setelah loop berhenti, tampilkan isi `tas_petualang` dengan `print()`. *(Ketik 1–2 barang di terminal, lalu ketik `selesai`).*',
+            starterCode: `tas_petualang = []\nitem = ""\n`,
+            check: {
+              allowInput: true,
+              requireWhileLoop: true,
+              minInputCalls: 1,
+              requireMethodCall: 'append',
+              minPrintCalls: 1,
+              mustIncludeOutput: ['['],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 3',
+            description:
+              'Buka salah satu study case Part 3 untuk membangun program interaktif menggunakan While Loop di halaman workspace.',
+            caseIds: ['py-l4-p3-c1', 'py-l4-p3-c2'],
+          },
         ],
         cases: [
           {
-            id: 'py-l4-c1',
-            folderName: 'playlist-packer',
-            title: '45-Minute Study Playlist Packer',
-            duration: '25 mins',
-            mode: 'Solo / Pair',
+            id: 'py-l4-p1-c1',
+            partLabel: 'Part 1',
+            folderName: 'make-your-own-for-loop',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '20 mins',
+            mode: 'Solo',
             scenario:
-              'Pack a list of lo-fi tracks as close to a 45-minute study session as possible without cutting off mid-track.',
+              'Buat sebuah program perulangan sederhana dengan tema bebas sesuai minatmu, misalnya mencetak yel-yel tim, hitungan pemanasan olahraga, atau pesan selamat datang di game.',
             tasks: [
-              'Convert mm:ss track strings into seconds.',
-              'Sort and select tracks while total runtime stays <= 45 minutes.',
-              'Print the numbered playlist and formatted total time.',
+              'Pilih satu pesan bertema bebas sesuai minatmu (misalnya yel-yel tim, hitungan pemanasan olahraga, atau pesan selamat datang di game).',
+              'Gunakan **For Loop** dasar dengan `range(5)` untuk mencetak pesanmu sebanyak **5 kali** secara otomatis tanpa menulis 5 baris `print()`.',
             ],
           },
           {
-            id: 'py-l4-c2',
-            folderName: 'express-queue',
-            title: 'Express vs Regular Queue Rotator',
-            duration: '20 mins',
-            mode: 'Pair',
+            id: 'py-l4-p1-c2',
+            partLabel: 'Part 1',
+            folderName: 'pengumuman-stasiun-kereta',
+            title: 'Study Case 2: Pengumuman Stasiun Kereta',
+            duration: '15 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya petugas stasiun kereta. Setiap kali kereta akan berangkat, layar pengumuman harus menampilkan pesan \'Kereta segera berangkat!\' sebanyak 4 kali berturut-turut agar semua penumpang sempat membacanya."*',
+            },
             scenario:
-              'Split coffee orders into Express (1–2 drinks) and Regular lists, then interleave them fairly.',
+              'Gunakan **For Loop** dengan `range(4)` untuk mencetak pesan pengumuman tersebut ke layar terminal secara otomatis.',
             tasks: [
-              'Separate incoming orders into Express and Regular lists.',
-              'Serve 2 Express tickets for every 1 Regular ticket.',
-              'Output the final serving order cleanly.',
+              'Buat perulangan **For Loop** menggunakan `range(4)`.',
+              'Cetak pesan `"Kereta segera berangkat!"` di dalam blok loop agar tampil sebanyak 4 kali berturut-turut secara otomatis.',
+            ],
+          },
+          {
+            id: 'py-l4-p2-c1',
+            partLabel: 'Part 2',
+            folderName: 'make-your-own-list-loop',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program bertema bebas yang memanfaatkan **For Loop**. Kamu bisa membuat daftar putar lagu, daftar belanjaan, atau daftar skor pemain.',
+            tasks: [
+              'Siapkan minimal **1 List** yang berisi **4 item** sesuai tema pilihanmu.',
+              'Gunakan `for` loop untuk mencetak seluruh isi List tersebut satu per satu dengan rapi.',
+              'Tambahkan **1 baris `print()` di luar loop** (tanpa indentasi) sebagai kalimat penutup program.',
+            ],
+          },
+          {
+            id: 'py-l4-p2-c2',
+            partLabel: 'Part 2',
+            folderName: 'papan-menu-kedai-kopi',
+            title: 'Study Case 2: Papan Menu Kedai Kopi',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya pemilik kedai kopi. Saya punya Dictionary berisi 3 menu beserta harganya: Kopi seharga 18000, Matcha seharga 22000, dan Cokelat seharga 20000. Saya ingin program yang otomatis mencetak daftar menu tersebut ke layar satu per satu agar pelanggan bisa langsung melihat nama minuman dan harganya."*',
+            },
+            scenario:
+              'Simpan ketiga menu tersebut ke dalam sebuah Dictionary. Gunakan **For Loop** dengan `.items()` untuk menampilkan setiap nama minuman dan harganya secara otomatis ke layar terminal.',
+            tasks: [
+              'Simpan ketiga menu (`"Kopi": 18000`, `"Matcha": 22000`, dan `"Cokelat": 20000`) ke dalam sebuah **Dictionary**.',
+              'Gunakan **For Loop** bersama method `.items()` untuk mengambil pasangan nama minuman dan harganya di setiap putaran.',
+              'Tampilkan setiap nama minuman beserta harganya secara otomatis ke layar terminal menggunakan `print()`.',
+            ],
+          },
+          {
+            id: 'py-l4-p3-c1',
+            partLabel: 'Part 3',
+            folderName: 'make-your-own-while-loop',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program interaktif bertema bebas menggunakan **While Loop**. Kamu bisa membuat simulasi energi karakter game yang terus berkurang saat berlatih, atau program tanya-jawab yang baru berhenti saat pengguna mengetik `"stop"`.',
+            tasks: [
+              'Rancang sebuah perulangan **While Loop** dengan syarat (*Condition*) yang jelas.',
+              'Pastikan di dalam blok loop terdapat **perubahan kondisi** (baik lewat pengurangan angka maupun lewat `input()`) agar programmu tidak terkena **Infinite Loop**.',
+              'Tambahkan pesan penutup menggunakan `print()` di luar loop saat perulangan selesai.',
+            ],
+          },
+          {
+            id: 'py-l4-p3-c2',
+            partLabel: 'Part 3',
+            folderName: 'pintu-keamanan-markas-rahasia',
+            title: 'Study Case 2: Pintu Keamanan Markas Rahasia',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya butuh program kunci pintu digital. Password rahasianya adalah \'python123\'. Selama pengguna mengetikkan password yang salah, program harus terus meminta mereka memasukkan password lagi. Begitu password yang diketik benar, perulangan berhenti dan layar menampilkan \'Akses Diterima!\'."*',
+            },
+            scenario:
+              'Buat sebuah variable `password = ""`. Gunakan **While Loop** dengan kondisi `while password != "python123":` untuk terus meminta input dari pengguna, lalu tampilkan `"Akses Diterima!"` di luar loop.',
+            tasks: [
+              'Buat sebuah variable awal `password = ""`.',
+              'Gunakan **While Loop** dengan kondisi `while password != "python123":` untuk terus meminta password dari pengguna menggunakan `input()`.',
+              'Di luar loop (tanpa indentasi), cetak pesan `"Akses Diterima!"` yang hanya akan muncul setelah pengguna mengetikkan password yang benar.',
             ],
           },
         ],

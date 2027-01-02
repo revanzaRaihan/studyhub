@@ -3,24 +3,46 @@ export interface PracticeCheckSpec {
   allowInput?: boolean;
   /** Minimum number of non-empty stdout lines produced */
   minOutputLines?: number;
+  /** Maximum number of non-empty stdout lines allowed (useful for verifying lines outside a loop) */
+  maxOutputLines?: number;
+  /** Optional custom feedback when maxOutputLines is exceeded */
+  maxOutputLinesFeedback?: string;
   /** Minimum number of active (non-comment) print(...) / console.log(...) calls */
   minPrintCalls?: number;
+  /** Maximum number of active print(...) / console.log(...) calls allowed */
+  maxPrintCalls?: number;
   /** Minimum number of active input(...) calls */
   minInputCalls?: number;
+  /** Require an active `for ... in ...` loop */
+  requireForLoop?: boolean;
+  /** Require an active `while ...` loop */
+  requireWhileLoop?: boolean;
+  /** Require an active `range(...)` call */
+  requireRangeCall?: boolean;
   /** Minimum number of active variable assignments (`name = ...`) */
   minVariableAssignments?: number;
   /** Require int(...) or float(...) type casting in active code */
   requireTypeCast?: boolean;
   /** Require a list literal `[a, b, ...]` with at least N elements */
   requireListLiteralMinItems?: number;
+  /** Require a dictionary literal `{k: v, ...}` with at least N key-value pairs */
+  requireDictLiteralMinPairs?: number;
   /** Require bracket index read/access like `items[0]` */
   requireIndexAccess?: boolean;
   /** Require bracket index assignment like `items[1] = ...` */
   requireIndexAssignment?: boolean;
+  /** Require dictionary bracket key read/access like `data["nama"]` */
+  requireDictKeyAccess?: boolean;
+  /** Require dictionary bracket key assignment like `data["level"] = 11` */
+  requireDictKeyAssignment?: boolean;
   /** Require a specific dot-method call like `'append'` -> `.append(...)` */
   requireMethodCall?: string;
+  /** Require at least one dot-method call from the given list, e.g. `['append', 'insert']` */
+  requireAnyMethodCall?: string[];
   /** Substrings (case-insensitive) that must appear in stdout */
   mustIncludeOutput?: string[];
+  /** Substrings (case-insensitive) that must NOT appear on the final non-empty stdout line */
+  mustExcludeLastLine?: string[];
   /** Require at least one string literal ("..." or '...') in active code */
   requireStringLiteral?: boolean;
   /** Require at least one unquoted numeric arithmetic operation (+, -, *, /, //, %) */
@@ -164,6 +186,15 @@ export function diagnoseFriendlyError(
   language: 'python' | 'javascript'
 ): string {
   if (language === 'python') {
+    if (/InfiniteLoopGuard|_InfiniteLoopError/i.test(stderr)) {
+      return 'Terdeteksi Infinite Loop (perulangan tanpa henti)! Pastikan nilai kondisi di dalam `while` berubah (misalnya dikurangi atau memakai `input()`) agar loop bisa berhenti.';
+    }
+    if (/IndentationError/i.test(stderr)) {
+      return 'IndentationError: Baris kode di dalam blok `for` atau `while` wajib menjorok ke kanan (tambahkan 2 atau 4 spasi di awal baris).';
+    }
+    if (/SyntaxError:\s*expected\s*':'/i.test(stderr)) {
+      return 'Jangan lupa menuliskan tanda titik dua `:` di akhir baris `for` atau `while` sebagai penanda awal blok perulangan.';
+    }
     if (/NameError:\s*name\s*'Print'\s*is not defined/.test(stderr)) {
       return 'Di Python, kata kunci `print` wajib ditulis dengan huruf kecil semua (`print`, bukan `Print`).';
     }
@@ -190,6 +221,12 @@ export function diagnoseFriendlyError(
     if (/IndexError:\s*list index out of range/i.test(stderr)) {
       return 'Nomor index yang dipanggil melewati jumlah isi List. Ingat, nomor index di Python selalu dimulai dari `0`.';
     }
+    if (/KeyError:/i.test(stderr)) {
+      return 'Nama Key yang dipanggil tidak ditemukan di dalam Dictionary. Periksa ejaan serta huruf besar/kecil Key-nya.';
+    }
+    if (/list\.remove\(x\):\s*x not in list/i.test(stderr)) {
+      return 'Item yang ingin dihapus dengan `.remove()` tidak ditemukan di dalam List. Pastikan tulisannya persis sama (termasuk huruf besar/kecilnya).';
+    }
     if (
       /TypeError:\s*unsupported operand type\(s\) for [^:]+:\s*'str'\s*and\s*'int'|'int'\s*and\s*'str'/i.test(
         stderr
@@ -209,6 +246,49 @@ export function diagnoseFriendlyError(
     }
   }
   return 'Masih ada error saat kode dijalankan. Perbaiki baris yang ditandai pada pesan error di atas ya!';
+}
+
+/** Counts the maximum number of top-level `key: value` pairs inside any `{ ... }` literal in masked code */
+function countMaxDictLiteralPairs(masked: string): number {
+  let maxPairs = 0;
+  for (let start = 0; start < masked.length; start++) {
+    if (masked[start] !== '{') continue;
+    let depth = 0;
+    let end = -1;
+    for (let j = start; j < masked.length; j++) {
+      const ch = masked[j];
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          end = j;
+          break;
+        }
+      }
+    }
+    if (end === -1) continue;
+
+    const inner = masked.slice(start + 1, end);
+    let pairs = 0;
+    let segHasColon = false;
+    let bracketDepth = 0;
+    for (let k = 0; k < inner.length; k++) {
+      const ch = inner[k];
+      if (ch === '[' || ch === '(' || ch === '{') {
+        bracketDepth++;
+      } else if (ch === ']' || ch === ')' || ch === '}') {
+        bracketDepth = Math.max(0, bracketDepth - 1);
+      } else if (ch === ':' && bracketDepth === 0) {
+        segHasColon = true;
+      } else if (ch === ',' && bracketDepth === 0) {
+        if (segHasColon) pairs++;
+        segHasColon = false;
+      }
+    }
+    if (segHasColon) pairs++;
+    if (pairs > maxPairs) maxPairs = pairs;
+  }
+  return maxPairs;
 }
 
 /**
@@ -312,6 +392,19 @@ export function validatePracticeSubmission(
     }
   }
 
+  if (
+    spec.requireDictLiteralMinPairs &&
+    spec.requireDictLiteralMinPairs > 0
+  ) {
+    const maxPairs = countMaxDictLiteralPairs(masked);
+    if (maxPairs < spec.requireDictLiteralMinPairs) {
+      return {
+        passed: false,
+        feedback: `Buat sebuah Dictionary menggunakan kurung kurawal \`{...}\` yang berisi minimal ${spec.requireDictLiteralMinPairs} pasangan \`"key": value\`.`,
+      };
+    }
+  }
+
   if (spec.requireIndexAccess) {
     // Match `identifier[index]` that is NOT on the left side of an assignment `=`
     const indexUsages =
@@ -337,6 +430,50 @@ export function validatePracticeSubmission(
     }
   }
 
+  if (spec.requireDictKeyAccess) {
+    const keyUsages =
+      masked.match(
+        /\b[A-Za-z_]\w*\s*\[\s*(?:__STR__|[A-Za-z_]\w*)\s*\](?!\s*=(?!=))/g
+      ) ?? [];
+    if (keyUsages.length === 0) {
+      return {
+        passed: false,
+        feedback:
+          'Panggil nilai di dalam Dictionary menggunakan nama Key di dalam kurung siku, misalnya `biodata["kota"]`.',
+      };
+    }
+  }
+
+  if (spec.requireDictKeyAssignment) {
+    const hasKeyAssign =
+      /^[ \t]*[A-Za-z_]\w*\s*\[\s*(?:__STR__|[A-Za-z_]\w*)\s*\]\s*=(?!=)/m.test(
+        masked
+      );
+    if (!hasKeyAssign) {
+      return {
+        passed: false,
+        feedback:
+          'Tambahkan atau ubah nilai Key pada Dictionary menggunakan kurung siku dan `=`, misalnya `karakter["level"] = 11`.',
+      };
+    }
+  }
+
+  if (spec.requireAnyMethodCall && spec.requireAnyMethodCall.length > 0) {
+    const matchedAny = spec.requireAnyMethodCall.some((name) => {
+      const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`\\.\\s*${escaped}\\s*\\(`).test(masked);
+    });
+    if (!matchedAny) {
+      const choices = spec.requireAnyMethodCall
+        .map((m) => `\`.${m}(...)\``)
+        .join(' atau ');
+      return {
+        passed: false,
+        feedback: `Gunakan method ${choices} pada struktur data milikmu.`,
+      };
+    }
+  }
+
   if (spec.requireMethodCall) {
     const escaped = spec.requireMethodCall.replace(
       /[.*+?^${}()|[\]\\]/g,
@@ -346,7 +483,39 @@ export function validatePracticeSubmission(
     if (!methodRegex.test(masked)) {
       return {
         passed: false,
-        feedback: `Gunakan method \`.${spec.requireMethodCall}(...)\` pada List milikmu.`,
+        feedback: `Gunakan method \`.${spec.requireMethodCall}(...)\` pada struktur data milikmu.`,
+      };
+    }
+  }
+
+  if (spec.requireForLoop) {
+    const hasFor =
+      /\bfor\s+[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*\s+in\b/.test(masked);
+    if (!hasFor) {
+      return {
+        passed: false,
+        feedback:
+          'Gunakan perulangan `for` (contoh: `for i in range(...):` atau `for item in daftar:`) untuk mengulang kode secara otomatis.',
+      };
+    }
+  }
+
+  if (spec.requireRangeCall) {
+    if (!/\brange\s*\(/.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Gunakan fungsi `range(...)` pada baris `for` untuk menentukan jumlah putaran perulangan.',
+      };
+    }
+  }
+
+  if (spec.requireWhileLoop) {
+    if (!/\bwhile\b/.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Gunakan perulangan `while` beserta syarat kondisinya untuk menyelesaikan latihan ini.',
       };
     }
   }
@@ -365,6 +534,23 @@ export function validatePracticeSubmission(
           spec.minPrintCalls === 1
             ? `Gunakan perintah \`${cmdName}\` yang aktif (bukan di dalam komentar) untuk menampilkan hasil.`
             : `Gunakan minimal ${spec.minPrintCalls} perintah \`${cmdName}\` yang aktif (saat ini baru ${count}).`,
+      };
+    }
+  }
+
+  if (spec.maxPrintCalls && spec.maxPrintCalls > 0) {
+    const printRegex =
+      language === 'python'
+        ? /\bprint\s*\(/g
+        : /\bconsole\s*\.\s*log\s*\(/g;
+    const count = (masked.match(printRegex) ?? []).length;
+    if (count > spec.maxPrintCalls) {
+      return {
+        passed: false,
+        feedback:
+          spec.maxPrintCalls === 1
+            ? 'Cukup gunakan 1 perintah `print(...)` saja di dalam blok loop agar perulangannya bekerja otomatis tanpa mengetik `print` berulang-ulang.'
+            : `Gunakan maksimal ${spec.maxPrintCalls} perintah \`print(...)\` (saat ini ada ${count}).`,
       };
     }
   }
@@ -417,13 +603,36 @@ export function validatePracticeSubmission(
     };
   }
 
+  if (spec.maxOutputLines && nonEmptyLines.length > spec.maxOutputLines) {
+    return {
+      passed: false,
+      feedback:
+        spec.maxOutputLinesFeedback ??
+        `Jumlah baris output terlalu banyak (${nonEmptyLines.length} baris, seharusnya maksimal ${spec.maxOutputLines} baris). Periksa kembali jumlah putaran atau indentasi kodemu.`,
+    };
+  }
+
   if (spec.mustIncludeOutput && spec.mustIncludeOutput.length > 0) {
     const lowerOut = execResult.stdout.toLowerCase();
     for (const expected of spec.mustIncludeOutput) {
       if (!lowerOut.includes(expected.toLowerCase())) {
         return {
           passed: false,
-          feedback: `Pastikan hasil output di layar tetap menampilkan teks "${expected}".`,
+          feedback: `Pastikan hasil output di layar menampilkan "${expected}".`,
+        };
+      }
+    }
+  }
+
+  if (spec.mustExcludeLastLine && spec.mustExcludeLastLine.length > 0) {
+    const lastLineLower = (
+      nonEmptyLines[nonEmptyLines.length - 1] ?? ''
+    ).toLowerCase();
+    for (const forbidden of spec.mustExcludeLastLine) {
+      if (lastLineLower.includes(forbidden.toLowerCase())) {
+        return {
+          passed: false,
+          feedback: `Pastikan ${forbidden} sudah berhasil dihapus sehingga tidak muncul lagi pada output akhir.`,
         };
       }
     }
