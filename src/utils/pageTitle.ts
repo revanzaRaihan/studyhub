@@ -3,6 +3,7 @@ export type HubSubMenu =
   | 'profile'
   | 'submission'
   | 'achievement'
+  | 'help'
   | 'admin-users'
   | 'admin-submissions'
   | 'admin-courses';
@@ -26,6 +27,7 @@ const SUB_MENU_TITLES: Record<Exclude<HubSubMenu, 'none'>, string> = {
   profile: 'Starter Pack',
   submission: 'Submit Work',
   achievement: 'Study Pass',
+  help: 'Direct Help',
   'admin-users': 'Manage Users',
   'admin-submissions': 'Submissions Inbox',
   'admin-courses': 'Courses',

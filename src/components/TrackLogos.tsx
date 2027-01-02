@@ -52,10 +52,11 @@ export type VinylIconId =
   | 'submission'
   | 'users'
   | 'profile'
-  | 'achievement';
+  | 'achievement'
+  | 'help';
 
 const EXTRA_SVG_INNER: Record<
-  'submission' | 'users' | 'profile' | 'achievement',
+  'submission' | 'users' | 'profile' | 'achievement' | 'help',
   string
 > = {
   submission: `
@@ -82,6 +83,15 @@ const EXTRA_SVG_INNER: Record<
     <rect x="48" y="74" width="104" height="52" rx="2" fill="#F59E0B" fill-opacity="0.35" stroke="#0B1320" stroke-width="2.5" stroke-dasharray="6 4" />
     <polygon points="100,77 106,91 122,92 110,102 114,117 100,109 86,117 90,102 78,92 94,91" fill="#FF85D0" stroke="#0B1320" stroke-width="3" stroke-linejoin="round" />
   `,
+  help: `
+    <path d="M28 50C28 43.4 33.4 38 40 38H116C122.6 38 128 43.4 128 50V96C128 102.6 122.6 108 116 108H66L40 128V108C33.4 108 28 102.6 28 96V50Z" fill="#FB7185" stroke="#0B1320" stroke-width="4" stroke-linejoin="round" />
+    <path d="M68 62C68 55.9 72.7 52 79 52C85.3 52 90 55.8 90 61.5C90 66.2 86.7 68.7 82.5 71.1C79.8 72.7 79 74.2 79 77.5V79" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+    <circle cx="79" cy="90" r="3.4" fill="#FFFFFF" />
+    <path d="M84 94C84 88.5 88.5 84 94 84H162C167.5 84 172 88.5 172 94V132C172 137.5 167.5 142 162 142H150V159L129 142H94C88.5 142 84 137.5 84 132V94Z" fill="#FDE047" stroke="#0B1320" stroke-width="4" stroke-linejoin="round" />
+    <circle cx="112" cy="113" r="5" fill="#0B1320" />
+    <circle cx="128" cy="113" r="5" fill="#0B1320" />
+    <circle cx="144" cy="113" r="5" fill="#0B1320" />
+  `,
 };
 
 export function getTrackSvgMarkup(trackId: StudyTrack['id']): string {
@@ -93,7 +103,12 @@ export function TrackLogo({ trackId }: { trackId: VinylIconId }) {
     trackId in SVG_INNER
       ? SVG_INNER[trackId as StudyTrack['id']]
       : EXTRA_SVG_INNER[
-          trackId as 'submission' | 'users' | 'profile' | 'achievement'
+          trackId as
+            | 'submission'
+            | 'users'
+            | 'profile'
+            | 'achievement'
+            | 'help'
         ];
 
   return (

@@ -2238,40 +2238,892 @@ Isi catatan belanjamu: ['Susu', 'Roti', 'selesai']`,
       {
         id: 'py-l5',
         label: 'Lesson 5',
-        topic: 'Dictionaries & Data',
-        posterHeadline: ['FAST', 'KEY-VALUE', 'LOOKUPS'],
-        youtubeId: 'daefaLgNkw0',
+        topic: 'Conditional dan Conditional Loops',
+        posterHeadline: ['CONDITIONAL', 'IF / ELIF', '& LOOPS'],
         description: [
-          'Lesson 05.. Dictionaries pair keys directly with values—student names to attendance streaks, tag codes to lost items—giving you instant lookup without scanning an entire list.',
-          'Pairing normalized keys (.strip().title()) with dict.get(key, 0) turns messy tallying problems into five clean lines.',
+          'Pelajari cara memberi kemampuan mengambil keputusan pada program Python menggunakan if, elif, dan else, operator perbandingan serta logika, sifat Case Sensitive, hingga menggabungkan percabangan di dalam loop.',
+        ],
+        articleBlocks: [
+          {
+            type: 'part',
+            label: 'Part 1',
+            title: 'Pengenalan Konsep Conditional',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Apa itu Conditional?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Selama ini, semua kode yang kamu tulis berjalan lurus dari atas ke bawah. Komputer mengeksekusi baris pertama, lalu baris kedua, lalu baris ketiga tanpa pernah berpikir atau memilih.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di dunia nyata, hidup tidak berjalan lurus seperti itu. Setiap hari kita mengambil keputusan berdasarkan situasi. Jika hari hujan, kita membawa payung. Jika tidak hujan, kita langsung berangkat.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dalam pemrograman, kemampuan komputer untuk mengambil keputusan berdasarkan syarat tertentu disebut **Conditional** (Percabangan).',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `cuaca = "hujan"
+
+if cuaca == "hujan":
+  print("Bawa payung sebelum keluar rumah.")`,
+            output: `Bawa payung sebelum keluar rumah.`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p1-cp1',
+            language: 'python',
+            prompt:
+              'Gunakan perintah **`if`** dan tanda sama dengan ganda **`==`** untuk mengecek apakah `baterai == 100`. Jika terpenuhi, tampilkan pesan bebas (misalnya `"Baterai sudah penuh!"`) menggunakan `print()`!',
+            starterCode: `baterai = 100\n`,
+            check: {
+              requireIfStatement: true,
+              requireComparisonOp: true,
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Kenapa Conditional Adalah Fondasi yang Penting?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Tanpa conditional, sebuah program hanyalah mesin cetak yang kaku dan tidak pintar. Program tidak akan bisa merespons pilihan atau situasi pengguna yang berbeda-beda.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Hampir semua fitur modern yang kamu pakai setiap hari dibangun di atas fondasi ini. Sistem login mengecek apakah password benar atau salah. Game mengecek apakah nyawa karakter sudah habis atau belum. Aplikasi belanja mengecek apakah saldo cukup untuk membayar.',
+          },
+          {
+            type: 'subheading',
+            text: 'Perbandingan Situasi: Sistem Pembayaran',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan kamu sedang membuat fitur pembayaran di aplikasi belanja. Harga barang adalah `50000`, sedangkan saldo pengguna saat ini hanya `20000`.',
+          },
+          {
+            type: 'paragraph',
+            text: '**Tanpa Conditional (Kaku dan Berbahaya)**',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `saldo = 20000
+harga_barang = 50000
+
+# Program langsung memproses tanpa mengecek saldo
+print("Pembayaran berhasil! Barang segera dikirim.")`,
+            output: `Pembayaran berhasil! Barang segera dikirim.`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Karena tidak ada pengecekan, program tetap meloloskan transaksi meskipun uang pengguna tidak cukup. Di dunia nyata, hal ini bisa membuat toko mengalami kerugian.',
+          },
+          {
+            type: 'paragraph',
+            text: '**Dengan Conditional (Pintar dan Aman)**',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `saldo = 20000
+harga_barang = 50000
+
+# Program mengecek dulu apakah saldo mencukupi
+if saldo >= harga_barang:
+  print("Pembayaran berhasil! Barang segera dikirim.")
+else:
+  print("Pembayaran gagal. Saldo kamu tidak cukup.")`,
+            output: `Pembayaran gagal. Saldo kamu tidak cukup.`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan conditional, program mampu menilai situasi terlebih dahulu sebelum bertindak. Kamu mulai memberikan "otak" pada programmu agar bisa berpikir dan bereaksi secara mandiri.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p1-cp2',
+            language: 'python',
+            prompt:
+              'Kode toko item game di bawah ini masih kaku karena langsung berhasil padahal `koin` belum cukup! Amankan menggunakan **`if koin >= harga_pedang:`** dan tambahkan cabang **`else:`** untuk mencetak pesan gagal saat koin kurang.',
+            starterCode: `koin = 150\nharga_pedang = 300\n\nprint("Pedang berhasil dibeli!")`,
+            check: {
+              requireIfStatement: true,
+              requireElseBranch: true,
+              requireComparisonOp: true,
+              minPrintCalls: 2,
+              minOutputLines: 1,
+              mustExcludeLastLine: ['Pedang berhasil dibeli!'],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 1',
+            description:
+              'Buka salah satu study case Part 1 untuk mempraktikkan pengecekan kondisi dasar menggunakan perintah if di halaman workspace.',
+            caseIds: ['py-l5-p1-c1', 'py-l5-p1-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 2',
+            title: 'Operator Conditional',
+          },
+          {
+            type: 'paragraph',
+            text: 'Sebelum membuat keputusan, komputer harus bisa membandingkan data terlebih dahulu. Hasil dari setiap perbandingan ini selalu berupa tipe data **Boolean**, yaitu `True` (Benar) atau `False` (Salah).',
+          },
+          {
+            type: 'paragraph',
+            text: 'Untuk melakukannya, Python menyediakan dua kelompok operator: **Comparison Operator** dan **Logical Operator**.',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Comparison Operator (Operator Perbandingan)',
+          },
+          {
+            type: 'paragraph',
+            text: '**Comparison Operator** digunakan untuk membandingkan dua nilai. Berikut adalah 6 simbol yang wajib kamu kenali beserta contohnya.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# 1. Sama dengan (==)
+print(10 == 10)
+
+# 2. Tidak sama dengan (!=)
+print(10 != 5)
+
+# 3. Lebih besar dari (>)
+print(8 > 12)
+
+# 4. Lebih kecil dari (<)
+print(8 < 12)
+
+# 5. Lebih besar atau sama dengan (>=)
+print(75 >= 75)
+
+# 6. Lebih kecil atau sama dengan (<=)
+print(50 <= 40)`,
+            output: `True
+True
+False
+True
+True
+False`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Perhatikan perbedaan antara `=` dan `==`. Tanda satu sama dengan (`=`) dipakai untuk menyimpan data ke variable, sedangkan dua sama dengan (`==`) dipakai untuk membandingkan apakah dua nilai itu sama persis.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p2-cp1',
+            language: 'python',
+            prompt:
+              'Gunakan minimal **2 Comparison Operator** (`==`, `!=`, `>`, `<`, `>=`, atau `<=`) di dalam **2 perintah `print()`** sehingga salah satunya menghasilkan `True` dan satunya menghasilkan `False`!',
+            check: {
+              requireComparisonOp: true,
+              minPrintCalls: 2,
+              minOutputLines: 2,
+              mustIncludeOutput: ['True', 'False'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Logical Operator (Operator Logika)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Banyak pemula bingung dengan tugas **Logical Operator**. Padahal, tugasnya sangat sederhana: menggabungkan dua atau lebih syarat sekaligus, atau membalikkan sebuah hasil.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Ada tiga kata kunci utama: `and`, `or`, dan `not`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Operator `and` (Dan)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Operator `and` bersifat sangat ketat. Hasilnya hanya akan menjadi `True` jika **semua** syarat bernilai benar. Jika ada satu saja yang salah, hasilnya langsung `False`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `punya_kunci = True
+pintu_terbuka = False
+
+print(punya_kunci and pintu_terbuka)`,
+            output: `False`,
+          },
+          {
+            type: 'subheading',
+            text: 'Operator `or` (Atau)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Operator `or` bersifat lebih longgar. Hasilnya akan menjadi `True` asalkan **minimal satu** syarat bernilai benar. Hasilnya hanya menjadi `False` jika semua syarat salah.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `bawa_uang_tunai = False
+bawa_kartu = True
+
+print(bawa_uang_tunai or bawa_kartu)`,
+            output: `True`,
+          },
+          {
+            type: 'subheading',
+            text: 'Operator `not` (Bukan)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Operator `not` bertugas membalikkan fakta. Jika awalnya `True`, ia ubah menjadi `False`. Jika awalnya `False`, ia ubah menjadi `True`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `sedang_hujan = False
+
+print(not sedang_hujan)`,
+            output: `True`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p2-cp2',
+            language: 'python',
+            prompt:
+              'Gunakan operator perbandingan `>=` bersama **Logical Operator `and`** di dalam `print()` untuk mengecek apakah `nilai_ujian >= 80` **dan** `kehadiran >= 90` sekaligus!',
+            starterCode: `nilai_ujian = 88\nkehadiran = 92\n`,
+            check: {
+              requireComparisonOp: true,
+              requireLogicalOp: true,
+              minPrintCalls: 1,
+              mustIncludeOutput: ['True'],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 2',
+            description:
+              'Buka salah satu study case Part 2 untuk menguji penggabungan Comparison Operator dan Logical Operator di halaman workspace.',
+            caseIds: ['py-l5-p2-c1', 'py-l5-p2-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 3',
+            title: 'Base Conditional (if, elif, else)',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Mengenal if, elif, dan else',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan kamu sedang berdiri di depan **mesin penjual minuman otomatis (vending machine)**.',
+          },
+          {
+            type: 'paragraph',
+            text: '**`if`** adalah pilihan pertama yang dicek oleh mesin. Jika kamu menekan tombol A, mesin mengeluarkan Kopi.',
+          },
+          {
+            type: 'paragraph',
+            text: '**`elif`** (singkatan dari *else if*) adalah pilihan alternatif jika syarat sebelumnya tidak terpenuhi. Jika bukan A, mesin mengecek apakah kamu menekan tombol B untuk Teh, atau tombol C untuk Air Mineral. Kamu bisa membuat `elif` sebanyak yang dibutuhkan.',
+          },
+          {
+            type: 'paragraph',
+            text: '**`else`** adalah jalur cadangan terakhir. Jika semua syarat `if` dan `elif` di atasnya salah, maka kode di dalam `else` yang akan dijalankan. Bagian `else` tidak memerlukan syarat apa pun.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `nilai = 82
+
+if nilai >= 90:
+  print("Grade: A")
+elif nilai >= 75:
+  print("Grade: B")
+else:
+  print("Grade: C")`,
+            output: `Grade: B`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Python selalu mengecek dari atas ke bawah. Begitu satu syarat terpenuhi (`nilai >= 75`), Python langsung menjalankan perintahnya dan mengabaikan sisa pilihan di bawahnya.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p3-cp1',
+            language: 'python',
+            prompt:
+              'Buatlah struktur percabangan lengkap **`if`**, **`elif`**, dan **`else`** untuk menilai variable `skor` di bawah ini (misalnya `>= 90` cetak `"Rank S"`, `>= 75` cetak `"Rank A"`, selain itu cetak `"Rank B"`)!',
+            starterCode: `skor = 78\n`,
+            check: {
+              requireIfStatement: true,
+              requireElifBranch: true,
+              requireElseBranch: true,
+              requireComparisonOp: true,
+              minPrintCalls: 3,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Eksplorasi Penggunaan Conditional',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 1: Kombinasi dengan Input dan Variable',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `umur = int(input("Masukkan umurmu: "))
+
+if umur >= 17:
+  print("Kamu sudah bisa membuat KTP.")
+else:
+  print("Kamu belum cukup umur untuk membuat KTP.")`,
+            output: `Masukkan umurmu: 15
+Kamu belum cukup umur untuk membuat KTP.`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Program mengambil angka dari pengguna lewat `input()`, mengubahnya menjadi integer dengan `int()`, lalu langsung membandingkannya di dalam `if`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 2: Menggunakan 2 atau Lebih `elif`',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `lampu = input("Warna lampu lalu lintas: ")
+
+if lampu == "merah":
+  print("Berhenti!")
+elif lampu == "kuning":
+  print("Hati-hati, bersiap berhenti.")
+elif lampu == "hijau":
+  print("Silakan jalan.")
+else:
+  print("Warna lampu tidak dikenali.")`,
+            output: `Warna lampu lalu lintas: kuning
+Hati-hati, bersiap berhenti.`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan menumpuk beberapa `elif`, program bisa menangani banyak kemungkinan sekaligus secara rapi. Jika pengguna mengetik warna selain merah, kuning, atau hijau, `else` akan menangkapnya.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 3: Kombinasi dengan List',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa menggunakan kata kunci `in` di dalam `if` untuk mengecek apakah sebuah data ada di dalam List.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `inventory = ["Pedang", "Perisai", "Kunci"]
+cari = input("Barang yang dicari: ")
+
+if cari in inventory:
+  print("Barang ditemukan di dalam tas!")
+else:
+  print("Barang tidak ada di dalam tas.")`,
+            output: `Barang yang dicari: Kunci
+Barang ditemukan di dalam tas!`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Python otomatis memeriksa seluruh isi List `inventory`. Jika teks yang diketik pengguna cocok dengan salah satu *element*, syarat `cari in inventory` bernilai `True`.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p3-cp2',
+            language: 'python',
+            prompt:
+              'Gunakan kata kunci **`in`** di dalam **`if`** (lengkap dengan **`else`**) untuk mengecek apakah `pesanan` pengguna ada di dalam List `menu_tersedia`, lalu cetak pesan hasilnya dengan `print()`!',
+            starterCode: `menu_tersedia = ["Kopi", "Matcha", "Roti"]\npesanan = input("Mau pesan apa? ")\n`,
+            check: {
+              allowInput: true,
+              minInputCalls: 1,
+              requireIfStatement: true,
+              requireElseBranch: true,
+              requireInKeyword: true,
+              minPrintCalls: 2,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Menggunakan Logical Operator di dalam Conditional',
+          },
+          {
+            type: 'paragraph',
+            text: 'Sekarang, mari kita gabungkan `and`, `or`, dan `not` langsung ke dalam `if` agar syarat keputusanmu jauh lebih pintar.',
+          },
+          {
+            type: 'subheading',
+            text: 'Menggunakan `and` di dalam `if`',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `level = 12
+punya_tiket = True
+
+if level >= 10 and punya_tiket == True:
+  print("Selamat datang di Dungeon Boss!")
+else:
+  print("Syarat masuk belum terpenuhi.")`,
+            output: `Selamat datang di Dungeon Boss!`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Kedua syarat wajib benar. Jika `level` kurang dari 10 atau `punya_tiket` bernilai `False`, pemain langsung dilempar ke bagian `else`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Menggunakan `or` di dalam `if`',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `member = False
+total_belanja = 150000
+
+if member == True or total_belanja >= 100000:
+  print("Kamu berhak mendapatkan diskon 10%!")
+else:
+  print("Belanja lagi untuk mendapatkan diskon.")`,
+            output: `Kamu berhak mendapatkan diskon 10%!`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Meskipun pembeli bukan member (`False`), total belanjanya mencapai `150000`. Karena kita memakai `or`, satu syarat yang benar saja sudah cukup untuk memberikan diskon.',
+          },
+          {
+            type: 'subheading',
+            text: 'Menggunakan `not` di dalam `if`',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `sedang_maintenance = False
+
+if not sedang_maintenance:
+  print("Server online. Silakan login.")
+else:
+  print("Server sedang dalam perbaikan.")`,
+            output: `Server online. Silakan login.`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Karena `sedang_maintenance` bernilai `False`, perintah `not sedang_maintenance` membaliknya menjadi `True`, sehingga pesan server online ditampilkan.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p3-cp3',
+            language: 'python',
+            prompt:
+              'Gabungkan **Logical Operator** (`and`, `or`, atau `not`) langsung di dalam syarat **`if`** untuk memeriksa `level_pemain` dan `punya_kunci_boss`, lengkap dengan cabang **`else`** dan `print()`!',
+            starterCode: `level_pemain = 15\npunya_kunci_boss = True\n`,
+            check: {
+              requireIfStatement: true,
+              requireLogicalOp: true,
+              requireElseBranch: true,
+              minPrintCalls: 2,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '04',
+            text: 'Mini Literacy: Case Sensitive di Pemrograman',
+          },
+          {
+            type: 'paragraph',
+            text: 'Pernahkah kamu mengetik `"kunci"` padahal di dalam List tertulis `"Kunci"`, lalu program bilang barang tidak ditemukan?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Itu terjadi karena Python bersifat **Case Sensitive**. Artinya, komputer menganggap huruf besar (`A`) dan huruf kecil (`a`) sebagai dua karakter yang sama sekali berbeda.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Komputer tidak sepintar manusia yang bisa langsung paham bahwa `"Kopi"` dan `"kopi"` itu benda yang sama. Komputer hanya membaca kode angka di balik setiap huruf, sehingga kita wajib memberikan instruksi yang sangat spesifik dan persis.',
+          },
+          {
+            type: 'subheading',
+            text: 'Contoh 1: Gagal Karena Perbedaan Huruf Besar',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `password_asli = "Rahasia"
+input_user = "rahasia"
+
+if input_user == password_asli:
+  print("Login Berhasil")
+else:
+  print("Password Salah!")`,
+            output: `Password Salah!`,
+          },
+          {
+            type: 'subheading',
+            text: 'Contoh 2: Berhasil Karena Penulisan Sama Persis',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `password_asli = "Rahasia"
+input_user = "Rahasia"
+
+if input_user == password_asli:
+  print("Login Berhasil")
+else:
+  print("Password Salah!")`,
+            output: `Login Berhasil`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p3-cp4',
+            language: 'python',
+            prompt:
+              'Program di bawah ini masih menolak voucher karena Python bersifat **Case Sensitive**. Perbaiki nilai `ketikan_pembeli` agar huruf besar/kecilnya sama persis dengan `kode_voucher` sehingga mencetak `"Voucher berhasil dipakai!"`!',
+            starterCode: `kode_voucher = "DISKON50"\nketikan_pembeli = "diskon50"\n\nif ketikan_pembeli == kode_voucher:\n  print("Voucher berhasil dipakai!")\nelse:\n  print("Kode voucher tidak valid.")`,
+            check: {
+              requireIfStatement: true,
+              requireComparisonOp: true,
+              minPrintCalls: 2,
+              mustIncludeOutput: ['Voucher berhasil dipakai!'],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 3',
+            description:
+              'Buka salah satu study case Part 3 untuk merancang sistem keputusan multi-cabang dengan if, elif, else, dan operator logika di halaman workspace.',
+            caseIds: ['py-l5-p3-c1', 'py-l5-p3-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 4',
+            title: 'Conditional Loop',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Kenapa Belajar Ini Lagi? Padahal Sudah Belajar While Loop?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu mungkin bertanya, "Bukankah di Lesson 4 kita sudah belajar `while` loop yang juga pakai syarat? Apa bedanya?"',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di Lesson 4, `while` loop hanya mengulang tugas yang sama persis secara membabi buta sampai syarat berhentinya tercapai. Programnya belum bisa memilih atau memilah di tengah-tengah perulangan.',
+          },
+          {
+            type: 'paragraph',
+            text: '**Conditional Loop** adalah teknik menggabungkan perulangan (`for` atau `while`) dengan percabangan (`if`, `elif`, `else`) di dalamnya. Dengan teknik ini, komputer bisa mengulang banyak data sekaligus sambil mengambil keputusan berbeda untuk setiap data yang ia temui.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p4-cp1',
+            language: 'python',
+            prompt:
+              'Buat **Conditional Loop** pertamamu! Gunakan **`for` loop** untuk membaca setiap angka di dalam `daftar_angka`, lalu tambahkan **`if`** di dalam loop untuk mencetak hanya angka yang **lebih besar dari 8** (`> 8`).',
+            starterCode: `daftar_angka = [10, 3, 25, 7]\n`,
+            check: {
+              requireForLoop: true,
+              requireIfStatement: true,
+              requireComparisonOp: true,
+              minPrintCalls: 1,
+              minOutputLines: 2,
+              maxOutputLines: 2,
+              maxOutputLinesFeedback:
+                'Pastikan `print()` menjorok di dalam blok `if` sehingga hanya angka di atas 8 (`10` dan `25`) yang tercetak!',
+              mustIncludeOutput: ['10', '25'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Eksplorasi Kasus Conditional Loop',
+          },
+          {
+            type: 'subheading',
+            text: 'Kasus 1: Menyaring Data di dalam For Loop',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan kamu punya daftar nilai satu kelas, dan ingin komputer otomatis memisahkan siapa yang lulus dan siapa yang remedial.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `daftar_nilai = [85, 60, 92, 70, 78]
+
+for nilai in daftar_nilai:
+  if nilai >= 75:
+    print("Nilai", nilai, ": LULUS")
+  else:
+    print("Nilai", nilai, ": REMEDIAL")`,
+            output: `Nilai 85 : LULUS
+Nilai 60 : REMEDIAL
+Nilai 92 : LULUS
+Nilai 70 : REMEDIAL
+Nilai 78 : LULUS`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Setiap kali `for` mengambil satu angka dari List, blok `if / else` di dalamnya langsung menilai angka tersebut dan mencetak status yang berbeda-beda.',
+          },
+          {
+            type: 'subheading',
+            text: 'Kasus 2: Menu Interaktif dengan While Loop',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa membuat aplikasi berbasis menu yang terus berjalan dan merespons pilihan berbeda dari pengguna.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `pilihan = ""
+
+while pilihan != "3":
+  print("1. Mulai Game | 2. Lihat Skor | 3. Keluar")
+  pilihan = input("Pilih menu (1/2/3): ")
+
+  if pilihan == "1":
+    print("Memulai permainan...")
+  elif pilihan == "2":
+    print("Skor tertinggi saat ini: 950")
+  elif pilihan == "3":
+    print("Sampai jumpa!")
+  else:
+    print("Menu tidak valid, coba lagi.")`,
+            output: `1. Mulai Game | 2. Lihat Skor | 3. Keluar
+Pilih menu (1/2/3): 2
+Skor tertinggi saat ini: 950
+1. Mulai Game | 2. Lihat Skor | 3. Keluar
+Pilih menu (1/2/3): 3
+Sampai jumpa!`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Loop akan terus menampilkan menu selama pengguna belum memilih `"3"`. Di dalam setiap putaran, `if / elif / else` menentukan aksi apa yang harus dijalankan berdasarkan ketikan pengguna.',
+          },
+          {
+            type: 'subheading',
+            text: 'Kasus 3: Menghentikan Loop Lebih Cepat dengan `break`',
+          },
+          {
+            type: 'paragraph',
+            text: 'Terkadang, kamu ingin menghentikan perulangan secara paksa di tengah jalan begitu kondisi tertentu terpenuhi. Untuk itu, kita menggunakan kata kunci **`break`**.',
+          },
+          {
+            type: 'paragraph',
+            text: '**`break`** adalah perintah khusus untuk langsung keluar dari Loop saat itu juga, meskipun masih ada sisa putaran.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `tas = ["Batu", "Kayu", "Emas", "Kain"]
+
+for item in tas:
+  print("Memeriksa:", item)
+  if item == "Emas":
+    print("Harta karun ditemukan! Pencarian dihentikan.")
+    break`,
+            output: `Memeriksa: Batu
+Memeriksa: Kayu
+Memeriksa: Emas
+Harta karun ditemukan! Pencarian dihentikan.`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Perhatikan bahwa `"Kain"` tidak pernah diperiksa. Begitu `if item == "Emas"` bernilai benar, perintah `break` langsung memutus perulangan.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l5-p4-cp2',
+            language: 'python',
+            prompt:
+              'Periksa isi `laci` satu per satu menggunakan **`for` loop** dan cetak setiap barang yang diperiksa. Jika barang tersebut adalah **`"Kunci Rahasia"`**, cetak pesan ditemukan lalu hentikan perulangan menggunakan **`break`** (sehingga `"Buku"` tidak ikut diperiksa)!',
+            starterCode: `laci = ["Kertas", "Pensil", "Kunci Rahasia", "Buku"]\n`,
+            check: {
+              requireForLoop: true,
+              requireIfStatement: true,
+              requireBreakKeyword: true,
+              minPrintCalls: 1,
+              mustIncludeOutput: ['Kunci Rahasia'],
+              mustExcludeOutput: ['Buku'],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 4',
+            description:
+              'Buka salah satu study case Part 4 untuk membangun aplikasi interaktif berbasis Conditional Loop di halaman workspace.',
+            caseIds: ['py-l5-p4-c1', 'py-l5-p4-c2'],
+          },
         ],
         cases: [
           {
-            id: 'py-l5-c1',
-            folderName: 'attendance-tally',
-            title: 'Smart Attendance Streak Tally',
-            duration: '25 mins',
-            mode: 'Solo / Pair',
+            id: 'py-l5-p1-c1',
+            partLabel: 'Part 1',
+            folderName: 'make-your-own-conditional',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '20 mins',
+            mode: 'Solo',
             scenario:
-              'Clean a raw list of classroom check-ins and count total sessions per student in a dictionary.',
+              'Buat sebuah program pengecekan sederhana dengan tema bebas, misalnya mengecek apakah karakter game sudah naik level, apakah cuaca sedang panas, atau apakah baterai HP sudah penuh.',
             tasks: [
-              'Normalize spaces and casing before counting.',
-              'Tally check-ins safely with dict.get(name, 0) + 1.',
-              'Print top 3 attendees and flag anyone under 75%.',
+              'Buat **1 variable** untuk menyimpan kondisi awal sesuai tema pilihanmu.',
+              'Gunakan **1 perintah `if` sederhana** untuk mencetak pesan ke layar jika kondisi tersebut terpenuhi.',
             ],
           },
           {
-            id: 'py-l5-c2',
-            folderName: 'lost-found-desk',
-            title: 'Campus Lost & Found Directory',
+            id: 'py-l5-p1-c2',
+            partLabel: 'Part 1',
+            folderName: 'pengecekan-tiket-bioskop',
+            title: 'Study Case 2: Pengecekan Tiket Bioskop',
+            duration: '15 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya petugas pintu masuk bioskop. Saya butuh program sederhana yang mengecek status tiket pengunjung. Jika variable `punya_tiket` bernilai `True`, layar harus langsung menampilkan pesan \'Silakan masuk ke studio.\'."*',
+            },
+            scenario:
+              'Buat variable `punya_tiket = True`. Gunakan perintah `if` untuk mengecek apakah nilai variable tersebut benar, lalu cetak pesan yang diminta ke layar terminal.',
+            tasks: [
+              'Buat sebuah variable `punya_tiket = True`.',
+              'Gunakan perintah `if` untuk mengecek apakah nilai `punya_tiket` bernilai `True`.',
+              'Cetak pesan `"Silakan masuk ke studio."` ke layar terminal menggunakan `print()`.',
+            ],
+          },
+          {
+            id: 'py-l5-p2-c1',
+            partLabel: 'Part 2',
+            folderName: 'make-your-own-operator-lab',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '20 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program eksperimen operator dengan tema bebas, misalnya mengecek syarat masuk wahana bermain atau syarat mengikuti turnamen game.',
+            tasks: [
+              'Buat minimal **3 variable** (kombinasi angka dan Boolean).',
+              'Tampilkan hasil perbandingan menggunakan minimal **2 Comparison Operator** langsung di dalam `print()`.',
+              'Tampilkan juga hasil penggabungan syarat menggunakan minimal **2 Logical Operator** (`and`, `or`, atau `not`) di dalam `print()`.',
+            ],
+          },
+          {
+            id: 'py-l5-p2-c2',
+            partLabel: 'Part 2',
+            folderName: 'cek-syarat-beasiswa',
+            title: 'Study Case 2: Cek Syarat Beasiswa',
             duration: '20 mins',
             mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya admin sekolah. Seorang siswa bisa mendaftar beasiswa jika nilainya minimal 85 (`nilai >= 85`) DAN kehadirannya minimal 90 (`kehadiran >= 90`). Saat ini ada siswa bernama Raka dengan nilai 88 dan kehadiran 85. Tolong cek apakah Raka memenuhi syarat atau tidak."*',
+            },
             scenario:
-              'Map item tag IDs to item descriptions and pickup desks so staff can look up or mark items returned.',
+              'Simpan nilai dan kehadiran Raka ke dalam dua variable. Gunakan operator `>=` dan operator logika `and` di dalam `print()` untuk menampilkan hasil Boolean (`True` atau `False`) di layar terminal.',
             tasks: [
-              'Store 5 tagged items with description and desk location.',
-              'Search by tag ID safely without crashing on unknown IDs.',
-              'Update an item’s status to RETURNED once claimed.',
+              'Simpan data Raka ke dalam dua variable: nilai `88` dan kehadiran `85`.',
+              'Gunakan operator perbandingan `>=` untuk memeriksa syarat `nilai >= 85` dan `kehadiran >= 90`.',
+              'Gabungkan kedua syarat tersebut dengan operator logika `and` di dalam `print()` untuk menampilkan hasil Boolean (`True` atau `False`).',
+            ],
+          },
+          {
+            id: 'py-l5-p3-c1',
+            partLabel: 'Part 3',
+            folderName: 'make-your-own-decision-tree',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program penentu keputusan dengan tema bebas, misalnya penentu rank game berdasarkan poin, rekomendasi pakaian berdasarkan suhu, atau sistem diskon kafe.',
+            tasks: [
+              'Gunakan perintah `input()` untuk menerima data dari pengguna.',
+              'Bangun struktur keputusan menggunakan minimal **1 `if`**, minimal **2 `elif`**, dan **1 `else`**.',
+              'Sertakan minimal **1 Logical Operator** (`and`, `or`, atau `not`) di dalam salah satu syarat percabanganmu.',
+            ],
+          },
+          {
+            id: 'py-l5-p3-c2',
+            partLabel: 'Part 3',
+            folderName: 'sistem-tiket-wahana-ekstrem',
+            title: 'Study Case 2: Sistem Tiket Wahana Ekstrem',
+            duration: '25 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya pengelola taman hiburan. Untuk naik Roller Coaster, pengunjung harus memiliki tinggi minimal 140 cm DAN umur minimal 12 tahun. Jika tinggi di bawah 140 cm tapi umur minimal 12 tahun, tampilkan \'Tinggi belum cukup\'. Jika umur di bawah 12 tahun tapi tinggi minimal 140 cm, tampilkan \'Umur belum cukup\'. Jika keduanya tidak memenuhi, tampilkan \'Maaf, kamu belum boleh naik.\'."*',
+            },
+            scenario:
+              'Minta input `tinggi` dan `umur` dari pengguna dalam bentuk integer. Gunakan struktur `if`, dua `elif`, dan `else` yang dikombinasikan dengan operator `and` untuk menampilkan pesan yang sesuai dengan aturan pengelola.',
+            tasks: [
+              'Minta input `tinggi` dan `umur` dari pengguna lalu ubah keduanya menjadi `int` menggunakan Type Casting `int(input(...))`.',
+              'Gunakan `if`, dua `elif`, dan `else` yang dikombinasikan dengan operator `and` untuk memeriksa keempat kondisi tinggi dan umur.',
+              'Tampilkan pesan keputusan yang tepat sesuai aturan pengelola taman hiburan.',
+            ],
+          },
+          {
+            id: 'py-l5-p4-c1',
+            partLabel: 'Part 4',
+            folderName: 'make-your-own-conditional-loop',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '30 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program bertema bebas yang menggabungkan Loop (`for` atau `while`) dengan `if / elif / else` di dalamnya. Kamu bisa membuat aplikasi menu kasir, penyaring daftar angka, atau mini game tebak-tebakan.',
+            tasks: [
+              'Gunakan perulangan `for` atau `while` untuk memproses data atau interaksi berulang.',
+              'Masukkan minimal **2 cabang keputusan** (`if` dengan `elif` atau `else`) di dalam blok loop agar komputer melakukan aksi berbeda sesuai data yang ditemui.',
+              'Tampilkan hasil prosesnya dengan jelas ke layar terminal.',
+            ],
+          },
+          {
+            id: 'py-l5-p4-c2',
+            partLabel: 'Part 4',
+            folderName: 'mesin-atm-sederhana',
+            title: 'Study Case 2: Mesin ATM Sederhana',
+            duration: '30 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya butuh simulasi menu ATM sederhana dengan saldo awal 500000. Program harus terus menampilkan 3 pilihan menu: \'1\' untuk Cek Saldo, \'2\' untuk Tarik Tunai 100000, dan \'3\' untuk Keluar. Jika pengguna memilih Tarik Tunai tapi saldonya 0, tampilkan pesan \'Saldo tidak cukup!\'."*',
+            },
+            scenario:
+              'Buat variable `saldo = 500000` dan gunakan `while` loop yang terus berjalan selama pilihan bukan `"3"`. Di dalam loop, gunakan `if`, `elif`, dan `else` untuk memproses setiap menu, termasuk mengecek apakah saldo masih cukup saat pengguna memilih tarik tunai.',
+            tasks: [
+              'Buat variable `saldo = 500000` dan variable penampung pilihan menu, lalu jalankan `while` loop selama pilihan bukan `"3"`.',
+              'Di dalam loop, tampilkan 3 opsi menu (`1` Cek Saldo, `2` Tarik Tunai `100000`, `3` Keluar) dan minta input pengguna.',
+              'Gunakan `if`, `elif`, dan `else` untuk menangani tiap menu, termasuk mengecek jika `saldo` sudah `0` (atau kurang dari `100000`) agar menampilkan `"Saldo tidak cukup!"` tanpa mengurangi saldo menjadi minus.',
             ],
           },
         ],
@@ -2279,40 +3131,689 @@ Isi catatan belanjamu: ['Susu', 'Roti', 'selesai']`,
       {
         id: 'py-l6',
         label: 'Lesson 6',
-        topic: 'Functions & Modular Code',
-        posterHeadline: ['CLEAN', 'MODULAR', 'FUNCTIONS'],
-        youtubeId: '9Os0o3wzS_I',
+        topic: 'Function pada Pemrograman',
+        posterHeadline: ['FUNCTION:', 'BUILT-IN', '& DEF'],
         description: [
-          'Lesson 06.. Once a script grows past thirty lines, functions keep everything sane. Give each function one clear job, pass inputs explicitly, and return values instead of tangling math with print statements.',
-          'Handle edge cases like empty lists right at the top of the function so callers never have to guess.',
+          'Pelajari cara membungkus kode ke dalam Function agar rapi dan reusable, mengenal Built-in Function bawaan Python seperti len(), sum(), max(), min(), dan round(), serta merancang program modular dengan User-Defined Function.',
+        ],
+        articleBlocks: [
+          {
+            type: 'part',
+            label: 'Part 1',
+            title: 'Pengenalan Function',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Kenapa Harus Pakai Function?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Banyak pemula bertanya, "Kenapa kita harus repot membuat function? Bukankah kode bisa langsung ditulis berurutan dari atas ke bawah?"',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jika programmu hanya 10 baris, menulis langsung dari atas ke bawah memang terasa lebih cepat. Namun, bayangkan kamu membuat game yang memiliki aksi "Tampilkan Status Pemain" di 15 tempat berbeda.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Tanpa function, kamu harus melakukan copy-paste kode yang sama sebanyak 15 kali. Jika suatu hari kamu ingin mengubah tampilan statusnya, kamu terpaksa mengedit 15 tempat tersebut satu per satu.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan sebuah **mesin kopi otomatis**. Di dalamnya ada proses rumit: menggiling biji, memanaskan air, lalu menuangkannya ke gelas. Kamu tidak perlu melakukan semua langkah itu secara manual setiap pagi. Kamu cukup menekan satu tombol bertuliskan **"Buat Kopi"**, dan mesin langsung mengerjakan semuanya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dalam pemrograman, tombol tersebut adalah **Function**. Function adalah sekumpulan baris kode yang dibungkus menjadi satu blok dan diberi nama khusus, sehingga bisa dipanggil berkali-kali kapan saja dibutuhkan.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Tanpa Function (harus menulis ulang kode yang sama berkali-kali)
+print("==================")
+print("SELAMAT DATANG")
+print("==================")
+
+# ... kode lain ...
+
+print("==================")
+print("SELAMAT DATANG")
+print("==================")`,
+            output: `==================
+SELAMAT DATANG
+==================
+==================
+SELAMAT DATANG
+==================`,
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Dengan Function (cukup buat 1 kali, panggil berkali-kali)
+def tampilkan_banner():
+  print("==================")
+  print("SELAMAT DATANG")
+  print("==================")
+
+tampilkan_banner()
+tampilkan_banner()`,
+            output: `==================
+SELAMAT DATANG
+==================
+==================
+SELAMAT DATANG
+==================`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l6-p1-cp1',
+            language: 'python',
+            prompt:
+              'Function `tampilkan_header()` di bawah ini sudah dibuat satu kali, tetapi belum pernah dipanggil! Panggil **`tampilkan_header()`** sebanyak **2 kali** di bagian bawah (rata kiri, tanpa menulis ulang `print`) agar tampilannya muncul dua kali.',
+            starterCode: `def tampilkan_header():\n  print("=== TOKO GAME ===")\n  print("Selamat berbelanja!")\n`,
+            check: {
+              minFunctionDefs: 1,
+              minCustomFunctionCalls: 2,
+              maxPrintCalls: 2,
+              minOutputLines: 4,
+              mustIncludeOutput: ['=== TOKO GAME ===', 'Selamat berbelanja!'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Kapan Kita Harus Menggunakan Function?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Gunakan function saat kamu menemukan kode yang akan dipakai berulang kali di tempat berbeda.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Selain itu, gunakan function saat programmu mulai panjang. Memecah kode besar menjadi beberapa function kecil membuat kodemu jauh lebih rapi, mudah dibaca, dan mudah diperbaiki jika ada error.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l6-p1-cp2',
+            language: 'python',
+            prompt:
+              'Tiga baris `print()` di bawah ini masih diketik berulang secara manual. Bungkus `print("--- BATAS SEKSI ---")` ke dalam **1 buah function `def`** buatanmu, lalu panggil function tersebut **3 kali**!',
+            starterCode: `print("--- BATAS SEKSI ---")\nprint("--- BATAS SEKSI ---")\nprint("--- BATAS SEKSI ---")`,
+            check: {
+              minFunctionDefs: 1,
+              minCustomFunctionCalls: 3,
+              minPrintCalls: 1,
+              maxPrintCalls: 1,
+              minOutputLines: 3,
+              mustIncludeOutput: ['--- BATAS SEKSI ---'],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 1',
+            description:
+              'Buka salah satu study case Part 1 untuk mempraktikkan pembuatan dan pemanggilan function berulang di halaman workspace.',
+            caseIds: ['py-l6-p1-c1', 'py-l6-p1-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 2',
+            title: 'Tipe Function di Python',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di Python, function terbagi menjadi dua jenis utama: **Built-in Function** dan **User-Defined Function**.',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Built-in Function (Fungsi Bawaan)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan kamu baru saja membeli **smartphone baru**. Di dalamnya sudah tersedia aplikasi bawaan seperti Kalkulator, Kamera, dan Jam. Kamu tidak perlu merakit kameranya sendiri, cukup langsung dipakai.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Secara teknis, **Built-in Function** adalah function yang sudah disediakan langsung oleh Python sejak awal. Kamu sebenarnya sudah sering memakainya tanpa sadar, seperti `print()`, `input()`, dan `int()`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `angka = [10, 25, 5, 40]
+
+print("Jumlah item:", len(angka))
+print("Nilai terbesar:", max(angka))
+print("Total semua angka:", sum(angka))`,
+            output: `Jumlah item: 4
+Nilai terbesar: 40
+Total semua angka: 80`,
+          },
+          {
+            type: 'paragraph',
+            text: '**Kelebihan:** Sangat cepat digunakan, tidak perlu menulis logika dari nol, dan sudah teruji bebas dari error.',
+          },
+          {
+            type: 'paragraph',
+            text: '**Kelemahan:** Fungsinya terbatas pada tugas-tugas umum saja. Kamu tidak bisa mengubah cara kerja di dalamnya untuk kebutuhan yang terlalu spesifik.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l6-p2-cp1',
+            language: 'python',
+            prompt:
+              'Gunakan minimal **2 Built-in Function berbeda** dari `len()`, `max()`, atau `sum()` untuk mengolah List `skor_tim` di bawah ini, lalu tampilkan hasilnya menggunakan `print()`!',
+            starterCode: `skor_tim = [15, 40, 25, 30]\n`,
+            check: {
+              minBuiltinCallsFrom: {
+                names: ['len', 'max', 'min', 'sum', 'round'],
+                minDistinct: 2,
+              },
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'User-Defined Function (Fungsi Buatan Sendiri)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan sebuah **resep masakan rahasia** yang kamu tulis sendiri di buku catatan. Setiap kali ingin memasak menu khusus tersebut, kamu tinggal membuka catatan itu dan mengikuti langkahnya.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Secara teknis, **User-Defined Function** adalah function yang kamu rancang dan buat sendiri menggunakan kata kunci **`def`** (singkatan dari *define* atau mendefinisikan).',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Membuat User-Defined Function
+def sapa_pemain():
+  print("Halo petualang!")
+  print("Siap memulai misi hari ini?")
+
+# Memanggil Function
+sapa_pemain()`,
+            output: `Halo petualang!
+Siap memulai misi hari ini?`,
+          },
+          {
+            type: 'paragraph',
+            text: '**Kelebihan:** Sangat fleksibel. Kamu bebas menentukan nama, isi kode, dan aturan logikanya sesuai kebutuhan aplikasimu sendiri.',
+          },
+          {
+            type: 'paragraph',
+            text: '**Kelemahan:** Kamu harus menulis kodenya dari nol dan memastikan sendiri bahwa tidak ada bug atau kesalahan logika di dalamnya.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l6-p2-cp2',
+            language: 'python',
+            prompt:
+              'Buatlah **1 User-Defined Function** buatanmu sendiri menggunakan kata kunci **`def`** yang di dalamnya mencetak minimal **2 baris teks** dengan `print()`, lalu **panggil** function tersebut!',
+            check: {
+              minFunctionDefs: 1,
+              minCustomFunctionCalls: 1,
+              minPrintCalls: 2,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 2',
+            description:
+              'Buka salah satu study case Part 2 untuk memadukan Built-in Function dan User-Defined Function di halaman workspace.',
+            caseIds: ['py-l6-p2-c1', 'py-l6-p2-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 3',
+            title: 'Deep Dive ke Built-in Function',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Mengenal Lebih Banyak Built-in Function',
+          },
+          {
+            type: 'paragraph',
+            text: 'Selain `print()` dan `input()`, ada beberapa Built-in Function yang sangat berguna saat mengolah data di project nyata.',
+          },
+          {
+            type: 'paragraph',
+            text: '**`len()`** digunakan untuk menghitung panjang sebuah teks atau jumlah item di dalam List.',
+          },
+          {
+            type: 'paragraph',
+            text: '**`sum()`** digunakan untuk menjumlahkan seluruh angka di dalam List.',
+          },
+          {
+            type: 'paragraph',
+            text: '**`max()` dan `min()`** digunakan untuk mencari nilai paling besar dan paling kecil.',
+          },
+          {
+            type: 'paragraph',
+            text: '**`round()`** digunakan untuk membulatkan angka desimal (`float`) agar lebih rapi saat dibaca manusia.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `nilai_kelas = [78, 92, 65, 88, 74]
+
+jumlah_siswa = len(nilai_kelas)
+total_nilai = sum(nilai_kelas)
+rata_rata = total_nilai / jumlah_siswa
+
+print("Jumlah siswa:", jumlah_siswa)
+print("Nilai tertinggi:", max(nilai_kelas))
+print("Nilai terendah:", min(nilai_kelas))
+print("Rata-rata (asli):", rata_rata)
+print("Rata-rata (dibulatkan):", round(rata_rata, 1))`,
+            output: `Jumlah siswa: 5
+Nilai tertinggi: 92
+Nilai terendah: 65
+Rata-rata (asli): 79.4
+Rata-rata (dibulatkan): 79.4`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Pada `round(rata_rata, 1)`, angka `1` memberi tahu Python untuk membulatkan hasil menjadi 1 angka di belakang koma.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l6-p3-cp1',
+            language: 'python',
+            prompt:
+              'Hitung nilai rata-rata dari List `skor_ujian` di bawah ini menggunakan **`sum()`** dibagi **`len()`**, bulatkan hasilnya menjadi **1 angka desimal** dengan **`round(..., 1)`**, lalu tampilkan lewat `print()`!',
+            starterCode: `skor_ujian = [80, 85, 92]\n`,
+            check: {
+              minBuiltinCallsFrom: {
+                names: ['sum', 'len', 'round'],
+                minDistinct: 3,
+              },
+              minPrintCalls: 1,
+              mustIncludeOutput: ['85.7'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Kombinasi Built-in Function di Project Nyata',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di aplikasi nyata, Built-in Function sering digabungkan dengan `input()` dan `if / else` untuk membuat validasi data. Contohnya, mengecek panjang password saat pengguna mendaftar akun.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `password = input("Buat password baru (minimal 6 karakter): ")
+
+if len(password) >= 6:
+  print("Password diterima! Panjang karakter:", len(password))
+else:
+  print("Password terlalu pendek. Minimal harus 6 karakter.")`,
+            output: `Buat password baru (minimal 6 karakter): abc
+Password terlalu pendek. Minimal harus 6 karakter.`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan `len(password)`, kita tidak perlu menghitung huruf satu per satu menggunakan loop. Python langsung memberikan jumlah karakternya dalam satu perintah singkat.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l6-p3-cp2',
+            language: 'python',
+            prompt:
+              'Gunakan Built-in Function **`len()`** di dalam percabangan **`if / else`** untuk mengecek apakah panjang `username` minimal **4 karakter** (`len(username) >= 4`), lalu tampilkan pesan hasilnya dengan `print()`!',
+            starterCode: `username = input("Masukkan username baru: ")\n`,
+            check: {
+              allowInput: true,
+              minInputCalls: 1,
+              minBuiltinCallsFrom: {
+                names: ['len'],
+                minDistinct: 1,
+              },
+              requireIfStatement: true,
+              requireElseBranch: true,
+              minPrintCalls: 2,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 3',
+            description:
+              'Buka salah satu study case Part 3 untuk mengolah dan memvalidasi data menggunakan Built-in Function di halaman workspace.',
+            caseIds: ['py-l6-p3-c1', 'py-l6-p3-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 4',
+            title: 'Deep Dive ke User-Defined Function',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Cara Membuat dan Memanggil Function',
+          },
+          {
+            type: 'paragraph',
+            text: 'Ada dua tahap penting saat bekerja dengan User-Defined Function: **Membuat (Define)** dan **Memanggil (Call)**.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Saat kamu baru menulis `def nama_fungsi():`, kode di dalamnya **belum dijalankan** oleh Python. Python hanya menyimpannya di memori. Kode baru benar-benar berjalan saat kamu memanggil namanya diikuti tanda kurung `()`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# --- PEMBUATAN FUNCTION ---
+def tampilkan_menu():
+  print("1. Nasi Goreng")
+  print("2. Mie Ayam")
+  print("3. Es Teh")
+
+# --- PEMANGGILAN FUNCTION ---
+print("Selamat datang di Warung Coder!")
+tampilkan_menu()`,
+            output: `Selamat datang di Warung Coder!
+1. Nasi Goreng
+2. Mie Ayam
+3. Es Teh`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Sama seperti `for` dan `if`, seluruh isi kode di dalam function wajib menggunakan **Indentasi** (menjorok ke kanan) agar Python tahu baris mana saja yang milik function tersebut.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l6-p4-cp1',
+            language: 'python',
+            prompt:
+              'Function `mulai_misi()` di bawah ini baru tersimpan di memori karena belum dipanggil! Tambahkan pemanggilan **`mulai_misi()`** pada bagian pemanggilan di bawah (rata kiri, lengkap dengan tanda kurung `()`).',
+            starterCode: `# --- PEMBUATAN FUNCTION ---\ndef mulai_misi():\n  print("Sistem siap.")\n  print("Misi dimulai sekarang!")\n\n# --- PEMANGGILAN FUNCTION ---\n`,
+            check: {
+              minFunctionDefs: 1,
+              minCustomFunctionCalls: 1,
+              minPrintCalls: 2,
+              mustIncludeOutput: ['Sistem siap.', 'Misi dimulai sekarang!'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Kombinasi Function dengan Konsep Sebelumnya',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kamu bisa memasukkan semua konsep yang sudah dipelajari (variable, `input()`, List, Loop, dan `if / else`) ke dalam function buatanmu.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 1: Function dengan Input dan Conditional',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# --- PEMBUATAN FUNCTION ---
+def cek_tiket():
+  umur = int(input("Masukkan umur pengunjung: "))
+  if umur >= 12:
+    print("Harga tiket: Rp35.000")
+  else:
+    print("Harga tiket anak: Rp20.000")
+
+# --- PEMANGGILAN FUNCTION ---
+cek_tiket()`,
+            output: `Masukkan umur pengunjung: 10
+Harga tiket anak: Rp20.000`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Di sini, seluruh proses meminta input dan menentukan harga dibungkus rapi ke dalam satu function `cek_tiket()`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 2: Function dengan List dan Loop',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# --- PEMBUATAN FUNCTION ---
+def tampilkan_inventory():
+  tas = ["Pedang", "Perisai", "Ramuan"]
+  print("Isi tas kamu:")
+  for item in tas:
+    print("-", item)
+
+# --- PEMANGGILAN FUNCTION ---
+tampilkan_inventory()`,
+            output: `Isi tas kamu:
+- Pedang
+- Perisai
+- Ramuan`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Setiap kali pemain membuka tas di dalam game, developer cukup memanggil `tampilkan_inventory()` tanpa harus menulis ulang `for` loop-nya.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 3: Memecah Program Menjadi Beberapa Function',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di project nyata, programmer sering memisahkan tugas program ke dalam beberapa function kecil agar terstruktur.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# --- PEMBUATAN FUNCTION ---
+def pembuka():
+  print("=== KALKULATOR NILAI ===")
+
+def hitung_kelulusan():
+  nilai = int(input("Masukkan nilai ujian: "))
+  if nilai >= 75:
+    print("Status: LULUS")
+  else:
+    print("Status: REMEDIAL")
+
+def penutup():
+  print("=== TERIMA KASIH ===")
+
+# --- PEMANGGILAN FUNCTION ---
+pembuka()
+hitung_kelulusan()
+penutup()`,
+            output: `=== KALKULATOR NILAI ===
+Masukkan nilai ujian: 80
+Status: LULUS
+=== TERIMA KASIH ===`,
+          },
+          {
+            type: 'subheading',
+            divider: true,
+            text: 'Jadi, Kenapa Function Memudahkan Developer?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan kamu bekerja dalam sebuah tim beranggotakan 3 orang untuk membuat satu aplikasi.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan function, pekerjaan bisa dibagi dengan jelas. Orang pertama membuat function login, orang kedua membuat function hitung belanja, dan orang ketiga membuat function cetak struk.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Selain itu, jika fitur cetak struk mengalami error, developer tidak perlu membaca ribuan baris kode dari awal. Mereka cukup langsung menuju ke blok `def cetak_struk():` dan memperbaikinya di sana.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Itulah alasan utama kenapa function menjadi fondasi wajib bagi setiap developer: kode menjadi **terorganisir**, **reusable** (bisa dipakai ulang), dan **mudah dirawat**.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l6-p4-cp2',
+            language: 'python',
+            prompt:
+              'Lengkapi program modular di bawah ini! Buat **1 function `def` baru** lagi yang mencetak daftar item dari sebuah List menggunakan **`for` loop**, lalu panggil **kedua function** tersebut secara berurutan di bagian bawah!',
+            starterCode: `# --- PEMBUATAN FUNCTION ---\ndef pembuka():\n  print("=== DAFTAR MENU ===")\n\n\n# --- PEMANGGILAN FUNCTION ---\n`,
+            check: {
+              minFunctionDefs: 2,
+              minCustomFunctionCalls: 2,
+              requireForLoop: true,
+              minPrintCalls: 2,
+              minOutputLines: 3,
+              mustIncludeOutput: ['=== DAFTAR MENU ==='],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 4',
+            description:
+              'Buka salah satu study case Part 4 untuk menyusun aplikasi modular dengan beberapa User-Defined Function di halaman workspace.',
+            caseIds: ['py-l6-p4-c1', 'py-l6-p4-c2'],
+          },
         ],
         cases: [
           {
-            id: 'py-l6-c1',
-            folderName: 'modular-gradebook',
-            title: 'Modular Gradebook Helpers',
-            duration: '25 mins',
-            mode: 'Solo / Pair',
-            scenario:
-              'Split messy score math into focused functions for averages, letter grades, and class report rows.',
-            tasks: [
-              'Write calc_average(scores) handling empty lists safely.',
-              'Write to_letter_grade(avg) returning A through F.',
-              'Print a formatted summary for 5 sample students.',
-            ],
-          },
-          {
-            id: 'py-l6-c2',
-            folderName: 'password-rules',
-            title: 'Composable Password Validator',
+            id: 'py-l6-p1-c1',
+            partLabel: 'Part 1',
+            folderName: 'make-your-own-function',
+            title: 'Study Case 1: Make Your Own Program',
             duration: '20 mins',
             mode: 'Solo',
             scenario:
-              'Write tiny single-rule helpers (length, digit, uppercase) and compose them into one friendly validator.',
+              'Buat sebuah program sederhana dengan tema bebas, misalnya menampilkan garis pembatas dekoratif, pesan sambutan aplikasi, atau aturan bermain sebuah game.',
             tasks: [
-              'Create 3 small boolean helper functions.',
-              'Return a list of specific missing rules for weak passwords.',
-              'Verify against 4 sample test passwords.',
+              'Buat **1 function sederhana** menggunakan `def` yang mencetak minimal **3 baris teks**.',
+              'Panggil function tersebut sebanyak **2 kali** agar kamu bisa melihat bagaimana satu blok kode bisa dipakai berulang tanpa copy-paste.',
+            ],
+          },
+          {
+            id: 'py-l6-p1-c2',
+            partLabel: 'Part 1',
+            folderName: 'pengumuman-toko-sebelum-tutup',
+            title: 'Study Case 2: Pengumuman Toko Sebelum Tutup',
+            duration: '15 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya manajer supermarket. Menjelang jam tutup, sistem audio kami harus memutar pengumuman \'Perhatian, toko akan tutup dalam 10 menit. Silakan menuju kasir.\' sebanyak 3 kali di waktu yang berbeda."*',
+            },
+            scenario:
+              'Buatlah sebuah function bernama `pengumuman_tutup()` yang berisi perintah `print()` untuk kalimat tersebut. Panggil function itu sebanyak 3 kali secara berurutan.',
+            tasks: [
+              'Buat sebuah function bernama `pengumuman_tutup()` menggunakan kata kunci `def`.',
+              'Di dalam function tersebut, cetak pesan `"Perhatian, toko akan tutup dalam 10 menit. Silakan menuju kasir."` menggunakan `print()`.',
+              'Panggil `pengumuman_tutup()` sebanyak **3 kali** secara berurutan.',
+            ],
+          },
+          {
+            id: 'py-l6-p2-c1',
+            partLabel: 'Part 2',
+            folderName: 'make-your-own-hybrid-function',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '20 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program yang menggabungkan kedua tipe function sekaligus dengan tema bebas, misalnya menampilkan daftar harga barang atau daftar skor game.',
+            tasks: [
+              'Buat **1 List** yang berisi minimal **4 angka** sesuai tema pilihanmu.',
+              'Gunakan minimal **2 Built-in Function** (seperti `len()`, `max()`, `min()`, atau `sum()`).',
+              'Bungkus proses menampilkannya ke dalam **1 User-Defined Function** buatanmu sendiri, lalu panggil function tersebut.',
+            ],
+          },
+          {
+            id: 'py-l6-p2-c2',
+            partLabel: 'Part 2',
+            folderName: 'rekap-pengunjung-kafe',
+            title: 'Study Case 2: Rekap Pengunjung Kafe',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya pemilik kafe. Hari ini saya mencatat jumlah pengunjung selama 4 hari dalam sebuah List: `[32, 45, 28, 50]`. Saya butuh satu tombol perintah bernama `cek_pengunjung()` yang saat dipanggil langsung menampilkan total pengunjung dan angka pengunjung tertinggi."*',
+            },
+            scenario:
+              'Simpan data pengunjung di dalam List. Buat User-Defined Function `cek_pengunjung()`, lalu di dalamnya gunakan Built-in Function `sum()` dan `max()` untuk mencetak hasil yang diminta. Panggil function tersebut di akhir kode.',
+            tasks: [
+              'Simpan data jumlah pengunjung `[32, 45, 28, 50]` ke dalam sebuah List.',
+              'Buat User-Defined Function bernama `cek_pengunjung()`.',
+              'Di dalam `cek_pengunjung()`, gunakan Built-in Function `sum()` dan `max()` untuk menampilkan total pengunjung serta angka pengunjung tertinggi, lalu panggil `cek_pengunjung()` di akhir kode.',
+            ],
+          },
+          {
+            id: 'py-l6-p3-c1',
+            partLabel: 'Part 3',
+            folderName: 'make-your-own-builtin-analyzer',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '25 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program analisis data sederhana dengan tema bebas, misalnya mengecek catatan pengeluaran harian, skor pertandingan tim, atau validasi panjang username.',
+            tasks: [
+              'Siapkan data berupa List angka atau input teks sesuai tema pilihanmu.',
+              'Wajib gunakan minimal **3 Built-in Function berbeda** dari `len()`, `sum()`, `max()`, `min()`, atau `round()`.',
+              'Tampilkan seluruh hasil analisisnya dengan rapi ke layar terminal menggunakan `print()`.',
+            ],
+          },
+          {
+            id: 'py-l6-p3-c2',
+            partLabel: 'Part 3',
+            folderName: 'validasi-nama-karakter-game',
+            title: 'Study Case 2: Validasi Nama Karakter Game',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya developer game. Saat pemain membuat nama karakter baru, panjang namanya tidak boleh kurang dari 3 huruf dan tidak boleh lebih dari 12 huruf. Jika sesuai aturan, tampilkan \'Nama karakter valid!\'. Jika melanggar, tampilkan \'Panjang nama harus antara 3 sampai 12 huruf.\'."*',
+            },
+            scenario:
+              'Gunakan `input()` untuk meminta nama karakter. Manfaatkan Built-in Function `len()` di dalam percabangan `if` yang digabungkan dengan operator logika `and` untuk mengecek syarat panjang namanya.',
+            tasks: [
+              'Gunakan perintah `input()` untuk meminta nama karakter baru dari pemain.',
+              'Gunakan Built-in Function `len()` bersama operator perbandingan (`>= 3` dan `<= 12`) serta operator logika `and` di dalam syarat `if`.',
+              'Tampilkan `"Nama karakter valid!"` jika memenuhi aturan, atau `"Panjang nama harus antara 3 sampai 12 huruf."` pada cabang `else`.',
+            ],
+          },
+          {
+            id: 'py-l6-p4-c1',
+            partLabel: 'Part 4',
+            folderName: 'make-your-own-modular-program',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '30 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program terstruktur dengan tema bebas sesuai minatmu (misalnya mini kasir, cek status karakter game, atau asisten belajar).',
+            tasks: [
+              'Pecah programmu menjadi minimal **3 User-Defined Function** berbeda: satu untuk judul/pembuka, satu untuk logika utama (wajib ada `input()` serta `if / else` atau `for` loop), dan satu untuk pesan penutup.',
+              'Beri komentar pemisah yang jelas antara bagian `# PEMBUATAN FUNCTION` dan `# PEMANGGILAN FUNCTION`.',
+              'Panggil ketiga function tersebut secara berurutan di bagian bawah kode.',
+            ],
+          },
+          {
+            id: 'py-l6-p4-c2',
+            partLabel: 'Part 4',
+            folderName: 'sistem-menu-kafe-otomatis',
+            title: 'Study Case 2: Sistem Menu Kafe Otomatis',
+            duration: '30 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya pemilik kafe. Saya ingin kode program kasir saya lebih rapi dan dibagi menjadi dua tugas terpisah. Pertama, function `tampilkan_menu()` untuk mencetak daftar 3 minuman dari sebuah List menggunakan `for` loop. Kedua, function `proses_pesanan()` untuk meminta input nama minuman yang dipilih pelanggan, lalu mengecek dengan `if / else` apakah minuman tersebut ada di daftar menu atau tidak."*',
+            },
+            scenario:
+              'Buat kedua function tersebut secara terpisah. Di bagian bawah kode, panggil `tampilkan_menu()` terlebih dahulu, lalu panggil `proses_pesanan()` agar pelanggan bisa melihat menu sebelum memesan.',
+            tasks: [
+              'Siapkan sebuah List berisi 3 nama minuman kafe.',
+              'Buat function `tampilkan_menu()` yang mencetak seluruh daftar minuman menggunakan `for` loop, dan buat function `proses_pesanan()` yang meminta `input()` pelanggan lalu mengecek ketersediaannya menggunakan `if / else`.',
+              'Panggil `tampilkan_menu()` terlebih dahulu diikuti `proses_pesanan()` pada bagian bawah kode.',
             ],
           },
         ],
@@ -2320,40 +3821,812 @@ Isi catatan belanjamu: ['Susu', 'Roti', 'selesai']`,
       {
         id: 'py-l7',
         label: 'Lesson 7',
-        topic: 'Mini CLI Capstone',
-        posterHeadline: ['INSIDE', 'THE CLI', 'PROJECT'],
-        youtubeId: '8ext9G7xspg',
+        topic: 'One Liner, Scope, dan Function Parameter',
+        posterHeadline: ['ONE LINER,', 'SCOPE &', 'PARAMETER'],
         description: [
-          'Lesson 07.. Time to bring variables, conditionals, loops, dictionaries, and functions together into one small terminal app that feels solid in real hands.',
-          'Keep your data model clean at the top, isolate each menu action into its own function, and guard against typos so nothing crashes mid-demo.',
+          'Pelajari teknik meringkas kode dengan One Liner (Ternary Operator & List Comprehension), aturan ruang lingkup Global Scope dan Local Scope, serta cara merancang Function fleksibel menggunakan Parameter, Default Parameter, dan Keyword Argument.',
+        ],
+        articleBlocks: [
+          {
+            type: 'part',
+            label: 'Part 1',
+            title: 'One Liner',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Apa itu One Liner?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dalam Python, **One Liner** adalah teknik menulis sebuah logika kode yang biasanya memakan 3 sampai 5 baris menjadi hanya **1 baris saja**.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kegunaan utamanya adalah membuat kode terlihat lebih ringkas dan cepat ditulis untuk tugas-tugas sederhana. Programmer sering memakainya saat hanya ingin mengecek syarat singkat atau membuat List baru secara cepat.',
+          },
+          {
+            type: 'paragraph',
+            text: '**Tanpa One Liner (4 baris)**',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `umur = 18
+
+if umur >= 17:
+  tiket = "Dewasa"
+else:
+  tiket = "Anak"
+
+print("Hasil biasa:", tiket)`,
+            output: `Hasil biasa: Dewasa`,
+          },
+          {
+            type: 'paragraph',
+            text: '**Dengan One Liner (1 baris)**',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `umur = 18
+tiket_cepat = "Dewasa" if umur >= 17 else "Anak"
+
+print("Hasil one liner:", tiket_cepat)`,
+            output: `Hasil one liner: Dewasa`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p1-cp1',
+            language: 'python',
+            prompt:
+              'Tulis sebuah **One Liner Conditional** dalam 1 baris untuk menentukan status `suhu` (misalnya `"Panas" if suhu >= 30 else "Sejuk"`), lalu tampilkan hasilnya ke layar dengan `print()`!',
+            starterCode: `suhu = 32\n`,
+            check: {
+              requireTernaryOneLiner: true,
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Membedah Rumus One Liner',
+          },
+          {
+            type: 'paragraph',
+            text: 'Ada dua bentuk One Liner yang paling sering digunakan di Python.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 1: One Liner Conditional (Ternary Operator)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Biasanya, kita menulis `if / else` dalam 4 baris. Dengan One Liner, kita bisa merangkumnya menjadi satu baris menggunakan format **Ternary Operator**.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Rumus One Liner if/else:
+# variable = nilai_jika_benar if kondisi else nilai_jika_salah
+
+nilai = 80
+status_cepat = "Lulus" if nilai >= 75 else "Remedial"
+
+print(status_cepat)`,
+            output: `Lulus`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Cara membacanya sangat natural seperti bahasa Inggris: simpan `"Lulus"` **jika** `nilai >= 75`, **selain itu** simpan `"Remedial"`.',
+          },
+          {
+            type: 'subheading',
+            text: 'Variasi 2: One Liner List (List Comprehension)',
+          },
+          {
+            type: 'paragraph',
+            text: '**List Comprehension** adalah cara singkat membuat List baru dari sebuah perulangan `for` hanya dalam satu baris.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Rumus List Comprehension:
+# list_baru = [aksi for item in data_awal]
+
+angka = [1, 2, 3, 4]
+hasil = [x * 10 for x in angka]
+
+print(hasil)`,
+            output: `[10, 20, 30, 40]`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Python akan mengambil setiap item di dalam `angka` sebagai `x`, mengalikannya dengan `10`, lalu langsung memasukkannya ke dalam List `hasil`.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p1-cp2',
+            language: 'python',
+            prompt:
+              'Gunakan **List Comprehension** (`[... for ... in ...]`) dalam 1 baris untuk mengalikan setiap angka di dalam `poin_awal` dengan `2`, lalu cetak List barunya menggunakan `print()`!',
+            starterCode: `poin_awal = [5, 10, 15]\n`,
+            check: {
+              requireListComprehension: true,
+              minPrintCalls: 1,
+              mustIncludeOutput: ['[10, 20, 30]'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Apakah One Liner Lebih Baik dari Sintaks Biasa?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Banyak pemula mengira semakin pendek kode, semakin hebat programmernya. Kenyataannya di dunia kerja, **tidak selalu seperti itu**.',
+          },
+          {
+            type: 'paragraph',
+            text: 'One Liner hanya lebih baik jika logikanya sangat pendek dan mudah dibaca dalam sekali lirik. Jika syaratnya terlalu panjang dan rumit, memaksakan One Liner justru membuat kode susah dipahami oleh dirimu sendiri maupun rekan timmu.',
+          },
+          {
+            type: 'paragraph',
+            text: '**One Liner yang terlalu dipaksakan (susah dibaca)**',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `nilai = 85
+grade = "A" if nilai >= 90 else ("B" if nilai >= 80 else ("C" if nilai >= 70 else "D"))
+print("Grade:", grade)`,
+            output: `Grade: B`,
+          },
+          {
+            type: 'paragraph',
+            text: '**Sintaks biasa (jauh lebih nyaman dibaca tim)**',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `nilai = 85
+
+if nilai >= 90:
+  grade = "A"
+elif nilai >= 80:
+  grade = "B"
+elif nilai >= 70:
+  grade = "C"
+else:
+  grade = "D"
+
+print("Grade:", grade)`,
+            output: `Grade: B`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Apakah tidak apa-apa jika tidak menggunakan One Liner? **Sangat tidak apa-apa.**',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di dunia nyata, programmer profesional selalu mengutamakan kode yang **mudah dibaca (readable)** dibanding kode yang sekadar terlihat pendek. Gunakan One Liner hanya saat memang membuat kodemu lebih bersih.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p1-cp3',
+            language: 'python',
+            prompt:
+              'One Liner bertumpuk di bawah ini terlalu dipaksakan dan sulit dibaca. Ubah menjadi struktur **`if / elif / else`** biasa yang rapi dan mudah dibaca tim, serta tetap tampilkan hasil `print("Rank:", rank)`!',
+            starterCode: `level = 25\nrank = "Master" if level >= 30 else ("Pro" if level >= 20 else "Pemula")\nprint("Rank:", rank)`,
+            check: {
+              requireIfStatement: true,
+              requireElifBranch: true,
+              requireElseBranch: true,
+              forbidTernaryOneLiner: true,
+              minPrintCalls: 1,
+              mustIncludeOutput: ['Pro'],
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 1',
+            description:
+              'Buka salah satu study case Part 1 untuk mempraktikkan One Liner Conditional dan List Comprehension di halaman workspace.',
+            caseIds: ['py-l7-p1-c1', 'py-l7-p1-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 2',
+            title: 'Scope dalam Pemrograman',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Apa itu Scope?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan sebuah **rumah** yang memiliki **ruang tamu** dan **kamar tidur pribadi**.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Barang yang ditaruh di **ruang tamu** (seperti TV atau sofa) bisa dilihat dan dipakai oleh semua orang di dalam rumah. Sebaliknya, barang yang ada di dalam **kamar pribadimu** hanya bisa dipakai oleh orang yang sedang berada di dalam kamar itu saja.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Dalam pemrograman, aturan wilayah tempat sebuah variable bisa dikenali dan diakses disebut **Scope** (Ruang Lingkup).',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di Python, ada dua jenis Scope utama. **Global Scope** adalah variable yang dibuat di luar function (seperti ruang tamu), sehingga bisa dibaca dari mana saja. Sedangkan **Local Scope** adalah variable yang dibuat di dalam function (seperti kamar pribadi), yang hanya hidup dan bisa dipakai di dalam function itu saja.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# GLOBAL SCOPE (Ruang Tamu: bisa diakses dari mana saja)
+barang_ruang_tamu = "Televisi"
+
+def masuk_kamar():
+  # LOCAL SCOPE (Kamar Pribadi: hanya bisa diakses di dalam function ini)
+  barang_kamar = "Buku Harian"
+  print("Di dalam kamar bisa lihat:", barang_ruang_tamu)
+  print("Di dalam kamar bisa lihat:", barang_kamar)
+
+masuk_kamar()
+print("Di luar kamar bisa lihat:", barang_ruang_tamu)`,
+            output: `Di dalam kamar bisa lihat: Televisi
+Di dalam kamar bisa lihat: Buku Harian
+Di luar kamar bisa lihat: Televisi`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p2-cp1',
+            language: 'python',
+            prompt:
+              'Buatlah **1 Global Variable** di luar function dan **1 function `def`** yang memiliki **1 Local Variable** di dalamnya. Tampilkan kedua variable tersebut dengan `print()`, lalu panggil function-mu!',
+            check: {
+              minVariableAssignments: 2,
+              minFunctionDefs: 1,
+              minCustomFunctionCalls: 1,
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Kenapa Harus Mempelajari Scope?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Mengetahui Scope menyelamatkanmu dari error yang membingungkan, seperti `NameError` saat kamu mencoba memanggil variable yang ternyata "terkunci" di dalam function lain.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Selain itu, Scope menjaga keamanan data di program besar. Kamu bisa menggunakan nama variable sementara seperti `total` atau `hasil` di beberapa function berbeda tanpa takut isinya saling bertabrakan.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p2-cp2',
+            language: 'python',
+            prompt:
+              'Kode di bawah ini mengalami `NameError` karena `bonus` berada di **Local Scope** `hitung_bonus()`, tetapi dipanggil dari luar function! Perbaiki wilayahnya (masukkan `print` ke dalam function atau pindahkan `bonus` ke Global Scope) agar mencetak `"Bonus kamu: 500"`.',
+            starterCode: `def hitung_bonus():\n  bonus = 500\n\nhitung_bonus()\nprint("Bonus kamu:", bonus)`,
+            check: {
+              minFunctionDefs: 1,
+              minCustomFunctionCalls: 1,
+              minPrintCalls: 1,
+              mustIncludeOutput: ['500'],
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Contoh Konsep Scope pada Kasus Berbeda',
+          },
+          {
+            type: 'subheading',
+            text: 'Kasus 1: Mengakses Global Variable dari dalam Function',
+          },
+          {
+            type: 'paragraph',
+            text: 'Variable yang dibuat di luar function bisa langsung dibaca dari dalam function. Biasanya, untuk data global yang nilainya tetap (konstanta), programmer menulis namanya dengan **HURUF KAPITAL**.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# Global Scope (dibuat di luar function)
+PAJAK = 2000
+
+def hitung_total():
+  # Bisa membaca PAJAK karena sifatnya Global
+  harga = 15000
+  print("Total bayar:", harga + PAJAK)
+
+hitung_total()
+print("Biaya pajak:", PAJAK)`,
+            output: `Total bayar: 17000
+Biaya pajak: 2000`,
+          },
+          {
+            type: 'subheading',
+            text: 'Kasus 2: Local Variable Tidak Bisa Dipanggil dari Luar',
+          },
+          {
+            type: 'paragraph',
+            text: 'Jika kamu membuat variable di dalam function, variable tersebut langsung hilang begitu function selesai dijalankan.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `def buat_rahasia():
+  # Local Scope (hanya hidup di dalam buat_rahasia)
+  kode_rahasia = "XYZ-99"
+  print("Di dalam function:", kode_rahasia)
+
+buat_rahasia()
+
+# Jika kita coba panggil dari luar, akan terjadi Error:
+# print(kode_rahasia) -> NameError: name 'kode_rahasia' is not defined`,
+            output: `Di dalam function: XYZ-99`,
+          },
+          {
+            type: 'subheading',
+            text: 'Kasus 3: Nama Variable Sama, Wilayah Berbeda',
+          },
+          {
+            type: 'paragraph',
+            text: 'Karena wilayahnya terpisah, Local Variable tidak akan merusak nilai Global Variable meskipun namanya persis sama.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `nama = "Alex"   # Global Variable
+
+def sapa_tamu():
+  nama = "Rina" # Local Variable (terpisah dari yang di luar)
+  print("Di dalam function:", nama)
+
+sapa_tamu()
+print("Di luar function:", nama)`,
+            output: `Di dalam function: Rina
+Di luar function: Alex`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p2-cp3',
+            language: 'python',
+            prompt:
+              'Gunakan Global Variable `PAJAK` di bawah ini di dalam **1 function `def` baru** yang memiliki Local Variable `harga`, jumlahkan `harga + PAJAK` lalu cetak hasilnya saat function dipanggil!',
+            starterCode: `PAJAK = 3000\n`,
+            check: {
+              minVariableAssignments: 2,
+              minFunctionDefs: 1,
+              minCustomFunctionCalls: 1,
+              minPrintCalls: 1,
+              minOutputLines: 1,
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 2',
+            description:
+              'Buka salah satu study case Part 2 untuk mempraktikkan pembagian Global Scope dan Local Scope di halaman workspace.',
+            caseIds: ['py-l7-p2-c1', 'py-l7-p2-c2'],
+          },
+          {
+            type: 'part',
+            label: 'Part 3',
+            title: 'Function Parameter',
+          },
+          {
+            type: 'heading',
+            number: '01',
+            text: 'Kenapa Tidak Pakai Function Biasa Saja?',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di Lesson 6, kita sudah bisa membuat function biasa tanpa isi di dalam tanda kurung `()`. Kamu mungkin bertanya, "Kenapa sekarang harus pakai parameter? Kok malah terasa makin ribet?"',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan kamu membuat game dengan 3 musuh berbeda: Goblin, Orc, dan Naga. Jika memakai function biasa, kamu terpaksa membuat 3 function terpisah padahal cara kerjanya sama persis.',
+          },
+          {
+            type: 'paragraph',
+            text: '**Tanpa Parameter (harus buat banyak function)**',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `def serang_goblin():
+  print("Kamu menyerang Goblin!")
+
+def serang_orc():
+  print("Kamu menyerang Orc!")
+
+serang_goblin()
+serang_orc()`,
+            output: `Kamu menyerang Goblin!
+Kamu menyerang Orc!`,
+          },
+          {
+            type: 'paragraph',
+            text: '**Dengan Parameter (cukup 1 function untuk semua musuh)**',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `def serang(musuh):
+  print("Kamu menyerang", musuh + "!")
+
+serang("Goblin")
+serang("Orc")
+serang("Naga")`,
+            output: `Kamu menyerang Goblin!
+Kamu menyerang Orc!
+Kamu menyerang Naga!`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan **Parameter**, kamu cukup membuat **1 function saja** yang fleksibel dan bisa menerima data berbeda setiap kali dipanggil. Awalnya memang terasa menambah satu langkah, tapi di project nyata, ini justru menghemat ratusan baris kode.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p3-cp1',
+            language: 'python',
+            prompt:
+              'Dua function di bawah ini masih dibuat terpisah padahal tugasnya sama. Gabungkan keduanya menjadi **1 function saja** yang memiliki **1 Parameter** (misalnya `def sapa(nama):`), lalu panggil minimal **2 kali** dengan nama berbeda!',
+            starterCode: `def sapa_budi():\n  print("Halo, Budi!")\n\ndef sapa_sinta():\n  print("Halo, Sinta!")\n\nsapa_budi()\nsapa_sinta()`,
+            check: {
+              minFunctionDefs: 1,
+              maxFunctionDefs: 1,
+              minParameterizedFunctionParams: 1,
+              minCustomFunctionCalls: 2,
+              minPrintCalls: 1,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'heading',
+            number: '02',
+            text: 'Membedah Istilah & Alur Kerja Parameter',
+          },
+          {
+            type: 'paragraph',
+            text: 'Ada dua istilah teknis utama yang harus kamu bedakan. **Parameter** adalah variable kosong (*placeholder*) yang ditulis di dalam `()` saat **membuat** function. Sedangkan **Argument** adalah nilai asli yang kamu kirimkan di dalam `()` saat **memanggil** function.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# --- PEMBUATAN FUNCTION ---
+# 'nama' dan 'damage' adalah PARAMETER (wadah penerima)
+def serang_musuh(nama, damage):
+  print("Kamu menyerang", nama, "sebesar", damage, "HP!")
+
+# --- PEMANGGILAN FUNCTION ---
+# "Goblin" dan 25 adalah ARGUMENT (data asli yang dikirim)
+serang_musuh("Goblin", 25)
+serang_musuh("Naga", 90)`,
+            output: `Kamu menyerang Goblin sebesar 25 HP!
+Kamu menyerang Naga sebesar 90 HP!`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Saat `serang_musuh("Goblin", 25)` dipanggil, Python mengirim `"Goblin"` masuk ke dalam parameter `nama`, dan mengirim `25` masuk ke dalam parameter `damage`. Setelah itu, barulah kode di dalam function dijalankan menggunakan data tersebut.',
+          },
+          {
+            type: 'subheading',
+            text: 'Istilah Tambahan: Default Parameter & Keyword Argument',
+          },
+          {
+            type: 'paragraph',
+            text: '**Default Parameter** adalah nilai cadangan yang langsung dipasang di parameter. Jika saat memanggil function kamu lupa mengisi argument-nya, Python otomatis memakai nilai cadangan tersebut agar tidak error.',
+          },
+          {
+            type: 'paragraph',
+            text: '**Keyword Argument** adalah cara memanggil function dengan menyebutkan nama parameternya secara langsung, sehingga urutannya tidak masalah.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# 'diskon=0' adalah DEFAULT PARAMETER
+def hitung_belanja(harga, diskon=0):
+  total = harga - diskon
+  print("Total yang harus dibayar:", total)
+
+# Pemanggilan normal tanpa mengisi diskon (otomatis pakai 0)
+hitung_belanja(50000)
+
+# Pemanggilan menggunakan KEYWORD ARGUMENT
+hitung_belanja(diskon=10000, harga=50000)`,
+            output: `Total yang harus dibayar: 50000
+Total yang harus dibayar: 40000`,
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p3-cp2',
+            language: 'python',
+            prompt:
+              'Buatlah **1 function `def`** yang memiliki **2 Parameter**, dengan salah satunya memiliki **Default Parameter** (contoh: `diskon=0`). Panggil function tersebut **2 kali**: sekali tanpa mengisi parameter default-nya, dan sekali lagi dengan mengubah nilainya!',
+            check: {
+              minFunctionDefs: 1,
+              minParameterizedFunctionParams: 2,
+              requireDefaultParam: true,
+              minCustomFunctionCalls: 2,
+              minPrintCalls: 1,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'heading',
+            number: '03',
+            text: 'Kombinasi dengan Konsep Lain',
+          },
+          {
+            type: 'paragraph',
+            text: 'Parameter menjadi sangat kuat saat digabungkan dengan `input()`, variable, dan `if / else`.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `# --- PEMBUATAN FUNCTION ---
+def cek_kelulusan(nama_siswa, nilai):
+  if nilai >= 75:
+    print(nama_siswa, "dinyatakan LULUS.")
+  else:
+    print(nama_siswa, "perlu mengikuti remedial.")
+
+# --- PEMANGGILAN FUNCTION ---
+siswa = input("Masukkan nama siswa: ")
+skor = int(input("Masukkan nilai ujian: "))
+
+cek_kelulusan(siswa, skor)`,
+            output: `Masukkan nama siswa: Raka
+Masukkan nilai ujian: 88
+Raka dinyatakan LULUS.`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Program meminta ketikan pengguna lewat `input()` dan menyimpannya ke variable `siswa` dan `skor`. Kedua variable tersebut lalu dikirim sebagai argument ke function `cek_kelulusan()`. Di dalam function, parameter `nilai` langsung dicek oleh `if / else` untuk menentukan pesan yang dicetak.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p3-cp3',
+            language: 'python',
+            prompt:
+              'Lengkapi function `cek_tiket(nama, umur)` di bawah ini menggunakan **`if / else`** (misalnya mengecek `umur >= 12`), ambil data dari pengguna menggunakan **`input()`**, lalu kirimkan ke `cek_tiket(...)` sebagai argument!',
+            starterCode: `def cek_tiket(nama, umur):\n  `,
+            check: {
+              allowInput: true,
+              minInputCalls: 1,
+              minFunctionDefs: 1,
+              minParameterizedFunctionParams: 2,
+              requireIfStatement: true,
+              requireElseBranch: true,
+              minCustomFunctionCalls: 1,
+              minPrintCalls: 2,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'heading',
+            number: '04',
+            text: 'Gambaran Project Nyata yang Memakai Parameter',
+          },
+          {
+            type: 'paragraph',
+            text: 'Menguasai parameter membuat proses coding jauh lebih seru karena kamu tidak lagi membuat program yang kaku. Kamu sedang membangun "mesin" yang bisa memproses data apa pun yang masuk.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di aplikasi nyata, satu function berparameter bisa dipakai ratusan hingga jutaan kali setiap harinya untuk situasi yang berbeda. Berikut adalah tiga gambaran nyatanya.',
+          },
+          {
+            type: 'subheading',
+            text: '1. Sistem Pertarungan di Game RPG',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan game RPG yang memiliki 50 karakter dan 100 jenis monster. Setiap karakter punya kekuatan serangan yang berbeda, dan setiap monster punya pertahanan yang berbeda pula.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Developer tidak mungkin membuat rumus hitung yang terpisah untuk setiap kombinasi karakter dan monster. Mereka cukup membuat satu function `hitung_damage(serangan, pertahanan)`. Kapan pun ada serangan terjadi di dalam game, komputer tinggal mengirim angka serangan dan pertahanan saat itu ke dalam function tersebut.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `def hitung_damage(serangan, pertahanan):
+  damage = serangan - pertahanan
+  print("Damage masuk:", damage)
+
+# Pertarungan 1: Ksatria menyerang Goblin
+hitung_damage(80, 20)
+
+# Pertarungan 2: Penyihir menyerang Naga
+hitung_damage(150, 90)`,
+            output: `Damage masuk: 60
+Damage masuk: 60`,
+          },
+          {
+            type: 'subheading',
+            text: '2. Perhitungan Ongkir di Aplikasi E-Commerce',
+          },
+          {
+            type: 'paragraph',
+            text: 'Saat kamu belanja online, berat paket dan jarak pengiriman setiap pembeli pasti berbeda-beda.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Aplikasi seperti Shopee atau Tokopedia menggunakan satu function utama untuk menghitung biaya kirim. Parameter `berat_kg` dan `tarif_per_kg` membuat sistem bisa langsung menghitung total ongkir untuk paket sekecil casing HP maupun sebesar kulkas hanya dengan satu blok kode yang sama.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `def hitung_ongkir(berat_kg, tarif_per_kg):
+  total = berat_kg * tarif_per_kg
+  print("Total ongkir: Rp", total)
+
+# Pembeli A di dalam kota
+hitung_ongkir(2, 12000)
+
+# Pembeli B di luar pulau
+hitung_ongkir(5, 25000)`,
+            output: `Total ongkir: Rp 24000
+Total ongkir: Rp 125000`,
+          },
+          {
+            type: 'subheading',
+            text: '3. Fitur Kirim Pesan di Aplikasi Chat',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di aplikasi seperti WhatsApp atau Discord, jutaan orang mengirim pesan dengan isi yang berbeda setiap detik.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di balik layar, tombol "Kirim" sebenarnya hanya memanggil satu function yang sama berulang kali, misalnya `kirim_pesan(pengirim, isi_pesan)`. Setiap kali ada orang menekan tombol kirim, aplikasi cukup memasukkan nama pengirim dan teks yang mereka ketik sebagai argument.',
+          },
+          {
+            type: 'code',
+            language: 'python',
+            code: `def kirim_pesan(pengirim, isi_pesan):
+  print(pengirim + ":", isi_pesan)
+
+kirim_pesan("Alex", "Halo, jadi mabar malam ini?")
+kirim_pesan("Rina", "Gas! Aku login jam 8 ya.")`,
+            output: `Alex: Halo, jadi mabar malam ini?
+Rina: Gas! Aku login jam 8 ya.`,
+          },
+          {
+            type: 'paragraph',
+            text: 'Dengan memahami parameter, kamu sudah mulai berpikir seperti developer sungguhan: membangun satu alat yang rapi, lalu memakainya untuk menyelesaikan banyak masalah sekaligus.',
+          },
+          {
+            type: 'practice',
+            id: 'py-l7-p3-cp4',
+            language: 'python',
+            prompt:
+              'Tantangan penutup Lesson 7! Buatlah **1 function berparameter** (minimal **2 parameter**, bebas bertema Game RPG, E-Commerce, atau Chat), lalu panggil function tersebut **2 kali** dengan argument yang berbeda!',
+            check: {
+              minFunctionDefs: 1,
+              minParameterizedFunctionParams: 2,
+              minCustomFunctionCalls: 2,
+              minPrintCalls: 1,
+              minOutputLines: 2,
+            },
+          },
+          {
+            type: 'cases',
+            title: 'Study Cases: Part 3',
+            description:
+              'Buka salah satu study case Part 3 untuk merancang function dinamis dengan Parameter, Default Parameter, dan Keyword Argument di halaman workspace.',
+            caseIds: ['py-l7-p3-c1', 'py-l7-p3-c2'],
+          },
         ],
         cases: [
           {
-            id: 'py-l7-c1',
-            folderName: 'canteen-pos-cli',
-            title: 'Campus Canteen CLI POS',
-            duration: '35 mins',
-            mode: 'Pair / Group',
+            id: 'py-l7-p1-c1',
+            partLabel: 'Part 1',
+            folderName: 'make-your-own-one-liner',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '20 mins',
+            mode: 'Solo',
             scenario:
-              'Build an interactive terminal menu where students add snacks to a cart, edit items, and print a final receipt.',
+              'Buat sebuah program singkat dengan tema bebas, misalnya mengecek apakah karakter game cukup kuat untuk melawan boss, atau mengecek apakah stok barang masih tersedia.',
             tasks: [
-              'Render numbered menu items from a dictionary and add quantities.',
-              'Support viewing cart subtotal and removing items.',
-              'Apply student discount rules and print an itemized receipt.',
+              'Siapkan variable kondisi awal sesuai tema pilihanmu.',
+              'Gunakan **One Liner Conditional** (`if / else` 1 baris) untuk menentukan pesan statusnya.',
+              'Cetak hasilnya ke layar terminal menggunakan `print()`.',
             ],
           },
           {
-            id: 'py-l7-c2',
-            folderName: 'study-room-booker',
-            title: 'Library Study Room Booker',
-            duration: '35 mins',
-            mode: 'Pair / Group',
+            id: 'py-l7-p1-c2',
+            partLabel: 'Part 1',
+            folderName: 'konversi-harga-diskon',
+            title: 'Study Case 2: Konversi Harga Diskon',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya pemilik toko aksesoris. Saya punya daftar harga awal dalam List: `[20000, 35000, 50000, 15000]`. Hari ini semua barang mendapat potongan harga langsung sebesar Rp5.000. Saya ingin membuat List baru berisi harga setelah diskon dengan kode yang singkat."*',
+            },
             scenario:
-              'Manage 1-hour library room slots so student teams can check open hours, reserve a slot, or cancel cleanly.',
+              'Gunakan **List Comprehension** (One Liner `for`) untuk mengurangi setiap angka di dalam List awal dengan `5000`, lalu cetak List harga terbarunya ke layar.',
             tasks: [
-              'List hourly slots showing OPEN vs reserved team names.',
-              'Prevent double-booking an occupied slot.',
-              'Allow canceling a reservation by team name.',
+              'Simpan daftar harga awal `[20000, 35000, 50000, 15000]` ke dalam sebuah List.',
+              'Gunakan **List Comprehension** untuk membuat List baru yang mengurangi setiap harga awal dengan `5000`.',
+              'Cetak List harga setelah diskon ke layar terminal menggunakan `print()`.',
+            ],
+          },
+          {
+            id: 'py-l7-p2-c1',
+            partLabel: 'Part 2',
+            folderName: 'make-your-own-scope-demo',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '20 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program dengan tema bebas (misalnya simulasi toko atau status game) yang menunjukkan perbedaan **Global Scope** dan **Local Scope**.',
+            tasks: [
+              'Buat **1 Global Variable** dengan huruf kapital (misalnya `DISKON = 5000` atau `BONUS_EXP = 50`) di luar function.',
+              'Buat **1 function** yang memiliki **Local Variable** sendiri dan menggabungkannya dengan Global Variable tersebut, lalu panggil function-nya.',
+              'Tambahkan komentar `#` untuk menandai mana bagian Global Scope dan mana bagian Local Scope.',
+            ],
+          },
+          {
+            id: 'py-l7-p2-c2',
+            partLabel: 'Part 2',
+            folderName: 'biaya-ongkir-tetap',
+            title: 'Study Case 2: Biaya Ongkir Tetap',
+            duration: '20 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya punya toko online lokal dengan tarif ongkir tetap sebesar `10000` untuk semua pesanan. Saya butuh dua function terpisah: `cek_pesanan_1()` untuk barang seharga `45000`, dan `cek_pesanan_2()` untuk barang seharga `80000`. Keduanya harus menambahkan ongkir tetap tersebut dan mencetak totalnya."*',
+            },
+            scenario:
+              'Simpan `ONGKIR = 10000` di **Global Scope**. Buat kedua function tersebut dengan harga barang masing-masing sebagai **Local Variable**, lalu cetak hasil penjumlahannya dengan `ONGKIR`.',
+            tasks: [
+              'Simpan `ONGKIR = 10000` di **Global Scope** (di luar function).',
+              'Buat function `cek_pesanan_1()` dengan Local Variable harga `45000` dan `cek_pesanan_2()` dengan Local Variable harga `80000` yang masing-masing menjumlahkannya dengan `ONGKIR`.',
+              'Panggil kedua function tersebut agar total masing-masing pesanan tampil di layar.',
+            ],
+          },
+          {
+            id: 'py-l7-p3-c1',
+            partLabel: 'Part 3',
+            folderName: 'make-your-own-parameter-app',
+            title: 'Study Case 1: Make Your Own Program',
+            duration: '30 mins',
+            mode: 'Solo',
+            scenario:
+              'Buat sebuah program bertema bebas yang memanfaatkan **Function Parameter** (misalnya kalkulator *damage* game, cek status kesehatan karakter, atau hitung patungan makan).',
+            tasks: [
+              'Buat **1 function** yang menerima minimal **2 parameter**, dengan salah satunya memiliki **Default Parameter**.',
+              'Di dalam function tersebut, gunakan percabangan `if / else` untuk memproses parameter yang diterima.',
+              'Ambil data dari pengguna menggunakan `input()`, lalu panggil function tersebut minimal **2 kali** (salah satunya menggunakan **Keyword Argument**).',
+            ],
+          },
+          {
+            id: 'py-l7-p3-c2',
+            partLabel: 'Part 3',
+            folderName: 'sistem-tiket-bioskop-dinamis',
+            title: 'Study Case 2: Sistem Tiket Bioskop Dinamis',
+            duration: '30 mins',
+            mode: 'Solo / Pair',
+            quote: {
+              label: 'Permintaan Klien',
+              text: '*"Saya pengelola bioskop. Saya butuh satu function bernama `pesan_tiket(nama, jumlah, harga=35000)` yang bisa menghitung total biaya tiket pelanggan. Jika jumlah tiket yang dibeli minimal 4 lembar, tampilkan pesan tambahan \'Kamu dapat bonus 1 Popcorn Gratis!\'. Panggil function tersebut dua kali: pertama untuk pelanggan biasa tanpa mengubah harga, dan kedua untuk pelanggan VIP dengan harga `50000`."*',
+            },
+            scenario:
+              'Buat function `pesan_tiket` sesuai parameter dan nilai default di atas. Gunakan `if` di dalam function untuk mengecek bonus popcorn, lalu panggil function tersebut dua kali sesuai skenario pelanggan.',
+            tasks: [
+              'Buat function `pesan_tiket(nama, jumlah, harga=35000)` yang menghitung total biaya (`jumlah * harga`) dan menampilkannya ke layar.',
+              'Tambahkan pengecekan `if jumlah >= 4:` di dalam function untuk mencetak pesan bonus `"Kamu dapat bonus 1 Popcorn Gratis!"`.',
+              'Panggil `pesan_tiket` dua kali: pertama untuk pelanggan biasa tanpa mengubah harga default, dan kedua untuk pelanggan VIP dengan harga `50000`.',
             ],
           },
         ],

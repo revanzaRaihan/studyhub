@@ -296,13 +296,26 @@ export interface FolderCheckpointSummary {
 
 /**
  * Lightweight summary for the CRT folder explorer so students can see where to resume.
+ * For Admin accounts, all course lessons automatically report 100% unlocked & completed.
  */
 export function getFolderCheckpointSummary(
   userId: string,
-  lesson: StudyLesson
+  lesson: StudyLesson,
+  isAdmin = false
 ): FolderCheckpointSummary {
   const pages = buildLessonCheckpointPages(lesson);
   const pointPages = pages.filter((p) => p.kind === 'point');
+
+  if (isAdmin) {
+    return {
+      started: true,
+      completedAllPoints: true,
+      donePoints: pointPages.length,
+      totalPoints: pointPages.length,
+      resumeStepLabel: '01',
+    };
+  }
+
   const tokens = readCompletedLessonTokens(userId, lesson.id);
   const savedIdx = readSavedLessonPageIndex(userId, lesson.id);
   const tokenSet = new Set(tokens);

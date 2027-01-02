@@ -108,6 +108,19 @@ const VINYL_THEMES: Record<VinylIconId, VinylTheme> = {
     coverLine1: 'Study',
     coverLine2: 'Pass',
   },
+  help: {
+    discBase: '#e11d48',
+    discMid: '#fb7185',
+    discRim: '#881337',
+    stickerBg: '#f43f5e',
+    stickerText: '#ffffff',
+    volTag: 'DIRECT DM',
+    editionTag: 'MENTOR LP',
+    coverBg: 'linear-gradient(145deg, #281924 0%, #140d13 100%)',
+    coverTextColor: '#fda4af',
+    coverLine1: 'Ask',
+    coverLine2: 'Revan',
+  },
 };
 
 interface VinylShowcaseProps {

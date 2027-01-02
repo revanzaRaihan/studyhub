@@ -29,6 +29,7 @@ export interface StudentCharacter {
   animal: AnimalKind;
   hat: HatKind;
   equipped_hat?: HatKind;
+  is_hidden?: boolean;
 }
 
 export function normalizeCharacterRow(raw: {
@@ -37,6 +38,7 @@ export function normalizeCharacterRow(raw: {
   animal: string;
   hat?: string | null;
   equipped_hat?: string | null;
+  is_hidden?: boolean | null;
 }): StudentCharacter {
   const effectiveHat = (raw.equipped_hat || raw.hat || 'cap') as HatKind;
   return {
@@ -45,6 +47,7 @@ export function normalizeCharacterRow(raw: {
     animal: raw.animal as AnimalKind,
     hat: effectiveHat,
     equipped_hat: effectiveHat,
+    is_hidden: Boolean(raw.is_hidden),
   };
 }
 
@@ -75,6 +78,8 @@ export interface StudentRosterEntry {
   user_id: string | null;
   timedoor_usn: string;
   student_note?: string | null;
+  admin_nickname?: string | null;
+  is_character_hidden?: boolean;
   enrolled_tracks: string[];
   is_admin: boolean;
   created_at?: string;
@@ -93,8 +98,51 @@ export interface StudentSubmission {
   case_title: string;
   code_solution: string;
   status?: 'pending' | 'accepted';
+  review_status?: 'pending' | 'accepted' | 'rejected';
+  rejection_reason?: string | null;
+  rejected_at?: string | null;
   accepted_at?: string | null;
   created_at: string;
+}
+
+export function formatShortLessonLabel(lessonLabel: string): string {
+  return lessonLabel.replace(/\s*[—–:-].*$/, '').trim() || lessonLabel;
+}
+
+export function formatShortStudyCaseLabel(lessonLabel: string): string {
+  return `Study Case ${formatShortLessonLabel(lessonLabel)}`;
+}
+
+export interface StudentHelpMessage {
+  id: number;
+  student_user_id: string;
+  sender_user_id: string;
+  sender_is_admin: boolean;
+  body: string;
+  read_at: string | null;
+  created_at: string;
+}
+
+export async function fetchUnreadHelpCount(
+  userId: string,
+  isAdmin: boolean
+): Promise<number> {
+  if (!userId) return 0;
+  if (isAdmin) {
+    const { count } = await supabase
+      .from('student_help_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('sender_is_admin', false)
+      .is('read_at', null);
+    return count ?? 0;
+  }
+  const { count } = await supabase
+    .from('student_help_messages')
+    .select('id', { count: 'exact', head: true })
+    .eq('student_user_id', userId)
+    .eq('sender_is_admin', true)
+    .is('read_at', null);
+  return count ?? 0;
 }
 
 export function timedoorUsnToEmail(timedoorUsn: string): string {

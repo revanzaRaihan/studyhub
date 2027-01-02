@@ -229,7 +229,7 @@ export function TvAchievementPass({
         },
         { onConflict: 'user_id' }
       )
-      .select('user_id, display_usn, animal, hat, equipped_hat')
+      .select('user_id, display_usn, animal, hat, equipped_hat, is_hidden')
       .single();
 
     setEquippingHat(null);

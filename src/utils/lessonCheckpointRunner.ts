@@ -19,6 +19,41 @@ export interface PracticeCheckSpec {
   requireWhileLoop?: boolean;
   /** Require an active `range(...)` call */
   requireRangeCall?: boolean;
+  /** Require an active `if ...` statement */
+  requireIfStatement?: boolean;
+  /** Require an active `elif ...` branch */
+  requireElifBranch?: boolean;
+  /** Require an active `else:` branch */
+  requireElseBranch?: boolean;
+  /** Require a comparison operator (`==`, `!=`, `>=`, `<=`, `>`, `<`) */
+  requireComparisonOp?: boolean;
+  /** Require a logical operator (`and`, `or`, `not`) */
+  requireLogicalOp?: boolean;
+  /** Require the `in` membership keyword (e.g. `if item in inventory:`) */
+  requireInKeyword?: boolean;
+  /** Require the `break` loop-termination keyword */
+  requireBreakKeyword?: boolean;
+  /** Minimum number of user-defined `def name(...):` definitions */
+  minFunctionDefs?: number;
+  /** Maximum number of user-defined `def name(...):` definitions allowed */
+  maxFunctionDefs?: number;
+  /** Minimum number of parameters inside at least one `def name(p1, p2):` */
+  minParameterizedFunctionParams?: number;
+  /** Require at least one Default Parameter (`param=default`) in a `def` header */
+  requireDefaultParam?: boolean;
+  /** Minimum number of active calls `name(...)` to user-defined functions */
+  minCustomFunctionCalls?: number;
+  /** Require calling at least `minDistinct` built-in functions from `names` (e.g. len, sum, max, min, round) */
+  minBuiltinCallsFrom?: {
+    names: string[];
+    minDistinct: number;
+  };
+  /** Require a single-line Ternary Operator (`val_true if cond else val_false`) */
+  requireTernaryOneLiner?: boolean;
+  /** Forbid single-line Ternary Operator (used when refactoring cramped one-liners into clean if/elif/else) */
+  forbidTernaryOneLiner?: boolean;
+  /** Require a single-line List Comprehension (`[expr for item in iterable]`) */
+  requireListComprehension?: boolean;
   /** Minimum number of active variable assignments (`name = ...`) */
   minVariableAssignments?: number;
   /** Require int(...) or float(...) type casting in active code */
@@ -41,6 +76,8 @@ export interface PracticeCheckSpec {
   requireAnyMethodCall?: string[];
   /** Substrings (case-insensitive) that must appear in stdout */
   mustIncludeOutput?: string[];
+  /** Substrings (case-insensitive) that must NOT appear anywhere in stdout */
+  mustExcludeOutput?: string[];
   /** Substrings (case-insensitive) that must NOT appear on the final non-empty stdout line */
   mustExcludeLastLine?: string[];
   /** Require at least one string literal ("..." or '...') in active code */
@@ -190,10 +227,16 @@ export function diagnoseFriendlyError(
       return 'Terdeteksi Infinite Loop (perulangan tanpa henti)! Pastikan nilai kondisi di dalam `while` berubah (misalnya dikurangi atau memakai `input()`) agar loop bisa berhenti.';
     }
     if (/IndentationError/i.test(stderr)) {
-      return 'IndentationError: Baris kode di dalam blok `for` atau `while` wajib menjorok ke kanan (tambahkan 2 atau 4 spasi di awal baris).';
+      return 'IndentationError: Baris kode di dalam blok `def`, `if`, `elif`, `else`, `for`, atau `while` wajib menjorok ke kanan (tambahkan 2 atau 4 spasi di awal baris).';
+    }
+    if (/Maybe you meant '=='/i.test(stderr)) {
+      return 'Di dalam syarat `if`, `elif`, atau `while`, gunakan tanda sama dengan ganda `==` untuk membandingkan nilai (`=` tunggal hanya untuk mengisi variable).';
+    }
+    if (/SyntaxError:\s*expected\s*'\('/i.test(stderr)) {
+      return 'Saat membuat function dengan `def`, sertakan tanda kurung `()` dan titik dua `:` setelah nama function (contoh: `def tampilkan_menu():`).';
     }
     if (/SyntaxError:\s*expected\s*':'/i.test(stderr)) {
-      return 'Jangan lupa menuliskan tanda titik dua `:` di akhir baris `for` atau `while` sebagai penanda awal blok perulangan.';
+      return 'Jangan lupa menuliskan tanda titik dua `:` di akhir baris `def`, `if`, `elif`, `else`, `for`, atau `while` (serta gunakan `elif`, bukan `else if`).';
     }
     if (/NameError:\s*name\s*'Print'\s*is not defined/.test(stderr)) {
       return 'Di Python, kata kunci `print` wajib ditulis dengan huruf kecil semua (`print`, bukan `Print`).';
@@ -223,6 +266,17 @@ export function diagnoseFriendlyError(
     }
     if (/KeyError:/i.test(stderr)) {
       return 'Nama Key yang dipanggil tidak ditemukan di dalam Dictionary. Periksa ejaan serta huruf besar/kecil Key-nya.';
+    }
+    if (/UnboundLocalError:/i.test(stderr)) {
+      return 'UnboundLocalError: Variable Global tidak bisa langsung diubah nilainya di dalam Local Scope function. Gunakan nama variable lokal yang baru di dalam function.';
+    }
+    if (/missing \d+ required positional argument/i.test(stderr)) {
+      return 'Jumlah Argument saat memanggil function masih kurang dari jumlah Parameter pada `def` (kecuali parameternya memiliki Default Parameter `=`).';
+    }
+    if (
+      /takes \d+ positional arguments? but \d+ (?:were|was) given/i.test(stderr)
+    ) {
+      return 'Jumlah Argument yang dikirim saat memanggil function lebih banyak daripada jumlah Parameter yang disiapkan pada `def`.';
     }
     if (/list\.remove\(x\):\s*x not in list/i.test(stderr)) {
       return 'Item yang ingin dihapus dengan `.remove()` tidak ditemukan di dalam List. Pastikan tulisannya persis sama (termasuk huruf besar/kecilnya).';
@@ -520,6 +574,224 @@ export function validatePracticeSubmission(
     }
   }
 
+  if (spec.requireIfStatement) {
+    if (!/\bif\b/.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Gunakan percabangan `if` untuk memeriksa syarat kondisi pada kodemu.',
+      };
+    }
+  }
+
+  if (spec.requireElifBranch) {
+    if (!/\belif\b/.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Tambahkan cabang alternatif `elif` untuk menangani pilihan syarat berikutnya.',
+      };
+    }
+  }
+
+  if (spec.requireElseBranch) {
+    if (!/\belse\s*:/.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Tambahkan cabang cadangan `else:` untuk menangani kondisi saat syarat di atasnya tidak terpenuhi.',
+      };
+    }
+  }
+
+  if (spec.requireComparisonOp) {
+    if (!/(?:==|!=|>=|<=|>|<)/.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Gunakan Comparison Operator (`==`, `!=`, `>`, `<`, `>=`, atau `<=`) untuk membandingkan dua nilai.',
+      };
+    }
+  }
+
+  if (spec.requireLogicalOp) {
+    if (!/\b(?:and|or|not)\b/.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Gunakan Logical Operator (`and`, `or`, atau `not`) sesuai instruksi latihan.',
+      };
+    }
+  }
+
+  if (spec.requireInKeyword) {
+    if (!/\bin\b/.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Gunakan kata kunci `in` di dalam `if` (contoh: `if pesanan in menu_tersedia:`) untuk memeriksa isi List.',
+      };
+    }
+  }
+
+  if (spec.requireBreakKeyword) {
+    if (!/\bbreak\b/.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Gunakan perintah `break` di dalam `if` untuk menghentikan perulangan begitu item ditemukan.',
+      };
+    }
+  }
+
+  if (
+    (spec.minFunctionDefs && spec.minFunctionDefs > 0) ||
+    (spec.maxFunctionDefs && spec.maxFunctionDefs > 0) ||
+    (spec.minParameterizedFunctionParams &&
+      spec.minParameterizedFunctionParams > 0) ||
+    spec.requireDefaultParam ||
+    (spec.minCustomFunctionCalls && spec.minCustomFunctionCalls > 0)
+  ) {
+    const defHeaderRegex = /^[ \t]*def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/gm;
+    const definedNames: string[] = [];
+    let totalDefCount = 0;
+    let maxParamCount = 0;
+    let anyHasDefault = false;
+    let match: RegExpExecArray | null;
+
+    while ((match = defHeaderRegex.exec(masked)) !== null) {
+      totalDefCount++;
+      if (!definedNames.includes(match[1])) {
+        definedNames.push(match[1]);
+      }
+      const rawParams = match[2].trim();
+      const paramList = rawParams
+        ? rawParams
+            .split(',')
+            .map((p) => p.trim())
+            .filter(Boolean)
+        : [];
+      if (paramList.length > maxParamCount) {
+        maxParamCount = paramList.length;
+      }
+      if (paramList.some((p) => p.includes('='))) {
+        anyHasDefault = true;
+      }
+    }
+
+    if (spec.minFunctionDefs && definedNames.length < spec.minFunctionDefs) {
+      return {
+        passed: false,
+        feedback:
+          spec.minFunctionDefs === 1
+            ? 'Buat sebuah User-Defined Function menggunakan kata kunci `def nama_fungsi():`.'
+            : `Buat minimal ${spec.minFunctionDefs} function berbeda menggunakan kata kunci \`def\` (saat ini baru ${definedNames.length}).`,
+      };
+    }
+
+    if (spec.maxFunctionDefs && totalDefCount > spec.maxFunctionDefs) {
+      return {
+        passed: false,
+        feedback: `Cukup buat ${spec.maxFunctionDefs} function fleksibel saja menggunakan Parameter (saat ini masih ada ${totalDefCount} function terpisah).`,
+      };
+    }
+
+    if (
+      spec.minParameterizedFunctionParams &&
+      maxParamCount < spec.minParameterizedFunctionParams
+    ) {
+      return {
+        passed: false,
+        feedback:
+          spec.minParameterizedFunctionParams === 1
+            ? 'Tambahkan minimal 1 Parameter di dalam tanda kurung `def`, misalnya `def sapa(nama):`.'
+            : `Tambahkan minimal ${spec.minParameterizedFunctionParams} Parameter yang dipisahkan tanda koma di dalam \`def\` (saat ini baru ${maxParamCount}).`,
+      };
+    }
+
+    if (spec.requireDefaultParam && !anyHasDefault) {
+      return {
+        passed: false,
+        feedback:
+          'Pasang Default Parameter menggunakan tanda `=` pada salah satu parameter di `def` (contoh: `def hitung(harga, diskon=0):`).',
+      };
+    }
+
+    if (spec.minCustomFunctionCalls && spec.minCustomFunctionCalls > 0) {
+      const withoutDefs = masked.replace(
+        /^[ \t]*def\s+[A-Za-z_]\w*\s*\(/gm,
+        ''
+      );
+      let callCount = 0;
+      for (const fnName of definedNames) {
+        const escaped = fnName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const matches =
+          withoutDefs.match(new RegExp(`(?<!\\.)\\b${escaped}\\s*\\(`, 'g')) ??
+          [];
+        callCount += matches.length;
+      }
+
+      if (callCount < spec.minCustomFunctionCalls) {
+        return {
+          passed: false,
+          feedback:
+            callCount === 0
+              ? 'Function sudah dibuat dengan `def`, tetapi belum dipanggil! Panggil nama function lengkap dengan tanda kurung `()` di bagian bawah kode (rata kiri).'
+              : `Panggil function buatanmu minimal ${spec.minCustomFunctionCalls} kali lengkap dengan tanda kurung \`()\` (saat ini baru ${callCount} kali).`,
+        };
+      }
+    }
+  }
+
+  const ternaryRegex =
+    /^[ \t]*[^\n:#]+?\bif\b[^\n:]+?\belse\b(?!\s*:)[^\n]+$/m;
+
+  if (spec.requireTernaryOneLiner && !ternaryRegex.test(masked)) {
+    return {
+      passed: false,
+      feedback:
+        'Gunakan rumus One Liner Conditional dalam 1 baris: `variable = nilai_benar if syarat else nilai_salah` (tanpa titik dua `:`).',
+    };
+  }
+
+  if (spec.forbidTernaryOneLiner && ternaryRegex.test(masked)) {
+    return {
+      passed: false,
+      feedback:
+        'Hapus baris One Liner yang bertumpuk dan ganti seluruhnya dengan blok `if`, `elif`, dan `else` biasa agar mudah dibaca.',
+    };
+  }
+
+  if (spec.requireListComprehension) {
+    const listCompRegex =
+      /\[[^\[\]\n]+\bfor\s+[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*\s+in\b[^\[\]\n]+\]/;
+    if (!listCompRegex.test(masked)) {
+      return {
+        passed: false,
+        feedback:
+          'Gunakan List Comprehension dalam 1 baris dengan format `[aksi for item in data_awal]`.',
+      };
+    }
+  }
+
+  if (spec.minBuiltinCallsFrom) {
+    const { names, minDistinct } = spec.minBuiltinCallsFrom;
+    const usedDistinct = names.filter((fn) => {
+      const escaped = fn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?<!\\.)\\b${escaped}\\s*\\(`).test(masked);
+    });
+    if (usedDistinct.length < minDistinct) {
+      const formattedList = names.map((n) => `\`${n}()\``).join(', ');
+      return {
+        passed: false,
+        feedback:
+          minDistinct === 1
+            ? `Gunakan Built-in Function ${formattedList} pada kodemu.`
+            : `Gunakan minimal ${minDistinct} Built-in Function berbeda dari: ${formattedList} (saat ini baru ${usedDistinct.length}).`,
+      };
+    }
+  }
+
   if (spec.minPrintCalls && spec.minPrintCalls > 0) {
     const printRegex =
       language === 'python'
@@ -619,6 +891,18 @@ export function validatePracticeSubmission(
         return {
           passed: false,
           feedback: `Pastikan hasil output di layar menampilkan "${expected}".`,
+        };
+      }
+    }
+  }
+
+  if (spec.mustExcludeOutput && spec.mustExcludeOutput.length > 0) {
+    const lowerOut = execResult.stdout.toLowerCase();
+    for (const forbidden of spec.mustExcludeOutput) {
+      if (lowerOut.includes(forbidden.toLowerCase())) {
+        return {
+          passed: false,
+          feedback: `Item "${forbidden}" masih ikut tercetak. Pastikan perulangan berhenti lebih awal dengan \`break\` begitu target ditemukan!`,
         };
       }
     }

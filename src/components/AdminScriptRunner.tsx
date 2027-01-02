@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { StudentSubmission } from '../lib/supabase';
+import {
+  formatShortStudyCaseLabel,
+  type StudentSubmission,
+} from '../lib/supabase';
 import { buildJsSandboxDoc } from '../utils/jsSandbox';
 
 interface AdminScriptRunnerProps {
   submission: StudentSubmission;
   accepting?: boolean;
   onAccept?: () => void;
+  onReject?: (reason: string) => void;
   onBack: () => void;
   onClose: () => void;
 }
@@ -21,6 +25,7 @@ export function AdminScriptRunner({
   submission,
   accepting = false,
   onAccept,
+  onReject,
   onBack,
   onClose,
 }: AdminScriptRunnerProps) {
@@ -29,6 +34,10 @@ export function AdminScriptRunner({
   const [statusText, setStatusText] = useState<string>('Ready');
   const [isRunning, setIsRunning] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState(
+    submission.rejection_reason ?? ''
+  );
 
   // Interactive Python `input()` state
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
@@ -72,6 +81,8 @@ export function AdminScriptRunner({
     setJsSrcDoc(null);
     setJsHasDom(false);
     setJsViewMode('auto');
+    setRejectOpen(false);
+    setRejectReason(submission.rejection_reason ?? '');
   }, [submission]);
 
   useEffect(() => {
@@ -495,26 +506,54 @@ export function AdminScriptRunner({
             ←
           </button>
           <span className="font-retro text-xs font-semibold text-white truncate">
-            @{submission.student_name} — {submission.case_title}
+            @{submission.student_name} —{' '}
+            {formatShortStudyCaseLabel(submission.lesson_label)}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0 font-retro text-[10.5px]">
-          {submission.status === 'accepted' ? (
+          {submission.status === 'accepted' ||
+          submission.review_status === 'accepted' ? (
             <span className="px-2 py-0.5 rounded-[2px] bg-[#22c55e]/20 text-[#4ade80] font-semibold">
-              ✓ Accepted (+1 LVL)
+              ✓ Accepted
+            </span>
+          ) : submission.review_status === 'rejected' ? (
+            <span
+              title={
+                submission.rejection_reason
+                  ? `Alasan: ${submission.rejection_reason}`
+                  : 'Rejected'
+              }
+              className="px-2 py-0.5 rounded-[2px] bg-[#ef4444]/20 text-[#fca5a5] font-semibold"
+            >
+              ✕ Rejected
             </span>
           ) : (
-            onAccept && (
-              <button
-                type="button"
-                disabled={accepting}
-                onClick={onAccept}
-                className="px-2.5 py-0.5 rounded-[2px] bg-[#ffca1a] hover:bg-[#ffe066] text-[#111115] font-semibold cursor-pointer"
-              >
-                {accepting ? 'Accepting...' : '✓ Accept (+1 LVL)'}
-              </button>
-            )
+            <>
+              {onAccept && (
+                <button
+                  type="button"
+                  disabled={accepting}
+                  onClick={onAccept}
+                  className="px-2 py-0.5 rounded-[2px] bg-[#ffca1a] hover:bg-[#ffe066] text-[#111115] font-semibold cursor-pointer"
+                >
+                  {accepting ? '...' : '✓ Accept'}
+                </button>
+              )}
+              {onReject && (
+                <button
+                  type="button"
+                  onClick={() => setRejectOpen((v) => !v)}
+                  className={`px-2 py-0.5 rounded-[2px] font-semibold cursor-pointer transition-colors ${
+                    rejectOpen
+                      ? 'bg-[#ef4444] text-white'
+                      : 'bg-white/[0.08] hover:bg-[#ef4444]/25 text-white/75 hover:text-[#fca5a5]'
+                  }`}
+                >
+                  ✕ Reject
+                </button>
+              )}
+            </>
           )}
 
           {isRunning ? (
@@ -565,6 +604,54 @@ export function AdminScriptRunner({
           </button>
         </div>
       </div>
+
+      {/* Minimal Single-Line Reject Reason Bar inside Script Runner */}
+      {rejectOpen &&
+        onReject &&
+        submission.status !== 'accepted' &&
+        submission.review_status !== 'accepted' &&
+        submission.review_status !== 'rejected' && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const clean = rejectReason.trim();
+              if (!clean) return;
+              onReject(clean);
+              setRejectOpen(false);
+            }}
+            className="px-3 sm:px-4 py-1.5 bg-[#1b191d] border-b border-white/10 shrink-0 flex items-center gap-1.5"
+          >
+            <input
+              type="text"
+              autoFocus
+              maxLength={1000}
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  setRejectOpen(false);
+                }
+              }}
+              placeholder={`Alasan ke inbox @${submission.student_name}...`}
+              className="flex-1 px-2.5 py-1 rounded-[2px] bg-[#111216] border border-white/15 focus:border-[#ef4444]/70 font-sans text-xs text-white placeholder:text-white/35 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!rejectReason.trim()}
+              className="px-2.5 py-1 rounded-[2px] bg-[#ef4444] hover:bg-[#f87171] disabled:opacity-40 text-white font-retro text-[10px] font-semibold cursor-pointer shrink-0"
+            >
+              Send
+            </button>
+            <button
+              type="button"
+              onClick={() => setRejectOpen(false)}
+              className="px-1.5 py-1 rounded-[2px] bg-white/[0.07] hover:bg-white/[0.15] text-white/65 font-retro text-[10px] cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
+          </form>
+        )}
 
       {/* Adjustable Split Workspace: Editable Code (Left) + Draggable Handle + Refined Output Window (Right) */}
       <div className="flex-1 min-h-0 flex flex-col sm:flex-row">

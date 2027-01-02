@@ -231,3 +231,177 @@ test('validatePracticeSubmission checks Lesson 4 for/while loops, maxPrintCalls,
   assert.equal(overIndented.passed, false);
   assert.match(overIndented.feedback, /rata kiri/);
 });
+
+test('validatePracticeSubmission checks Lesson 5 if/elif/else, comparison/logical ops, break, and = vs == hint', () => {
+  // Single `=` inside `if` gives friendly == hint
+  const assignInIf = validatePracticeSubmission(
+    'if cuaca = "hujan":\n  print("Payung")',
+    {
+      ok: false,
+      stdout: '',
+      stderr:
+        "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+    },
+    { requireIfStatement: true },
+    'python'
+  );
+  assert.equal(assignInIf.passed, false);
+  assert.match(assignInIf.feedback, /==/);
+
+  // Full if / elif / else + logical operator check
+  const decisionPass = validatePracticeSubmission(
+    'skor = 78\naktif = True\nif skor >= 90 and aktif:\n  print("Rank S")\nelif skor >= 75:\n  print("Rank A")\nelse:\n  print("Rank B")',
+    { ok: true, stdout: 'Rank A', stderr: '' },
+    {
+      requireIfStatement: true,
+      requireElifBranch: true,
+      requireElseBranch: true,
+      requireComparisonOp: true,
+      requireLogicalOp: true,
+      minPrintCalls: 3,
+    },
+    'python'
+  );
+  assert.equal(decisionPass.passed, true);
+
+  // Conditional loop with `break` must exclude items after break target
+  const missingBreak = validatePracticeSubmission(
+    'laci = ["Kertas", "Kunci Rahasia", "Buku"]\nfor x in laci:\n  print(x)',
+    { ok: true, stdout: 'Kertas\nKunci Rahasia\nBuku', stderr: '' },
+    {
+      requireForLoop: true,
+      requireIfStatement: true,
+      requireBreakKeyword: true,
+      mustIncludeOutput: ['Kunci Rahasia'],
+      mustExcludeOutput: ['Buku'],
+    },
+    'python'
+  );
+  assert.equal(missingBreak.passed, false);
+
+  const validBreak = validatePracticeSubmission(
+    'laci = ["Kertas", "Kunci Rahasia", "Buku"]\nfor x in laci:\n  print(x)\n  if x == "Kunci Rahasia":\n    break',
+    { ok: true, stdout: 'Kertas\nKunci Rahasia', stderr: '' },
+    {
+      requireForLoop: true,
+      requireIfStatement: true,
+      requireBreakKeyword: true,
+      mustIncludeOutput: ['Kunci Rahasia'],
+      mustExcludeOutput: ['Buku'],
+    },
+    'python'
+  );
+  assert.equal(validBreak.passed, true);
+});
+
+test('validatePracticeSubmission checks Lesson 6 def definitions, function calls with (), and built-in functions', () => {
+  // Defined function without calling `mulai()` must fail with friendly call hint
+  const definedNotCalled = validatePracticeSubmission(
+    'def mulai():\n  print("Siap")\n\nmulai',
+    { ok: true, stdout: '', stderr: '' },
+    { minFunctionDefs: 1, minCustomFunctionCalls: 1 },
+    'python'
+  );
+  assert.equal(definedNotCalled.passed, false);
+  assert.match(definedNotCalled.feedback, /belum dipanggil/);
+
+  // Calling user-defined function twice passes
+  const calledTwice = validatePracticeSubmission(
+    'def header():\n  print("=== TOKO ===")\n\nheader()\nheader()',
+    { ok: true, stdout: '=== TOKO ===\n=== TOKO ===', stderr: '' },
+    {
+      minFunctionDefs: 1,
+      minCustomFunctionCalls: 2,
+      maxPrintCalls: 1,
+      minOutputLines: 2,
+    },
+    'python'
+  );
+  assert.equal(calledTwice.passed, true);
+
+  // Built-in functions distinct count check (sum, len, round)
+  const onlyOneBuiltin = validatePracticeSubmission(
+    'skor = [80, 85, 92]\nprint(sum(skor))',
+    { ok: true, stdout: '257', stderr: '' },
+    {
+      minBuiltinCallsFrom: {
+        names: ['sum', 'len', 'round'],
+        minDistinct: 3,
+      },
+    },
+    'python'
+  );
+  assert.equal(onlyOneBuiltin.passed, false);
+
+  const allThreeBuiltins = validatePracticeSubmission(
+    'skor = [80, 85, 92]\nrata = sum(skor) / len(skor)\nprint(round(rata, 1))',
+    { ok: true, stdout: '85.7', stderr: '' },
+    {
+      minBuiltinCallsFrom: {
+        names: ['sum', 'len', 'round'],
+        minDistinct: 3,
+      },
+      mustIncludeOutput: ['85.7'],
+    },
+    'python'
+  );
+  assert.equal(allThreeBuiltins.passed, true);
+});
+
+test('validatePracticeSubmission checks Lesson 7 ternary one-liner, list comprehension, and function parameters/defaults', () => {
+  // Multi-line if/else must not pass requireTernaryOneLiner
+  const multiIf = validatePracticeSubmission(
+    'suhu = 32\nif suhu >= 30:\n  s = "Panas"\nelse:\n  s = "Sejuk"\nprint(s)',
+    { ok: true, stdout: 'Panas', stderr: '' },
+    { requireTernaryOneLiner: true, minPrintCalls: 1 },
+    'python'
+  );
+  assert.equal(multiIf.passed, false);
+
+  const ternaryPass = validatePracticeSubmission(
+    'suhu = 32\ns = "Panas" if suhu >= 30 else "Sejuk"\nprint(s)',
+    { ok: true, stdout: 'Panas', stderr: '' },
+    { requireTernaryOneLiner: true, minPrintCalls: 1 },
+    'python'
+  );
+  assert.equal(ternaryPass.passed, true);
+
+  // List comprehension check
+  const listCompPass = validatePracticeSubmission(
+    'poin = [5, 10, 15]\nhasil = [x * 2 for x in poin]\nprint(hasil)',
+    { ok: true, stdout: '[10, 20, 30]', stderr: '' },
+    {
+      requireListComprehension: true,
+      mustIncludeOutput: ['[10, 20, 30]'],
+    },
+    'python'
+  );
+  assert.equal(listCompPass.passed, true);
+
+  // Parameterized function with default parameter + maxFunctionDefs=1
+  const twoSeparateFuncs = validatePracticeSubmission(
+    'def a(x):\n  print(x)\ndef b(y):\n  print(y)\na(1)\nb(2)',
+    { ok: true, stdout: '1\n2', stderr: '' },
+    {
+      minFunctionDefs: 1,
+      maxFunctionDefs: 1,
+      minParameterizedFunctionParams: 1,
+    },
+    'python'
+  );
+  assert.equal(twoSeparateFuncs.passed, false);
+
+  const defaultParamPass = validatePracticeSubmission(
+    'def hitung(harga, diskon=0):\n  print(harga - diskon)\n\nhitung(50000)\nhitung(harga=50000, diskon=10000)',
+    { ok: true, stdout: '50000\n40000', stderr: '' },
+    {
+      minFunctionDefs: 1,
+      maxFunctionDefs: 1,
+      minParameterizedFunctionParams: 2,
+      requireDefaultParam: true,
+      minCustomFunctionCalls: 2,
+    },
+    'python'
+  );
+  assert.equal(defaultParamPass.passed, true);
+});

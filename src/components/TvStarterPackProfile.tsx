@@ -98,6 +98,7 @@ interface TvStarterPackProfileProps {
   userId: string;
   timedoorUsn: string;
   isAdmin: boolean;
+  adminNickname?: string | null;
   character: StudentCharacter | null;
   progress: StudentProgress | null;
   onSaved: (char: StudentCharacter) => void;
@@ -110,6 +111,7 @@ export function TvStarterPackProfile({
   userId,
   timedoorUsn,
   isAdmin,
+  adminNickname = null,
   character,
   progress,
   onSaved,
@@ -117,7 +119,10 @@ export function TvStarterPackProfile({
   onOpenAdminCourses,
   onSignOut,
 }: TvStarterPackProfileProps) {
-  const [draftName, setDraftName] = useState(character?.display_usn ?? '');
+  const lockedByAdmin = Boolean(adminNickname && !isAdmin);
+  const [draftName, setDraftName] = useState(
+    adminNickname || character?.display_usn || ''
+  );
   const [draftAnimal, setDraftAnimal] = useState<AnimalKind>(
     character?.animal ?? 'cat'
   );
@@ -127,12 +132,16 @@ export function TvStarterPackProfile({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (character) {
+    if (adminNickname) {
+      setDraftName(adminNickname);
+    } else if (character) {
       setDraftName(character.display_usn);
+    }
+    if (character) {
       setDraftAnimal(character.animal);
       setDraftHat(character.hat);
     }
-  }, [character]);
+  }, [character, adminNickname]);
 
   useEffect(() => {
     if (!character) return;
@@ -147,7 +156,7 @@ export function TvStarterPackProfile({
     e.preventDefault();
     setErrorMsg(null);
 
-    const trimmed = draftName.trim();
+    const trimmed = (adminNickname || draftName).trim();
     if (trimmed.length < 2 || trimmed.length > 18) {
       setErrorMsg('Name: 2–18 chars');
       return;
@@ -167,7 +176,7 @@ export function TvStarterPackProfile({
         },
         { onConflict: 'user_id' }
       )
-      .select('user_id, display_usn, animal, hat, equipped_hat')
+      .select('user_id, display_usn, animal, hat, equipped_hat, is_hidden')
       .single();
     setSaving(false);
 
@@ -271,7 +280,11 @@ export function TvStarterPackProfile({
                 {/* Polaroid White Frame around Username Input */}
                 <div className="bg-[#f8fafc] rounded-[4px] p-1.5 shadow-xs border border-black/15">
                   <div className="flex items-center justify-between text-[8.5px] font-retro uppercase text-[#475569] px-0.5 mb-0.5">
-                    <span>Username (USN)</span>
+                    <span>
+                      {lockedByAdmin
+                        ? 'Nickname (by Mr. Revan)'
+                        : 'Username (USN)'}
+                    </span>
                     {errorMsg && (
                       <span className="text-[#dc2626] font-semibold">
                         {errorMsg}
@@ -281,10 +294,22 @@ export function TvStarterPackProfile({
                   <input
                     type="text"
                     maxLength={18}
+                    readOnly={lockedByAdmin}
                     value={draftName}
-                    onChange={(e) => setDraftName(e.target.value)}
+                    onChange={(e) => {
+                      if (!lockedByAdmin) setDraftName(e.target.value);
+                    }}
                     placeholder="type your usn..."
-                    className="w-full px-2 py-1 rounded-[2px] bg-[#EB5335] text-white placeholder:text-white/70 font-poster font-extrabold text-xs sm:text-sm tracking-wide uppercase text-center focus:outline-none focus:ring-2 focus:ring-[#171717]"
+                    title={
+                      lockedByAdmin
+                        ? 'Nickname diberikan oleh Mr. Revan'
+                        : undefined
+                    }
+                    className={`w-full px-2 py-1 rounded-[2px] bg-[#EB5335] text-white placeholder:text-white/70 font-poster font-extrabold text-xs sm:text-sm tracking-wide uppercase text-center focus:outline-none ${
+                      lockedByAdmin
+                        ? 'opacity-92 cursor-not-allowed'
+                        : 'focus:ring-2 focus:ring-[#171717]'
+                    }`}
                   />
                 </div>
 

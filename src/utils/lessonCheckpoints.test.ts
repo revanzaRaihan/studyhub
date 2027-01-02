@@ -118,3 +118,105 @@ test('Lesson 4 Python Coder splits cleanly into 11 pages across Part 1, Part 2 (
   assert.equal(pages[9].practiceId, 'py-l4-p3-cp3');
   assert.equal(pages[10].kind, 'cases');
 });
+
+test('Lesson 5 Python Coder splits cleanly into 14 pages across Parts 1-4 (including Mini Literacy)', () => {
+  const pyTrack = STUDY_TRACKS.find((t) => t.id === 'python-coder')!;
+  const lesson5 = pyTrack.lessons.find((l) => l.id === 'py-l5')!;
+  const pages = buildLessonCheckpointPages(lesson5);
+
+  assert.equal(pages.length, 14);
+  assert.deepEqual(
+    pages.map((p) => `${p.partLabel}:${p.stepBadge}`),
+    [
+      'Part 1:01',
+      'Part 1:02',
+      'Part 1:Cases',
+      'Part 2:01',
+      'Part 2:02',
+      'Part 2:Cases',
+      'Part 3:01',
+      'Part 3:02',
+      'Part 3:03',
+      'Part 3:04',
+      'Part 3:Cases',
+      'Part 4:01',
+      'Part 4:02',
+      'Part 4:Cases',
+    ]
+  );
+  assert.equal(pages[0].practiceId, 'py-l5-p1-cp1');
+  assert.equal(pages[1].practiceId, 'py-l5-p1-cp2');
+  assert.equal(pages[2].kind, 'cases');
+  // Part 2 lead paragraphs attach cleanly to Part 2 Point 01
+  assert.equal(pages[3].blocks[0].type, 'paragraph');
+  assert.equal(pages[3].practiceId, 'py-l5-p2-cp1');
+  assert.equal(pages[9].practiceId, 'py-l5-p3-cp4');
+  assert.equal(pages[12].practiceId, 'py-l5-p4-cp2');
+  assert.equal(pages[13].kind, 'cases');
+});
+
+test('Lesson 6 Python Coder splits cleanly into 12 pages across Parts 1-4', () => {
+  const pyTrack = STUDY_TRACKS.find((t) => t.id === 'python-coder')!;
+  const lesson6 = pyTrack.lessons.find((l) => l.id === 'py-l6')!;
+  const pages = buildLessonCheckpointPages(lesson6);
+
+  assert.equal(pages.length, 12);
+  assert.deepEqual(
+    pages.map((p) => `${p.partLabel}:${p.stepBadge}`),
+    [
+      'Part 1:01',
+      'Part 1:02',
+      'Part 1:Cases',
+      'Part 2:01',
+      'Part 2:02',
+      'Part 2:Cases',
+      'Part 3:01',
+      'Part 3:02',
+      'Part 3:Cases',
+      'Part 4:01',
+      'Part 4:02',
+      'Part 4:Cases',
+    ]
+  );
+  assert.equal(pages[0].practiceId, 'py-l6-p1-cp1');
+  assert.equal(pages[2].kind, 'cases');
+  assert.equal(pages[3].practiceId, 'py-l6-p2-cp1');
+  assert.equal(pages[6].practiceId, 'py-l6-p3-cp1');
+  assert.equal(pages[9].practiceId, 'py-l6-p4-cp1');
+  assert.equal(pages[10].practiceId, 'py-l6-p4-cp2');
+  assert.equal(pages[11].kind, 'cases');
+});
+
+test('Lesson 7 Python Coder splits cleanly into 13 pages across Parts 1-3', () => {
+  const pyTrack = STUDY_TRACKS.find((t) => t.id === 'python-coder')!;
+  const lesson7 = pyTrack.lessons.find((l) => l.id === 'py-l7')!;
+  const pages = buildLessonCheckpointPages(lesson7);
+
+  assert.equal(pages.length, 13);
+  assert.deepEqual(
+    pages.map((p) => `${p.partLabel}:${p.stepBadge}`),
+    [
+      'Part 1:01',
+      'Part 1:02',
+      'Part 1:03',
+      'Part 1:Cases',
+      'Part 2:01',
+      'Part 2:02',
+      'Part 2:03',
+      'Part 2:Cases',
+      'Part 3:01',
+      'Part 3:02',
+      'Part 3:03',
+      'Part 3:04',
+      'Part 3:Cases',
+    ]
+  );
+  assert.equal(pages[0].practiceId, 'py-l7-p1-cp1');
+  assert.equal(pages[2].practiceId, 'py-l7-p1-cp3');
+  assert.equal(pages[3].kind, 'cases');
+  assert.equal(pages[4].practiceId, 'py-l7-p2-cp1');
+  assert.equal(pages[7].kind, 'cases');
+  assert.equal(pages[8].practiceId, 'py-l7-p3-cp1');
+  assert.equal(pages[11].practiceId, 'py-l7-p3-cp4');
+  assert.equal(pages[12].kind, 'cases');
+});

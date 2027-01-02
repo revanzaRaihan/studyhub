@@ -91,21 +91,49 @@ export function LessonPaperPage({
   onOpenStudyCase,
 }: LessonPaperPageProps) {
   const pages = useMemo(() => buildLessonCheckpointPages(lesson), [lesson]);
+  const allPageTokens = useMemo(
+    () => pages.map((p) => getPageCompletionToken(p)),
+    [pages]
+  );
+
+  // Admin accounts automatically default to 100% unlocked & completed (with optional toggle to test student locks)
+  const [adminUnlockAll, setAdminUnlockAll] = useState<boolean>(() => isAdmin);
+
+  useEffect(() => {
+    setAdminUnlockAll(isAdmin);
+  }, [isAdmin]);
 
   const [completedTokens, setCompletedTokens] = useState<string[]>(() =>
     readCompletedLessonTokens(userId, lesson.id)
   );
-  const [adminUnlockAll, setAdminUnlockAll] = useState(false);
+
+  const effectiveCompletedTokens = useMemo(
+    () =>
+      adminUnlockAll
+        ? Array.from(new Set([...completedTokens, ...allPageTokens]))
+        : completedTokens,
+    [adminUnlockAll, completedTokens, allPageTokens]
+  );
 
   const maxUnlockedIdx = useMemo(
-    () => computeMaxUnlockedPageIndex(pages, completedTokens, adminUnlockAll),
-    [pages, completedTokens, adminUnlockAll]
+    () =>
+      computeMaxUnlockedPageIndex(
+        pages,
+        effectiveCompletedTokens,
+        adminUnlockAll
+      ),
+    [pages, effectiveCompletedTokens, adminUnlockAll]
   );
 
   const [activePageIdx, setActivePageIdx] = useState<number>(() => {
+    const savedIdx = readSavedLessonPageIndex(userId, lesson.id);
+    if (isAdmin) {
+      return savedIdx !== null && savedIdx >= 0
+        ? Math.min(savedIdx, Math.max(0, pages.length - 1))
+        : 0;
+    }
     const initialTokens = readCompletedLessonTokens(userId, lesson.id);
     const initialMax = computeMaxUnlockedPageIndex(pages, initialTokens, false);
-    const savedIdx = readSavedLessonPageIndex(userId, lesson.id);
     return resolveResumePageIndex(savedIdx, initialMax);
   });
 
@@ -118,16 +146,20 @@ export function LessonPaperPage({
   // Reload saved progress & resume page whenever user or lesson changes
   useEffect(() => {
     const nextTokens = readCompletedLessonTokens(userId, lesson.id);
-    const nextMax = computeMaxUnlockedPageIndex(
-      pages,
-      nextTokens,
-      adminUnlockAll
-    );
     const savedIdx = readSavedLessonPageIndex(userId, lesson.id);
     setCompletedTokens(nextTokens);
-    setActivePageIdx(resolveResumePageIndex(savedIdx, nextMax));
+    if (isAdmin) {
+      setActivePageIdx(
+        savedIdx !== null && savedIdx >= 0
+          ? Math.min(savedIdx, Math.max(0, pages.length - 1))
+          : 0
+      );
+    } else {
+      const nextMax = computeMaxUnlockedPageIndex(pages, nextTokens, false);
+      setActivePageIdx(resolveResumePageIndex(savedIdx, nextMax));
+    }
     setJustUnlockedPageIdx(null);
-  }, [userId, lesson.id, pages]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [userId, lesson.id, pages, isAdmin]);
 
   // Persist current checkpoint page so student can pause & resume anytime
   useEffect(() => {
@@ -189,8 +221,8 @@ export function LessonPaperPage({
   const prevPage = safeIdx > 0 ? pages[safeIdx - 1] : null;
 
   const completedSet = useMemo(
-    () => new Set(completedTokens),
-    [completedTokens]
+    () => new Set(effectiveCompletedTokens),
+    [effectiveCompletedTokens]
   );
 
   const currentPageToken = currentPage
@@ -381,7 +413,7 @@ export function LessonPaperPage({
                         blocks={currentPage.blocks}
                         cases={lesson.cases}
                         onOpenStudyCase={onOpenStudyCase}
-                        completedCheckpointIds={completedTokens}
+                        completedCheckpointIds={effectiveCompletedTokens}
                         unlockAll
                         onCompleteCheckpoint={(cpId) =>
                           markTokenCompleted(
@@ -530,12 +562,12 @@ export function LessonPaperPage({
                 {isAdmin && (
                   <button
                     type="button"
-                    onClick={() => setAdminUnlockAll((v) => !v)}
+                    onClick={() => setAdminUnlockAll((v: boolean) => !v)}
                     className="mt-3 font-retro text-[11px] underline underline-offset-4 text-[#2E231E]/60 hover:text-[#1E1612] cursor-pointer"
                   >
                     {adminUnlockAll
-                      ? 'Aktifkan kunci siswa'
-                      : 'Buka semua halaman (Admin)'}
+                      ? '✓ 100% Terbuka · Uji kunci siswa'
+                      : 'Kembalikan 100% Terbuka (Admin)'}
                   </button>
                 )}
               </div>

@@ -15,6 +15,7 @@ import {
   type StudyLesson,
   type StudyTrack,
 } from './data/studyCases';
+import { clearAdminSnapshot } from './lib/adminStore';
 import {
   emptyStudentProgress,
   normalizeCharacterRow,
@@ -52,6 +53,7 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [timedoorUsn, setTimedoorUsn] = useState<string>('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminNickname, setAdminNickname] = useState<string | null>(null);
   const [enrolledTracks, setEnrolledTracks] = useState<string[]>([]);
   const [character, setCharacter] = useState<StudentCharacter | null>(null);
   const [progress, setProgress] = useState<StudentProgress | null>(null);
@@ -85,7 +87,8 @@ export default function App() {
   const loadGlobalCrowd = useCallback(async () => {
     const { data } = await supabase
       .from('student_characters')
-      .select('user_id, display_usn, animal, hat, equipped_hat')
+      .select('user_id, display_usn, animal, hat, equipped_hat, is_hidden')
+      .eq('is_hidden', false)
       .order('updated_at', { ascending: false })
       .limit(30);
 
@@ -113,12 +116,12 @@ export default function App() {
     const [rosterRes, charRes, progRes] = await Promise.all([
       supabase
         .from('student_roster')
-        .select('timedoor_usn, enrolled_tracks, is_admin')
+        .select('timedoor_usn, enrolled_tracks, is_admin, admin_nickname')
         .eq('user_id', authUser.id)
         .maybeSingle(),
       supabase
         .from('student_characters')
-        .select('user_id, display_usn, animal, hat, equipped_hat')
+        .select('user_id, display_usn, animal, hat, equipped_hat, is_hidden')
         .eq('user_id', authUser.id)
         .maybeSingle(),
       supabase
@@ -135,6 +138,9 @@ export default function App() {
     // Batch all state updates together so `user`, `character`, and `progress` commit in the exact same render!
     setTimedoorUsn((rosterRes.data?.timedoor_usn as string | undefined) ?? '');
     setIsAdmin(Boolean(rosterRes.data?.is_admin));
+    setAdminNickname(
+      (rosterRes.data?.admin_nickname as string | null | undefined) ?? null
+    );
     setEnrolledTracks(tracks);
     setCharacter(charRes.data ? normalizeCharacterRow(charRes.data) : null);
     setProgress(
@@ -182,8 +188,36 @@ export default function App() {
           schema: 'public',
           table: 'student_characters',
         },
-        () => {
+        (payload) => {
           void loadGlobalCrowd();
+          const newRow = payload.new as
+            | {
+                user_id?: string;
+                display_usn?: string;
+                animal?: string;
+                hat?: string | null;
+                equipped_hat?: string | null;
+                is_hidden?: boolean | null;
+              }
+            | undefined;
+          if (
+            newRow &&
+            newRow.user_id &&
+            newRow.display_usn &&
+            newRow.animal &&
+            newRow.user_id === user?.id
+          ) {
+            setCharacter(
+              normalizeCharacterRow({
+                user_id: newRow.user_id,
+                display_usn: newRow.display_usn,
+                animal: newRow.animal,
+                hat: newRow.hat,
+                equipped_hat: newRow.equipped_hat,
+                is_hidden: newRow.is_hidden,
+              })
+            );
+          }
         }
       )
       .subscribe();
@@ -191,11 +225,14 @@ export default function App() {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [loadGlobalCrowd]);
+  }, [loadGlobalCrowd, user?.id]);
 
   const handleCharacterSaved = useCallback((saved: StudentCharacter) => {
     setCharacter(saved);
     setGlobalCharacters((prev) => {
+      if (saved.is_hidden) {
+        return prev.filter((c) => c.user_id !== saved.user_id);
+      }
       const idx = prev.findIndex((c) => c.user_id === saved.user_id);
       if (idx >= 0) {
         const copy = [...prev];
@@ -230,9 +267,11 @@ export default function App() {
       if (nextUser) {
         void hydrateAuthenticatedUser(nextUser);
       } else {
+        clearAdminSnapshot();
         setUser(null);
         setTimedoorUsn('');
         setIsAdmin(false);
+        setAdminNickname(null);
         setEnrolledTracks([]);
         setCharacter(null);
         setProgress(null);
@@ -620,7 +659,9 @@ export default function App() {
           totalCases={activeLesson.cases.length}
           userId={user?.id ?? ''}
           timedoorUsn={timedoorUsn}
-          studentName={character?.display_usn || timedoorUsn || 'student'}
+          studentName={
+            adminNickname || character?.display_usn || timedoorUsn || 'student'
+          }
           onBackToLesson={handleBackToLesson}
           onSelectCase={handleSelectStudyCase}
           onSubmitted={() => {
@@ -703,12 +744,16 @@ export default function App() {
                 user={user}
                 timedoorUsn={timedoorUsn}
                 isAdmin={isAdmin}
+                adminNickname={adminNickname}
                 enrolledTracks={enrolledTracks}
                 character={character}
                 progress={progress}
                 onProgressUpdated={setProgress}
                 onRefreshProgress={() => {
                   if (user) void refreshStudentProgress(user.id);
+                }}
+                onModerationChanged={() => {
+                  void loadGlobalCrowd();
                 }}
                 onAuthenticate={handleAuthenticate}
                 onCharacterSaved={handleCharacterSaved}

@@ -7,9 +7,27 @@ import {
   type StudyTrack,
 } from '../data/studyCases';
 import {
+  getAdminSnapshot,
+  getStudentHelpMessages,
+  refreshAdminSnapshot,
+  refreshStudentHelpMessages,
+  subscribeAdminSnapshot,
+  subscribeStudentHelp,
+  upsertAdminCharacterRow,
+  upsertAdminHelpMessage,
+  upsertAdminProgressRow,
+  upsertAdminRosterRow,
+  upsertAdminSubmissionRow,
+  upsertStudentHelpMessage,
+  type AdminSnapshot,
+} from '../lib/adminStore';
+import {
   emptyStudentProgress,
+  supabase,
   type StudentCharacter,
+  type StudentHelpMessage,
   type StudentProgress,
+  type StudentRosterEntry,
   type StudentSubmission,
 } from '../lib/supabase';
 import { PASS_TIERS } from '../data/achievementPass';
@@ -17,12 +35,10 @@ import { getFolderCheckpointSummary } from '../utils/lessonCheckpoints';
 import { VinylShowcase } from './VinylShowcase';
 import { TvSubmissionLetter } from './TvSubmissionLetter';
 import { TvAchievementPass } from './TvAchievementPass';
+import { TvHelpChat } from './TvHelpChat';
 import {
   AdminSubmissionsPanel,
   AdminUsersPanel,
-  fetchAdminSubmissionsData,
-  fetchAdminUsersData,
-  type PreloadedAdminUsers,
 } from './TvAdminPanels';
 import { TvStarterPackProfile } from './TvStarterPackProfile';
 import { TvY2kLogin } from './TvY2kLogin';
@@ -37,11 +53,13 @@ interface TvScreenHubProps {
   user: User | null;
   timedoorUsn: string;
   isAdmin: boolean;
+  adminNickname?: string | null;
   enrolledTracks: string[];
   character: StudentCharacter | null;
   progress: StudentProgress | null;
   onProgressUpdated: (next: StudentProgress) => void;
   onRefreshProgress: () => void;
+  onModerationChanged?: () => void;
   onAuthenticate: (usn: string, password: string) => Promise<string | null>;
   onCharacterSaved: (char: StudentCharacter) => void;
   onSignOut: () => Promise<void>;
@@ -112,11 +130,13 @@ export function TvScreenHub({
   user,
   timedoorUsn,
   isAdmin,
+  adminNickname = null,
   enrolledTracks,
   character,
   progress,
   onProgressUpdated,
   onRefreshProgress,
+  onModerationChanged,
   onAuthenticate,
   onCharacterSaved,
   onSignOut,
@@ -133,12 +153,161 @@ export function TvScreenHub({
     onSubMenuChange?.(subMenu);
   }, [subMenu, onSubMenuChange]);
 
-  // Preloaded Admin datasets fetched behind the Cutout-Paper Loading Screen
-  const [preloadedUsers, setPreloadedUsers] =
-    useState<PreloadedAdminUsers | null>(null);
-  const [preloadedSubs, setPreloadedSubs] = useState<
-    StudentSubmission[] | null
-  >(null);
+  // Shared 0ms SWR Cache + Realtime live feed for Admin (Users, Submissions, Help) & Student Help
+  const [adminSnap, setAdminSnap] = useState<AdminSnapshot | null>(() =>
+    user && isAdmin ? getAdminSnapshot(user.id) : null
+  );
+  const [studentHelpMsgs, setStudentHelpMsgs] = useState<
+    StudentHelpMessage[] | null
+  >(() => (user && !isAdmin ? getStudentHelpMessages(user.id) : null));
+
+  useEffect(() => {
+    if (!user) {
+      setAdminSnap(null);
+      setStudentHelpMsgs(null);
+      return;
+    }
+
+    if (isAdmin) {
+      const uid = user.id;
+      const sync = () => setAdminSnap(getAdminSnapshot(uid));
+      sync();
+      const unsub = subscribeAdminSnapshot(sync);
+
+      // Eager background single-RPC prefetch as soon as Admin lands on the menu!
+      void refreshAdminSnapshot(uid);
+
+      // Unified Admin Realtime feed patching changes directly in 0ms without extra HTTP calls
+      const ch = supabase
+        .channel(`admin-live-sync-${uid}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'student_help_messages' },
+          (payload) => {
+            if (
+              payload.eventType === 'INSERT' ||
+              payload.eventType === 'UPDATE'
+            ) {
+              upsertAdminHelpMessage(uid, payload.new as StudentHelpMessage);
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'student_submissions' },
+          (payload) => {
+            if (
+              payload.eventType === 'INSERT' ||
+              payload.eventType === 'UPDATE'
+            ) {
+              upsertAdminSubmissionRow(uid, payload.new as StudentSubmission);
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'student_characters' },
+          (payload) => {
+            if (
+              payload.eventType === 'INSERT' ||
+              payload.eventType === 'UPDATE'
+            ) {
+              upsertAdminCharacterRow(
+                uid,
+                payload.new as {
+                  user_id: string;
+                  display_usn: string;
+                  animal: string;
+                  hat?: string | null;
+                  equipped_hat?: string | null;
+                  is_hidden?: boolean | null;
+                }
+              );
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'student_roster' },
+          (payload) => {
+            if (
+              payload.eventType === 'INSERT' ||
+              payload.eventType === 'UPDATE'
+            ) {
+              upsertAdminRosterRow(uid, payload.new as StudentRosterEntry);
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'student_progress' },
+          (payload) => {
+            if (
+              payload.eventType === 'INSERT' ||
+              payload.eventType === 'UPDATE'
+            ) {
+              upsertAdminProgressRow(uid, payload.new as StudentProgress);
+            }
+          }
+        )
+        .subscribe();
+
+      return () => {
+        unsub();
+        void supabase.removeChannel(ch);
+      };
+    }
+
+    // Student background prefetch & Realtime patch for 0ms Help DM open
+    const uid = user.id;
+    const syncStu = () => setStudentHelpMsgs(getStudentHelpMessages(uid));
+    syncStu();
+    const unsubStu = subscribeStudentHelp(syncStu);
+    void refreshStudentHelpMessages(uid);
+
+    const stuCh = supabase
+      .channel(`stu-help-sync-${uid}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'student_help_messages',
+          filter: `student_user_id=eq.${uid}`,
+        },
+        (payload) => {
+          if (
+            payload.eventType === 'INSERT' ||
+            payload.eventType === 'UPDATE'
+          ) {
+            upsertStudentHelpMessage(uid, payload.new as StudentHelpMessage);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      unsubStu();
+      void supabase.removeChannel(stuCh);
+    };
+  }, [user, isAdmin]);
+
+  const unreadHelpCount = isAdmin
+    ? (adminSnap?.helpMessages ?? []).filter(
+        (m) => !m.sender_is_admin && m.read_at === null
+      ).length
+    : (studentHelpMsgs ?? []).filter(
+        (m) => m.sender_is_admin && m.read_at === null
+      ).length;
+
+  const unreadSubmissionsCount = isAdmin
+    ? (adminSnap?.submissions ?? []).filter(
+        (s) =>
+          s.status !== 'accepted' &&
+          s.review_status !== 'accepted' &&
+          s.review_status !== 'rejected'
+      ).length
+    : 0;
 
   // Cutout-Paper Up/Down Loading Transition state
   const [loaderState, setLoaderState] = useState<{
@@ -183,8 +352,6 @@ export function TvScreenHub({
   useEffect(() => {
     if (!user) {
       setSubMenu('none');
-      setPreloadedUsers(null);
-      setPreloadedSubs(null);
     }
   }, [user]);
 
@@ -208,31 +375,25 @@ export function TvScreenHub({
     [onAuthenticate, runWithPaperLoader]
   );
 
-  const handleOpenAdminUsers = useCallback(async () => {
-    if (loaderLockRef.current) return;
-    await runWithPaperLoader(
-      'Fetching users...',
-      async () => {
-        const data = await fetchAdminUsersData();
-        setPreloadedUsers(data);
-        setSubMenu('admin-users');
-      },
-      720
-    );
-  }, [runWithPaperLoader]);
+  const handleOpenAdminUsers = useCallback(() => {
+    setSubMenu('admin-users');
+    if (user && isAdmin) {
+      const cur = getAdminSnapshot(user.id);
+      if (!cur || Date.now() - cur.loadedAt > 10_000) {
+        void refreshAdminSnapshot(user.id);
+      }
+    }
+  }, [user, isAdmin]);
 
-  const handleOpenAdminSubmissions = useCallback(async () => {
-    if (loaderLockRef.current) return;
-    await runWithPaperLoader(
-      'Loading inbox...',
-      async () => {
-        const data = await fetchAdminSubmissionsData();
-        setPreloadedSubs(data);
-        setSubMenu('admin-submissions');
-      },
-      720
-    );
-  }, [runWithPaperLoader]);
+  const handleOpenAdminSubmissions = useCallback(() => {
+    setSubMenu('admin-submissions');
+    if (user && isAdmin) {
+      const cur = getAdminSnapshot(user.id);
+      if (!cur || Date.now() - cur.loadedAt > 10_000) {
+        void refreshAdminSnapshot(user.id);
+      }
+    }
+  }, [user, isAdmin]);
 
   const handleSignOutWithLoader = useCallback(async () => {
     if (loaderLockRef.current) return;
@@ -268,7 +429,7 @@ export function TvScreenHub({
           !safeProgress.claimed_tiers.includes(t.tier)
       ).length
     : 0;
-  const studentVinylCount = allowedTracks.length + (isAdmin ? 1 : 3);
+  const studentVinylCount = allowedTracks.length + (isAdmin ? 1 : 4);
 
   return (
     <div
@@ -361,11 +522,43 @@ export function TvScreenHub({
                             style={{ animationDelay: '0.6s' }}
                           >
                             <div className="transition-transform duration-200 group-hover:scale-[1.04] group-active:scale-95">
-                              <VinylShowcase trackId="submission" />
+                              <VinylShowcase
+                                trackId="submission"
+                                badgeText={
+                                  unreadSubmissionsCount > 0
+                                    ? `${unreadSubmissionsCount} NEW`
+                                    : null
+                                }
+                              />
                             </div>
                           </div>
                           <span className="mt-1.5 sm:mt-2.5 font-retro text-[11px] sm:text-sm font-medium tracking-tight text-white/90 group-hover:text-white text-center">
                             Submission
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setSubMenu('help')}
+                          className="group flex flex-col items-center cursor-pointer focus:outline-none"
+                        >
+                          <div
+                            className="animate-float-subtle"
+                            style={{ animationDelay: '0.9s' }}
+                          >
+                            <div className="transition-transform duration-200 group-hover:scale-[1.04] group-active:scale-95">
+                              <VinylShowcase
+                                trackId="help"
+                                badgeText={
+                                  unreadHelpCount > 0
+                                    ? `${unreadHelpCount} NEW`
+                                    : null
+                                }
+                              />
+                            </div>
+                          </div>
+                          <span className="mt-1.5 sm:mt-2.5 font-retro text-[11px] sm:text-sm font-medium tracking-tight text-white/90 group-hover:text-white text-center">
+                            Help
                           </span>
                         </button>
 
@@ -476,6 +669,33 @@ export function TvScreenHub({
                           </button>
                         )}
 
+                        {!isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => setSubMenu('help')}
+                            className="group flex flex-col items-center cursor-pointer focus:outline-none"
+                          >
+                            <div
+                              className="animate-float-subtle"
+                              style={{ animationDelay: '1.15s' }}
+                            >
+                              <div className="transition-transform duration-200 group-hover:scale-[1.04] group-active:scale-95">
+                                <VinylShowcase
+                                  trackId="help"
+                                  badgeText={
+                                    unreadHelpCount > 0
+                                      ? `${unreadHelpCount} NEW`
+                                      : null
+                                  }
+                                />
+                              </div>
+                            </div>
+                            <span className="mt-1.5 sm:mt-2.5 font-retro text-[11px] sm:text-sm font-medium tracking-tight text-white/90 group-hover:text-white text-center">
+                              Help
+                            </span>
+                          </button>
+                        )}
+
                         <button
                           type="button"
                           onClick={() =>
@@ -517,6 +737,7 @@ export function TvScreenHub({
                       userId={user.id}
                       timedoorUsn={timedoorUsn}
                       isAdmin={isAdmin}
+                      adminNickname={adminNickname}
                       character={character}
                       progress={safeProgress}
                       onSaved={(saved) => {
@@ -561,12 +782,27 @@ export function TvScreenHub({
                   )}
                 </AnimatePresence>
 
+                {/* DIRECT 1-ON-1 SOCIAL DM HELP CHAT (STUDENT <-> MR. REVAN) */}
+                <AnimatePresence>
+                  {subMenu === 'help' && (
+                    <TvHelpChat
+                      key="help-direct-chat"
+                      userId={user.id}
+                      isAdmin={isAdmin}
+                      character={character}
+                      timedoorUsn={timedoorUsn}
+                      onClose={() => setSubMenu('none')}
+                    />
+                  )}
+                </AnimatePresence>
+
                 {/* ADMIN USERS PANEL */}
                 <AnimatePresence>
                   {isAdmin && subMenu === 'admin-users' && (
                     <AdminUsersPanel
                       key="admin-users"
-                      initialData={preloadedUsers}
+                      adminUserId={user.id}
+                      onModerationChanged={onModerationChanged}
                       onClose={() => setSubMenu('none')}
                     />
                   )}
@@ -577,7 +813,7 @@ export function TvScreenHub({
                   {isAdmin && subMenu === 'admin-submissions' && (
                     <AdminSubmissionsPanel
                       key="admin-subs"
-                      initialSubmissions={preloadedSubs}
+                      adminUserId={user.id}
                       onClose={() => setSubMenu('none')}
                     />
                   )}
@@ -668,7 +904,8 @@ export function TvScreenHub({
                           {currentTrack.lessons.map((lesson) => {
                             const cpSummary = getFolderCheckpointSummary(
                               user.id,
-                              lesson
+                              lesson,
+                              isAdmin
                             );
                             return (
                               <button
@@ -694,7 +931,9 @@ export function TvScreenHub({
                                     }`}
                                   >
                                     {cpSummary.completedAllPoints
-                                      ? '✓ Selesai'
+                                      ? isAdmin
+                                        ? '✓ 100%'
+                                        : '✓ Selesai'
                                       : `${cpSummary.donePoints}/${cpSummary.totalPoints} poin`}
                                   </span>
                                 )}
